@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>衛教平台 系統規格書 | TPI SOFTWARE</title>
+<style>
+/* ============================================================
+   TPI 風格報告樣板
+   - 白底紫字 sticky 標頭 + 左側 sidebar TOC
+   - 閱讀進度條 + Go-to-Top 按鈕
+   - RWD：900px 以下 sidebar 收合為水平列表
+   ============================================================ */
+
+:root {
+    /* TPI 官方配色 - 網頁主色 */
+    --primary: #662E8D;           /* Web_P1000 - 主要紫色 */
+    --gray: #8D98B1;              /* Web_G1000 - 灰色 */
+    --dark: #01003B;              /* Web_B1000 - 深藍/黑色 */
+
+    /* TPI 官方配色 - 紫色漸層 */
+    --purple-1000: #662E8D;
+    --purple-800: #7C4DB3;
+    --purple-700: #8F6AC9;
+    --purple-600: #A68BE0;
+    --purple-400: #B9AAF0;
+    --purple-300: #C3BCF2;
+    --purple-200: #D5CFFA;
+    --purple-100: #E6E4FA;
+
+    /* 語義化別名 */
+    --primary-dark: #662E8D;
+    --primary-light: #D5CFFA;
+    --primary-lighter: #E6E4FA;
+
+    /* 灰階 (基於 Web_G1000) */
+    --gray-50: #F5F6F9;
+    --gray-100: #EBEEF3;
+    --gray-200: #D8DCE6;
+    --gray-300: #C4CAD9;
+    --gray-400: #A8B1C5;
+    --gray-500: #8D98B1;
+    --gray-600: #717A8E;
+    --gray-700: #565D6B;
+    --gray-800: #3A3F48;
+    --gray-900: #1F2125;
+
+    /* 複雜度/狀態色彩 */
+    --high: #dc2626;
+    --high-bg: #fef2f2;
+    --medium: #d97706;
+    --medium-bg: #fffbeb;
+    --low: #16a34a;
+    --low-bg: #f0fdf4;
+
+    /* 強調色 */
+    --accent: #22c55e;
+    --accent-dark: #15803d;
+    --accent-light: #dcfce7;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family:
+        'Helvetica Neue',
+        Arial,
+        'Noto Sans CJK TC',
+        '思源黑體',
+        'PingFang TC',
+        '蘋方-繁',
+        'Microsoft JhengHei',
+        '微軟正黑體',
+        sans-serif;
+    color: var(--gray-900);
+    background: var(--gray-50);
+    line-height: 1.7;
+}
+
+h1, h2, h3, h4, h5, h6, .font-bold { font-weight: 700; }
+
+/* ---------- Banner（sticky 置頂） ---------- */
+.page-banner {
+    background: white;
+    padding: 1.5rem 2rem;
+    border-bottom: 3px solid var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+}
+.page-banner .logo { height: 80px; }
+.page-banner h1 { color: var(--primary); font-size: 1.6rem; }
+.page-banner .subtitle { color: var(--gray-600); font-size: 0.95rem; margin-top: 0.25rem; }
+
+/* ---------- 閱讀進度條 ---------- */
+.reading-progress {
+    position: sticky;
+    top: 83px;
+    height: 4px;
+    background: var(--gray-200);
+    z-index: 199;
+}
+.reading-progress-bar {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width 0.1s linear;
+}
+
+/* ---------- 主佈局：左側 TOC + 右側內容 ---------- */
+.page-layout { display: flex; align-items: flex-start; }
+
+.sidebar-toc {
+    width: 260px;
+    position: sticky;
+    top: 87px;
+    height: calc(100vh - 87px);
+    overflow-y: auto;
+    background: white;
+    border-right: 1px solid var(--gray-200);
+    padding: 1.5rem 1rem;
+    flex-shrink: 0;
+}
+.sidebar-toc h2 { font-size: 0.9rem; color: var(--gray-700); margin-bottom: 1rem; }
+.toc-group-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 1rem 0 0.5rem;
+}
+.sidebar-toc a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    color: var(--gray-700);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+.sidebar-toc a:hover { background: var(--purple-100); color: var(--primary); }
+.sidebar-toc a.active { background: var(--primary); color: white; }
+.sidebar-toc a.active .toc-num { background: white; color: var(--primary); }
+.toc-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--purple-100);
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.toc-divider { height: 1px; background: var(--gray-200); margin: 0.75rem 0; }
+
+/* ---------- 內容容器 ---------- */
+.container { flex: 1; max-width: 980px; margin: 0 auto; padding: 2rem 2.5rem; }
+.container section { margin-bottom: 3rem; scroll-margin-top: 100px; }
+.container h2 {
+    color: var(--primary);
+    font-size: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--purple-200);
+    margin-bottom: 1.25rem;
+}
+.container h3 { color: var(--gray-800); font-size: 1.15rem; margin: 1.5rem 0 0.75rem; }
+.container p { margin-bottom: 1rem; }
+.container ul { margin: 0 0 1rem 1.25rem; }
+.container li { margin-bottom: 0.4rem; }
+.lede { color: var(--gray-600); font-size: 0.95rem; margin-bottom: 1.5rem; max-width: 680px; }
+
+/* 卡片 / 表格 / code-block 等常用元件 */
+.card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 3px rgba(1,0,59,0.04);
+}
+table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; background: white; }
+th { background: var(--primary); color: white; padding: 0.75rem 1rem; text-align: left; font-size: 0.9rem; }
+td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--gray-200); font-size: 0.9rem; }
+tr:nth-child(even) td { background: var(--gray-50); }
+.table-scroll { overflow-x: auto; border-radius: 12px; box-shadow: 0 1px 3px rgba(1,0,59,0.04); margin-bottom: 1.5rem; }
+.table-scroll table { margin-bottom: 0; }
+.mono { font-family: 'SF Mono', Monaco, monospace; font-size: 0.85rem; }
+
+/* code-block 必須保留換行 */
+.code-block {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-family: 'SF Mono', Monaco, monospace;
+    line-height: 1.6;
+    background: var(--gray-900);
+    color: #e6e4fa;
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+}
+
+/* 狀態標籤 */
+.tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.tag-exist { background: var(--gray-100); color: var(--gray-700); }
+.tag-new { background: var(--accent-light); color: var(--accent-dark); }
+.tag-extend { background: var(--medium-bg); color: var(--medium); }
+
+/* 圖表容器 */
+.diagram-wrap {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 1.25rem 1.25rem 0.5rem;
+    box-shadow: 0 1px 3px rgba(1,0,59,0.04);
+    overflow-x: auto;
+    margin-bottom: 0.75rem;
+}
+.diagram-wrap svg { display: block; max-width: 100%; height: auto; min-width: 560px; }
+.diagram-caption { font-size: 0.82rem; color: var(--gray-600); margin: 0.6rem 0 1.25rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0 0 1.75rem; font-size: 0.8rem; color: var(--gray-700); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 13px; height: 13px; border-radius: 3px; display: inline-block; flex: none; }
+.swatch.gray { background: var(--gray-500); }
+.swatch.accent { background: var(--accent); }
+.swatch.dash { background: transparent; border: 1.5px dashed var(--gray-400); }
+
+/* 選項卡片（三欄） */
+.opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+@media (max-width: 760px) { .opt-grid { grid-template-columns: 1fr; } }
+.opt-card h4 { color: var(--primary); font-size: 0.98rem; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.opt-card p { font-size: 0.85rem; color: var(--gray-700); margin-bottom: 0.6rem; }
+.opt-card ul { margin: 0; padding-left: 1.1rem; }
+.opt-card li { font-size: 0.83rem; color: var(--gray-700); margin-bottom: 0.45rem; line-height: 1.5; }
+.opt-card li .tag { margin-left: 0.3rem; vertical-align: 1px; }
+.opt-card .pending { font-size: 0.78rem; color: var(--medium); background: var(--medium-bg); border-radius: 6px; padding: 0.4rem 0.6rem; }
+
+/* 功能清單表格：模組欄合併儲存格，取消預設斑馬紋改用模組欄底色分組 */
+.func-table tr:nth-child(even) td { background: white; }
+.func-table td.mod {
+    background: var(--purple-100);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-align: center;
+    vertical-align: middle;
+    border-right: 1px solid var(--gray-200);
+}
+
+/* 容量估算流程卡 */
+.calc-group-label { font-size: 0.82rem; font-weight: 700; color: var(--primary); margin: 1.1rem 0 0.6rem; }
+.calc-flow { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin: 0.25rem 0 0.75rem; }
+.calc-total { margin: 0.5rem 0 1rem; max-width: 420px; }
+.calc-card {
+    flex: 1 1 180px;
+    min-width: 180px;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(1,0,59,0.04);
+}
+.calc-card-result { border-color: var(--accent); background: var(--accent-light); }
+.calc-label { font-size: 0.78rem; color: var(--gray-600); font-weight: 700; margin-bottom: 0.5rem; }
+.calc-value { font-size: 1.6rem; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+.calc-card-result .calc-value { color: var(--accent-dark); }
+.calc-detail { font-size: 0.78rem; color: var(--gray-600); margin-top: 0.5rem; line-height: 1.5; }
+.calc-op { font-size: 1.5rem; color: var(--gray-400); font-weight: 700; flex: none; }
+.calc-note { font-size: 0.85rem; color: var(--gray-600); }
+
+/* 估算依據說明區塊 */
+.research-note {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-left: 4px solid var(--gray-400);
+    border-radius: 0 10px 10px 0;
+    padding: 1rem 1.25rem;
+    margin: 0.5rem 0 1.5rem;
+}
+.research-note-title { font-size: 0.85rem; font-weight: 700; color: var(--gray-800); margin-bottom: 0.5rem; }
+.research-note p { font-size: 0.83rem; color: var(--gray-700); margin-bottom: 0.6rem; }
+.research-note ul { margin: 0 0 0.6rem 1.1rem; padding: 0; }
+.research-note li { font-size: 0.82rem; color: var(--gray-700); margin-bottom: 0.4rem; line-height: 1.55; }
+.research-sources { font-size: 0.78rem; color: var(--gray-600); margin-bottom: 0 !important; line-height: 1.8; }
+.research-sources a { color: var(--primary); text-decoration: underline; }
+@media (max-width: 640px) {
+    .calc-flow { flex-direction: column; }
+    .calc-op { transform: rotate(90deg); }
+}
+
+/* 待確認事項卡片 */
+.qa-list { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+.qa-list li { border: 1px solid var(--medium-bg); background: var(--medium-bg); border-radius: 12px; padding: 1.1rem 1.3rem; }
+.qa-list .qn { font-family: 'SF Mono', Monaco, monospace; font-size: 0.78rem; color: var(--medium); letter-spacing: 0.05em; font-weight: 700; }
+.qa-list h4 { color: var(--gray-900); font-size: 1rem; margin: 0.3rem 0 0.4rem; }
+.qa-list p { color: var(--gray-700); font-size: 0.88rem; margin-bottom: 0.5rem; }
+.qa-list .who { display: inline-block; font-size: 0.78rem; color: var(--medium); font-weight: 700; }
+
+/* ---------- Go-to-Top 按鈕 ---------- */
+.goto-top {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 44px;
+    height: 44px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(102,46,141,0.3);
+    z-index: 201;
+}
+.goto-top.visible { opacity: 1; }
+.goto-top:hover { transform: translateY(-4px); }
+.goto-top svg { width: 20px; height: 20px; fill: none; stroke: white; stroke-width: 2; }
+
+/* ---------- 頁尾 ---------- */
+.footer {
+    background: white;
+    border-top: 1px solid var(--gray-200);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    color: var(--gray-500);
+    font-size: 0.85rem;
+}
+
+/* ---------- RWD ---------- */
+@media (max-width: 900px) {
+    .page-layout { flex-direction: column; }
+    .sidebar-toc {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--gray-200);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .sidebar-toc h2, .toc-group-label, .toc-divider { display: none; }
+    .container { padding: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Banner（sticky 置頂） -->
+<div class="page-banner">
+    <img src="https://www.tpisoftware.com/images/header/logo-pad-icon--en-15years.png" alt="TPI SOFTWARE" class="logo">
+    <div>
+        <h1>衛教平台 系統規格書</h1>
+        <div class="subtitle">秀傳紀念醫院 ×「i知了」個管衛教系統 — 頁面地圖、功能地圖與後端架構規格</div>
+    </div>
+</div>
+
+<!-- 閱讀進度條 -->
+<div class="reading-progress"><div class="reading-progress-bar" id="progressBar"></div></div>
+
+<!-- Go-to-Top 按鈕 -->
+<button class="goto-top" id="gotoTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+</button>
+
+<!-- 主佈局：左側 TOC + 右側內容 -->
+<div class="page-layout">
+    <nav class="sidebar-toc" id="sidebarToc">
+        <h2>目錄</h2>
+        <a href="#scope" data-section="scope"><span class="toc-num">1</span>總覽與範圍</a>
+
+        <div class="toc-group-label">架構設計</div>
+        <a href="#sitemap" data-section="sitemap"><span class="toc-num">2</span>網站地圖</a>
+        <a href="#funcmap" data-section="funcmap"><span class="toc-num">3</span>功能地圖</a>
+        <a href="#arch" data-section="arch"><span class="toc-num">4</span>系統架構與模型</a>
+
+        <div class="toc-divider"></div>
+        <div class="toc-group-label">資料與介面</div>
+        <a href="#storage" data-section="storage"><span class="toc-num">5</span>資料儲存設計</a>
+        <a href="#api" data-section="api"><span class="toc-num">6</span>API 一覽</a>
+
+        <div class="toc-divider"></div>
+        <a href="#open" data-section="open"><span class="toc-num">7</span>待院方確認事項</a>
+    </nav>
+
+    <div class="container">
+        <section id="scope">
+            <h2>1. 總覽與範圍</h2>
+            <p class="lede">這份文件描述的是要落地運作的目標架構，不是目前展示版本的技術紀錄。</p>
+            <p>目前的前端畫面（病歷檢索、HIS 檢驗趨勢、AI 判讀與衛教、電子簽名與發放）已完成 <strong>UI／UX 與功能流程確認</strong>，直接沿用即可，不需要重做介面。</p>
+            <p>本規格書第 4 節起，定義的是要讓這些畫面「真正可用、可長期運作」所需補上的資料庫、檔案儲存、排程與 API — 這些是目前尚未建置、接下來要動工的部分。</p>
+            <p>文件內容依 2026-09-14 昕力資訊鄭士宏（Steven）在「彰秀 × 昕力資訊 i 知了」群組提出的四項系統功能確認需求，以及數位簽名／PDF／QR Code 儲存規劃的四個子問題展開設計。</p>
+        </section>
+
+        <section id="sitemap">
+            <h2>2. 網站地圖</h2>
+            <p class="lede">兩個進入點、一個共同的唯讀出口 — 這是目前缺口最大的地方：QR Code 已經會產生，但掃了之後現在沒有頁面可以接。</p>
+
+            <div class="diagram-wrap">
+                <svg viewBox="0 0 860 380" role="img" aria-label="網站地圖：個管系統與個管師登入兩個入口進入衛教作業主畫面，完成後產生 QR 與連結，經由歷史紀錄查詢頁或掃碼開啟唯讀檢視頁，其中歷史紀錄查詢頁與唯讀檢視頁為新增頁面">
+                    <defs>
+                        <marker id="sm-ah-gray" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                            <polygon points="0,0 8,4 0,8" fill="#717A8E"></polygon>
+                        </marker>
+                        <marker id="sm-ah-accent" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                            <polygon points="0,0 8,4 0,8" fill="#22c55e"></polygon>
+                        </marker>
+                    </defs>
+
+                    <rect x="20" y="20" width="170" height="64" rx="10" fill="#fff" stroke="#A8B1C5" stroke-width="1.4" stroke-dasharray="4 3"></rect>
+                    <text x="105" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F2125">個管系統 (HIS)</text>
+                    <text x="105" y="64" text-anchor="middle" font-size="11" fill="#717A8E">外部系統</text>
+
+                    <rect x="250" y="20" width="200" height="64" rx="10" fill="#fff" stroke="#565D6B" stroke-width="1.6"></rect>
+                    <text x="350" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1F2125">衛教作業主畫面</text>
+                    <text x="350" y="64" text-anchor="middle" font-size="11" fill="#717A8E">病患總覽 + 3 分頁</text>
+
+                    <rect x="250" y="150" width="200" height="56" rx="10" fill="#fff" stroke="#565D6B" stroke-width="1.6"></rect>
+                    <text x="350" y="174" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1F2125">完成衛教 → sessionId</text>
+                    <text x="350" y="192" text-anchor="middle" font-size="11" fill="#717A8E">產生 QR Code</text>
+
+                    <rect x="250" y="270" width="200" height="64" rx="10" fill="#dcfce7" stroke="#22c55e" stroke-width="1.6"></rect>
+                    <text x="350" y="296" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d">歷史紀錄查詢頁</text>
+                    <text x="350" y="314" text-anchor="middle" font-size="11" fill="#15803d">新增</text>
+
+                    <rect x="600" y="140" width="220" height="64" rx="10" fill="#dcfce7" stroke="#22c55e" stroke-width="1.6"></rect>
+                    <text x="710" y="166" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d">唯讀檢視頁</text>
+                    <text x="710" y="184" text-anchor="middle" font-size="11" fill="#15803d">新增 · QR 掃碼後開啟</text>
+
+                    <line x1="190" y1="52" x2="244" y2="52" stroke="#565D6B" stroke-width="1.6" marker-end="url(#sm-ah-gray)"></line>
+                    <text x="217" y="42" text-anchor="middle" font-size="10.5" fill="#717A8E">?patientId=</text>
+
+                    <line x1="350" y1="84" x2="350" y2="144" stroke="#565D6B" stroke-width="1.6" marker-end="url(#sm-ah-gray)"></line>
+
+                    <line x1="450" y1="178" x2="594" y2="172" stroke="#565D6B" stroke-width="1.6" marker-end="url(#sm-ah-gray)"></line>
+                    <text x="522" y="160" text-anchor="middle" font-size="10.5" fill="#717A8E">掃碼開啟</text>
+
+                    <polyline points="270,84 270,110 230,110 230,302 244,302" fill="none" stroke="#22c55e" stroke-width="1.6" marker-end="url(#sm-ah-accent)"></polyline>
+                    <text x="180" y="200" text-anchor="middle" font-size="10.5" fill="#15803d" transform="rotate(-90 180 200)">查看歷史（新導覽）</text>
+
+                    <polyline points="450,302 700,302 700,208" fill="none" stroke="#22c55e" stroke-width="1.6" marker-end="url(#sm-ah-accent)"></polyline>
+                    <text x="600" y="294" text-anchor="middle" font-size="10.5" fill="#15803d">點選單筆</text>
+                </svg>
+            </div>
+            <p class="diagram-caption">圖 1 — 個管系統以 <span class="mono">?patientId=</span> 帶入主畫面（現有）；完成衛教後產生的 QR／連結，與新增的歷史查詢頁，共同指向目前尚不存在的「唯讀檢視頁」。個管系統亦可選擇以 <span class="mono">?viewSummary=sessionId</span> 直連唯讀檢視頁，略過查詢頁（圖中未畫出，屬選用整合方式）。</p>
+            <div class="legend">
+                <span><i class="swatch gray"></i>現有頁面／流程</span>
+                <span><i class="swatch accent"></i>新增頁面（本規格書新定義）</span>
+                <span><i class="swatch dash"></i>外部系統</span>
+            </div>
+
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>頁面</th><th>進入方式</th><th>狀態</th></tr></thead>
+                    <tbody>
+                        <tr><td>衛教作業主畫面</td><td>HIS URL 帶入病歷號／個管師手動搜尋</td><td><span class="tag tag-exist">現有</span></td></tr>
+                        <tr><td>歷史紀錄查詢頁</td><td>主畫面內新增導覽入口</td><td><span class="tag tag-new">新增</span></td></tr>
+                        <tr><td>唯讀檢視頁</td><td>QR 掃碼／歷史紀錄點選／HIS 深連結（選用）</td><td><span class="tag tag-new">新增</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="funcmap">
+            <h2>3. 功能地圖</h2>
+            <p class="lede">四個階段，資料一路從病歷號變成一份可長期查閱的衛教紀錄——最後一棒是目前唯一還沒接上的。</p>
+
+            <div class="diagram-wrap">
+                <svg viewBox="0 0 940 200" role="img" aria-label="功能地圖：病歷檢索、AI判讀與衛教、評估與簽核、紀錄產出與存取四個階段依序串接，最後一階段為新增">
+                    <defs>
+                        <marker id="fm-ah-gray" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#8D98B1"></polygon></marker>
+                    </defs>
+                    <rect x="20" y="20" width="200" height="130" rx="10" fill="#fff" stroke="#565D6B" stroke-width="1.5"></rect>
+                    <text x="36" y="54" font-size="13" font-weight="700" fill="#1F2125">病歷檢索</text>
+                    <text x="36" y="76" font-size="11" fill="#565D6B">· HIS 帶入自動查詢</text>
+                    <text x="36" y="94" font-size="11" fill="#565D6B">· 顯示病患基本資料</text>
+
+                    <rect x="259" y="20" width="200" height="130" rx="10" fill="#fff" stroke="#565D6B" stroke-width="1.5"></rect>
+                    <text x="275" y="54" font-size="13" font-weight="700" fill="#1F2125">AI 判讀與衛教</text>
+                    <text x="275" y="76" font-size="11" fill="#565D6B">· 臨床指標判讀</text>
+                    <text x="275" y="94" font-size="11" fill="#565D6B">· 衛教主題與內容建議</text>
+                    <text x="275" y="112" font-size="11" fill="#565D6B">· 衛教內容人工覆核</text>
+
+                    <rect x="498" y="20" width="200" height="130" rx="10" fill="#fff" stroke="#565D6B" stroke-width="1.5"></rect>
+                    <text x="514" y="54" font-size="13" font-weight="700" fill="#1F2125">評估與簽核</text>
+                    <text x="514" y="76" font-size="11" fill="#565D6B">· 個案認知評估表</text>
+                    <text x="514" y="94" font-size="11" fill="#565D6B">· 回寫紀錄預覽</text>
+                    <text x="514" y="112" font-size="11" fill="#565D6B">· 電子簽章面板</text>
+
+                    <rect x="737" y="20" width="200" height="130" rx="10" fill="#dcfce7" stroke="#22c55e" stroke-width="1.6"></rect>
+                    <text x="753" y="54" font-size="13" font-weight="700" fill="#15803d">紀錄產出與存取</text>
+                    <text x="753" y="76" font-size="11" fill="#15803d">· 歷史紀錄查詢</text>
+                    <text x="753" y="94" font-size="11" fill="#15803d">· 唯讀 URL／QR Code</text>
+                    <text x="753" y="112" font-size="11" fill="#15803d">· PDF 產生／儲存機制</text>
+
+                    <line x1="220" y1="85" x2="253" y2="85" stroke="#8D98B1" stroke-width="1.5" marker-end="url(#fm-ah-gray)"></line>
+                    <text x="236" y="172" text-anchor="middle" font-size="10" fill="#717A8E">病患與檢驗資料</text>
+
+                    <line x1="459" y1="85" x2="492" y2="85" stroke="#8D98B1" stroke-width="1.5" marker-end="url(#fm-ah-gray)"></line>
+                    <text x="475" y="172" text-anchor="middle" font-size="10" fill="#717A8E">建議清單</text>
+
+                    <line x1="698" y1="85" x2="731" y2="85" stroke="#8D98B1" stroke-width="1.5" marker-end="url(#fm-ah-gray)"></line>
+                    <text x="714" y="172" text-anchor="middle" font-size="10" fill="#717A8E">簽核完成包</text>
+
+                    <line x1="60" y1="180" x2="900" y2="180" stroke="#D8DCE6" stroke-width="1" stroke-dasharray="2 4"></line>
+                </svg>
+            </div>
+            <p class="diagram-caption">圖 2 — 功能沿病歷資料的處理順序排列；前三階段為現有前端已具備的功能，第四階段（紀錄產出與存取）目前只有前端畫面觸發，尚未有可用的後端支撐。</p>
+            <div class="legend">
+                <span><i class="swatch gray"></i>現有功能</span>
+                <span><i class="swatch accent"></i>需新增後端支撐</span>
+            </div>
+
+            <h3>功能清單</h3>
+            <div class="table-scroll">
+                <table class="func-table">
+                    <thead><tr><th>模組</th><th>功能項目</th></tr></thead>
+                    <tbody>
+                        <tr><td class="mod" rowspan="3">① 病歷檢索</td><td>由 HIS 系統帶入病歷號，自動查詢病患資料</td></tr>
+                        <tr><td>顯示病患基本資料：姓名／性別／年齡／身高／體重／<strong>血壓</strong>／BMI／臨床初診斷</td></tr>
+                        <tr><td>依看診狀態切換衛教情境：已看診（選擇看診日期帶入當次資料）／尚未看診（勾選「預做」＋手動輸入衛教日期）</td></tr>
+
+                        <tr><td class="mod" rowspan="3">② AI 判讀與衛教</td><td>臨床指標判讀</td></tr>
+                        <tr><td>衛教主題與內容建議</td></tr>
+                        <tr><td>衛教內容人工覆核介面</td></tr>
+
+                        <tr><td class="mod" rowspan="4">③ 評估與簽核</td><td>個案認知評估表</td></tr>
+                        <tr><td>個管系統回寫紀錄預覽</td></tr>
+                        <tr><td>電子數位簽章面板</td></tr>
+                        <tr><td><strong>護理人員審核關卡</strong>：個管師簽核後，需經護理人員審視通過才正式存檔回寫</td></tr>
+
+                        <tr><td class="mod" rowspan="5">④ 紀錄產出與存取</td><td>衛教歷史紀錄查詢</td></tr>
+                        <tr><td>唯讀 URL 產生（含 QR Code）</td></tr>
+                        <tr><td>PDF 報告產生（可內嵌於唯讀網頁提供下載）</td></tr>
+                        <tr><td>系統儲存機制：衛教檔案存放、壓縮與舊檔刪除</td></tr>
+                        <tr><td><strong>同意書程式備援整合</strong>：線上簽名無法使用時，同步匯出衛教主題至院內同意書系統（衛教說明書）</td></tr>
+
+                        <tr><td class="mod" rowspan="2">⑤ 系統層</td><td>HIS 簽章 Token 身份交接（輕量 SSO），驗證通過後建立本系統獨立 session</td></tr>
+                        <tr><td>角色權限管理：依個管師／護理人員區分可存取範圍與操作權限（如審核關卡）</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p><strong>規劃外（第二階段）：</strong>reference 簡報中提到的血液透析／腹膜透析病人專屬營養評估欄位、腫瘤病人 PG-SGA 營養不良評分，目前程式完全未實作，不在本期規格範圍內，列為後續擴充項目。</p>
+        </section>
+
+        <section id="arch">
+            <h2>4. 系統架構與使用模型</h2>
+            <p class="lede">前端已有雛形可以沿用；新增 Gateway 統一收前端請求並轉發給後端，資料庫、檔案儲存、排程清除是另外要補上的三塊。</p>
+
+            <div class="diagram-wrap">
+                <svg viewBox="0 0 900 700" role="img" aria-label="系統架構圖：個管系統與手機瀏覽器經由前端連接Gateway，Gateway統一轉發請求至後端API，後端負責呼叫地端AI模型並讀寫新增的資料庫與檔案儲存，並由排程工作定期清除或封存超過保存期限的紀錄">
+                    <defs>
+                        <marker id="ar-ah-gray" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#565D6B"></polygon></marker>
+                        <marker id="ar-ah-accent" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#22c55e"></polygon></marker>
+                    </defs>
+
+                    <rect x="40" y="20" width="220" height="56" rx="9" fill="#fff" stroke="#A8B1C5" stroke-width="1.4" stroke-dasharray="4 3"></rect>
+                    <text x="150" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1F2125">個管系統 (HIS)</text>
+                    <text x="150" y="62" text-anchor="middle" font-size="10.5" fill="#717A8E">外部系統</text>
+
+                    <rect x="640" y="20" width="220" height="56" rx="9" fill="#fff" stroke="#A8B1C5" stroke-width="1.4" stroke-dasharray="4 3"></rect>
+                    <text x="750" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1F2125">手機瀏覽器</text>
+                    <text x="750" y="62" text-anchor="middle" font-size="10.5" fill="#717A8E">掃 QR Code</text>
+
+                    <rect x="260" y="120" width="380" height="60" rx="9" fill="#fff" stroke="#565D6B" stroke-width="1.6"></rect>
+                    <text x="450" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="#1F2125">前端（React）</text>
+                    <text x="450" y="163" text-anchor="middle" font-size="10.5" fill="#717A8E">現有畫面直接沿用</text>
+
+                    <rect x="260" y="210" width="380" height="60" rx="9" fill="#E6E4FA" stroke="#662E8D" stroke-width="1.7"></rect>
+                    <text x="450" y="245" text-anchor="middle" font-size="14" font-weight="700" fill="#662E8D">Gateway</text>
+
+                    <rect x="260" y="330" width="380" height="60" rx="9" fill="#fff" stroke="#565D6B" stroke-width="1.6"></rect>
+                    <text x="450" y="356" text-anchor="middle" font-size="13" font-weight="700" fill="#1F2125">後端 API</text>
+                    <text x="450" y="373" text-anchor="middle" font-size="10.5" fill="#717A8E">現有雛形，需擴充儲存邏輯</text>
+
+                    <rect x="30" y="440" width="240" height="96" rx="9" fill="#dcfce7" stroke="#22c55e" stroke-width="1.7"></rect>
+                    <text x="150" y="466" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d">AI 模型（地端）</text>
+                    <text x="150" y="484" text-anchor="middle" font-size="11" fill="#15803d">Gemma 4 26B A4B（MoE）</text>
+                    <text x="150" y="501" text-anchor="middle" font-size="10.5" fill="#15803d">無服務時走本地規則 fallback</text>
+
+                    <rect x="330" y="440" width="240" height="96" rx="9" fill="#dcfce7" stroke="#22c55e" stroke-width="1.7"></rect>
+                    <text x="450" y="466" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d">資料庫（新增）</text>
+                    <text x="450" y="484" text-anchor="middle" font-size="11" fill="#15803d">建議 PostgreSQL</text>
+                    <text x="450" y="501" text-anchor="middle" font-size="10.5" fill="#15803d">sessions / patients</text>
+
+                    <rect x="630" y="440" width="240" height="96" rx="9" fill="#dcfce7" stroke="#22c55e" stroke-width="1.7" stroke-dasharray="6 3"></rect>
+                    <text x="750" y="466" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d">檔案儲存（新增）</text>
+                    <text x="750" y="484" text-anchor="middle" font-size="11" fill="#15803d">數位簽名圖檔</text>
+                    <text x="750" y="501" text-anchor="middle" font-size="10.5" fill="#15803d">位置待確認 → 見第 7 節</text>
+
+                    <rect x="330" y="600" width="240" height="64" rx="9" fill="#dcfce7" stroke="#22c55e" stroke-width="1.7"></rect>
+                    <text x="450" y="627" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d">排程清除／封存 Job（新增）</text>
+                    <text x="450" y="645" text-anchor="middle" font-size="10.5" fill="#15803d">每日掃描保存期限</text>
+
+                    <line x1="150" y1="76" x2="410" y2="118" stroke="#565D6B" stroke-width="1.5" marker-end="url(#ar-ah-gray)"></line>
+                    <text x="255" y="100" text-anchor="middle" font-size="10.5" fill="#717A8E">?patientId=</text>
+
+                    <line x1="750" y1="76" x2="530" y2="118" stroke="#565D6B" stroke-width="1.5" marker-end="url(#ar-ah-gray)"></line>
+                    <text x="660" y="100" text-anchor="middle" font-size="10.5" fill="#717A8E">開啟 QR 連結</text>
+
+                    <line x1="450" y1="180" x2="450" y2="204" stroke="#565D6B" stroke-width="1.6" marker-end="url(#ar-ah-gray)"></line>
+                    <line x1="430" y1="204" x2="430" y2="180" stroke="#565D6B" stroke-width="1.6" marker-end="url(#ar-ah-gray)"></line>
+                    <text x="500" y="197" text-anchor="middle" font-size="10.5" fill="#717A8E">REST /api/*</text>
+
+                    <line x1="450" y1="270" x2="450" y2="324" stroke="#565D6B" stroke-width="1.6" marker-end="url(#ar-ah-gray)"></line>
+                    <line x1="430" y1="324" x2="430" y2="270" stroke="#565D6B" stroke-width="1.6" marker-end="url(#ar-ah-gray)"></line>
+                    <text x="500" y="302" text-anchor="middle" font-size="10.5" fill="#717A8E">轉發／回應</text>
+
+                    <line x1="360" y1="390" x2="200" y2="436" stroke="#22c55e" stroke-width="1.6" marker-end="url(#ar-ah-accent)"></line>
+                    <text x="240" y="418" text-anchor="middle" font-size="10.5" fill="#15803d">生成請求／回傳建議</text>
+
+                    <line x1="450" y1="390" x2="450" y2="436" stroke="#22c55e" stroke-width="1.6" marker-end="url(#ar-ah-accent)"></line>
+                    <text x="490" y="416" text-anchor="middle" font-size="10.5" fill="#15803d">讀寫 session</text>
+
+                    <line x1="540" y1="390" x2="720" y2="436" stroke="#22c55e" stroke-width="1.6" marker-end="url(#ar-ah-accent)"></line>
+                    <text x="660" y="418" text-anchor="middle" font-size="10.5" fill="#15803d">讀寫 簽名圖檔</text>
+
+                    <line x1="420" y1="600" x2="420" y2="540" stroke="#22c55e" stroke-width="1.5" marker-end="url(#ar-ah-accent)"></line>
+                    <line x1="500" y1="600" x2="650" y2="540" stroke="#22c55e" stroke-width="1.5" marker-end="url(#ar-ah-accent)"></line>
+                    <text x="450" y="580" text-anchor="middle" font-size="10.5" fill="#15803d">completed_at ＞ 5 年 → 封存／刪除</text>
+                </svg>
+            </div>
+            <p class="diagram-caption">圖 3 — 紫色為新增的 Gateway，統一接收前端請求並轉發給後端；綠色為本規格書調整或新增的其他四個元件（AI 模型改地端部署、資料庫、檔案儲存、排程 Job），呼叫 AI 模型仍由後端 API 負責；Gateway 採用哪個產品／技術與檔案儲存的實際位置仍待確認（見第 7 節）。</p>
+            <div class="legend">
+                <span><i class="swatch gray"></i>現有元件</span>
+                <span><i class="swatch accent"></i>新增元件</span>
+                <span><i class="swatch" style="background:#662E8D"></i>Gateway（新增）</span>
+                <span><i class="swatch dash"></i>外部系統／位置待確認</span>
+            </div>
+
+            <p><strong>使用模型（地端部署，Gemma 4 26B A4B）：</strong>考量病患資料不適合外流至第三方雲端服務，AI 模型改採地端開源模型部署，不再呼叫 Google Gemini 雲端 API。前端所有請求統一先經過新增的 Gateway（見圖 3 紫色元件），再由 Gateway 轉發給後端 API；呼叫 AI 模型的邏輯維持在後端 API 執行，沒有另外搬到 Gateway。用途維持原設計：臨床分析、營養分析、衛教摘要、紀錄摘要四類生成請求，每一類都保留本地規則 fallback，模型服務無法取得或呼叫失敗時仍可產生一致格式的內容，不影響系統可用性。</p>
+
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>採用模型</th><th>開發／來源</th><th>授權</th><th>繁中／醫療用語表現</th><th>建議硬體</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Gemma 4</strong><br><span class="mono">Gemma 4 26B A4B（Instruction-Tuned, MoE）</span></td>
+                            <td>Google DeepMind（美國）</td>
+                            <td>Gemma 自訂授權（開放但非標準 OSI 開源，部署前建議法務逐條確認）</td>
+                            <td>原生訓練涵蓋 140+ 語言，多語言能力為強項；無專門針對繁中醫療用語調校，建議搭配術語庫／RAG 輔助校準用詞</td>
+                            <td>MoE：總參數 25.2B／每 token 僅啟用約 3.8B<br>於 NVIDIA GB10（DGX Spark）128GB 統一記憶體下可完整載入並留有餘裕</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="research-note">
+                <div class="research-note-title">選型建議與硬體估算說明</div>
+                <p>在地端 AI 主機規格確定為 <strong>NVIDIA GB10（DGX Spark）</strong>的前提下，建議採用 <strong>Gemma 4 26B A4B（MoE）</strong>。</p>
+                <p><strong>採用優點：</strong></p>
+                <ul>
+                    <li><strong>MoE 架構與 GB10 機型特性相符：</strong>總參數 25.2B、每 token 僅啟用約 3.8B，運算量遠低於同量級 dense 模型，可維持接近 31B 等級的生成品質，同時在 GB10「記憶體充裕但頻寬／算力相對保守」的機型上仍保有可接受的互動延遲。</li>
+                    <li><strong>多語言能力：</strong>原生訓練涵蓋 140+ 語言，繁體中文在訓練語言範圍內，優於純英文中心調校的模型；仍建議搭配既有的 23 項固定主題／術語庫做 RAG 校準，降低對模型原生中文語感的依賴。</li>
+                    <li><strong>長 context 與多模態：</strong>最長支援 262,144 token context window，並支援文字＋圖片輸入，未來若需要餵入病歷附件圖片或長篇衛教資料，架構上有餘裕不需換模型。</li>
+                    <li><strong>官方持續維護：</strong>Google DeepMind 正式發布並持續更新的模型系列，相較地方小廠模型在長期版本與安全性支援上風險較低。</li>
+                </ul>
+                <p><strong>適用硬體規格：</strong>NVIDIA GB10（DGX Spark）提供 128GB LPDDR5x 統一記憶體（CPU／GPU 共享，頻寬約 273GB/s）與最高 1 PFLOP 的 FP4 稀疏運算力。Gemma 4 26B A4B 以 4-bit／FP4 量化部署時，模型權重僅需十餘 GB，在 128GB 統一記憶體中相當寬裕；又因 MoE 每 token 僅啟用 3.8B 參數，實際頻寬需求也遠低於同容量 dense 模型，這正是 GB10 這類「記憶體大、頻寬與算力相對保守」機型下 MoE 架構相對有利的原因。實際回應速度與並行請求上限仍需在正式硬體上實測驗證。</p>
+                <p><strong>待確認事項：</strong>授權仍為 Gemma 自訂條款（非標準 OSI 開源），部署前需請法務逐條確認是否符合院方採購要求。</p>
+            </div>
+        </section>
+
+        <section id="storage">
+            <h2>5. 資料儲存設計</h2>
+            <p class="lede">結構化資料進資料庫，只有數位簽名走檔案儲存；QR Code 與 PDF 都不落地保存，需要時即時產生。</p>
+
+            <p><strong>QR Code 與 PDF 不落地儲存：</strong>QR Code 只是把唯讀網址轉成圖形編碼，沒有原始資料，前端在頁面被開啟的當下即時轉碼顯示即可，資料庫只要有 <span class="mono">session_id</span> 就能重建。PDF 報告改為「使用者在唯讀網頁按下匯出時才即時產生」的手動匯出功能，由結構化資料＋簽名圖檔當場組出、直接回傳下載，系統不預先產生、也不長期保存 PDF 檔案。長期需要保存、且無法重建的原始檔案，只剩下<strong>數位簽名圖檔</strong>。</p>
+
+            <p><strong>關聯式資料庫是對的選擇：</strong>這裡的資料本質上就是「一筆衛教紀錄」對應「固定欄位的結構化內容」，彼此之間有明確、不會變動的關聯（一筆 session 屬於一位病患、對應兩個簽名檔、可能衍生一筆刪除日誌），並且需要依 <span class="mono">patient_id</span>／<span class="mono">completed_at</span> 做精準查詢與篩選、對 <span class="mono">completed_at</span> 建索引做逐筆刪除比對——這些都是關聯式資料庫（如 PostgreSQL）的強項。NoSQL／文件型資料庫在這種「欄位固定、需要精準篩選與刪除」的場景沒有優勢，改用關聯式不是過度設計，是符合需求的選擇。</p>
+
+            <h3>資料表：sessions（衛教紀錄主表）</h3>
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>欄位</th><th>型別</th><th>說明</th></tr></thead>
+                    <tbody>
+                        <tr><td class="mono">session_id</td><td class="mono">text (PK)</td><td>格式沿用現有 <span class="mono">sess_&lt;timestamp&gt;_&lt;rand&gt;</span></td></tr>
+                        <tr><td class="mono">patient_id</td><td class="mono">text</td><td>病歷號，對應 HIS；建索引供歷史查詢用</td></tr>
+                        <tr><td class="mono">educator_name</td><td class="mono">text</td><td>登入個管師</td></tr>
+                        <tr><td class="mono">checked_topics</td><td class="mono">jsonb</td><td>23 項固定主題勾選結果＋判斷依據</td></tr>
+                        <tr><td class="mono">assessments</td><td class="mono">jsonb</td><td>10 項認知與遵從度評估</td></tr>
+                        <tr><td class="mono">remarks / next_focus</td><td class="mono">text</td><td>備註、下次加強項目</td></tr>
+                        <tr><td class="mono">educator_sig_path / patient_sig_path</td><td class="mono">text</td><td>指向檔案儲存的簽名圖檔路徑，不直接存 base64</td></tr>
+                        <tr><td class="mono">created_at / completed_at</td><td class="mono">timestamptz</td><td>建索引，用於保存期限精準判斷</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>資料表：deletion_log（刪除稽核日誌）</h3>
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>欄位</th><th>型別</th><th>說明</th></tr></thead>
+                    <tbody>
+                        <tr><td class="mono">log_id</td><td class="mono">bigserial (PK)</td><td>遞增序號</td></tr>
+                        <tr><td class="mono">session_id</td><td class="mono">text</td><td>被刪除的 session_id（純紀錄用，不設外鍵——本尊已被刪除）</td></tr>
+                        <tr><td class="mono">patient_id</td><td class="mono">text</td><td>保留病歷號供事後稽核追溯</td></tr>
+                        <tr><td class="mono">deleted_at</td><td class="mono">timestamptz</td><td>實際執行刪除的時間</td></tr>
+                        <tr><td class="mono">reason</td><td class="mono">text</td><td>刪除原因，固定值「保存期限屆滿（5 年）」</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>此表是刪除行為本身的稽核證據，不含病歷內容，通常不受同一套 5 年保存期限限制，可視內控需求另訂更長的保留規則（例如永久保留，或另一組更長年限）。</p>
+
+            <div class="opt-grid">
+                <div class="card opt-card">
+                    <h4>選項 A · AI 主機本地儲存</h4>
+                    <p>簽名圖檔存在跑後端服務的主機磁碟，目錄依 <span class="mono">/data/sessions/&lt;id&gt;/</span> 分層。</p>
+                    <p>優點：不依賴院方額外開放介接，開發與維運最快。</p>
+                    <div class="pending">待確認：主機是否有備援／異地備份機制</div>
+                </div>
+                <div class="card opt-card">
+                    <h4>選項 B · 院方網站空間</h4>
+                    <p>寫入院方既有網站主機的檔案空間，由院方提供存取路徑或掛載方式。</p>
+                    <p>優點：資料留在院方管理範圍內，符合部分內控要求。</p>
+                    <div class="pending">待確認：院方能否開放寫入權限與容量上限</div>
+                </div>
+                <div class="card opt-card">
+                    <h4>選項 C · 院方資料庫</h4>
+                    <p>結構化資料與簽名檔案（或檔案位置）皆寫入院方指定的 DB。</p>
+                    <p>優點：與院方既有病歷保存機制一致，權責最清楚。</p>
+                    <div class="pending">待確認：院方 DB 開放何種介接方式（直連／API）</div>
+                </div>
+            </div>
+
+            <h3>五年儲存容量估算</h3>
+            <p>分兩塊分開估算——資料庫裡的結構化衛教紀錄（文字／JSON 欄位）跟檔案儲存裡的數位簽名圖檔，兩者存放位置不同、容量成長速度也差很多，混在一起算容易失真。</p>
+
+            <div class="calc-group-label">資料庫儲存 · 結構化衛教紀錄（<span class="mono">checked_topics</span>／<span class="mono">assessments</span>／備註等文字＋JSON 欄位）</div>
+            <div class="calc-flow">
+                <div class="calc-card">
+                    <div class="calc-label">① 單筆紀錄容量</div>
+                    <div class="calc-value">約 2–4KB</div>
+                    <div class="calc-detail">23 項主題勾選＋依據、10 項評估、備註文字<br>已含索引與 JSON 欄位開銷</div>
+                </div>
+                <div class="calc-op">×</div>
+                <div class="calc-card">
+                    <div class="calc-label">② 五年累積筆數</div>
+                    <div class="calc-value">30,000 筆</div>
+                    <div class="calc-detail">年衛教人次 6,000（範例，抓 2 倍保守值）<br>× 5 年</div>
+                </div>
+                <div class="calc-op">=</div>
+                <div class="calc-card">
+                    <div class="calc-label">③ 小計（範例）</div>
+                    <div class="calc-value">約 90MB</div>
+                    <div class="calc-detail">單筆容量取中位 3KB<br>× 30,000 筆計算</div>
+                </div>
+            </div>
+
+            <div class="calc-group-label">檔案儲存 · 數位簽名圖檔</div>
+            <div class="calc-flow">
+                <div class="calc-card">
+                    <div class="calc-label">① 單筆紀錄容量</div>
+                    <div class="calc-value">60–100KB</div>
+                    <div class="calc-detail">簽名圖檔 2 張<br>每張約 30–50KB</div>
+                </div>
+                <div class="calc-op">×</div>
+                <div class="calc-card">
+                    <div class="calc-label">② 五年累積筆數</div>
+                    <div class="calc-value">30,000 筆</div>
+                    <div class="calc-detail">年衛教人次 6,000（範例，抓 2 倍保守值）<br>× 5 年</div>
+                </div>
+                <div class="calc-op">=</div>
+                <div class="calc-card">
+                    <div class="calc-label">③ 小計（範例）</div>
+                    <div class="calc-value">約 2.3GB</div>
+                    <div class="calc-detail">單筆容量取中位 80KB<br>× 30,000 筆計算</div>
+                </div>
+            </div>
+
+            <div class="calc-card calc-card-result calc-total">
+                <div class="calc-label">五年總容量（範例，兩者相加）</div>
+                <div class="calc-value">≈ 2.4GB</div>
+                <div class="calc-detail">由簽名圖檔主導；資料庫文字量僅佔其中約 3–4%，幾乎可忽略</div>
+            </div>
+
+            <p class="calc-note">以上為示意估算，非正式數字。年衛教人次抓「保守估計值的 2 倍（6,000）」當作暫定基準，是因為目前找不到可直接引用的實際人次數據——查證過程與依據見下方「估算依據與待補正說明」。實際容量仍需以院方提供的實際年衛教／門診人次重新代入計算，見第 7 節 Q3。移除 PDF／QR Code 落地儲存後，容量需求已比先前估算大幅縮小。</p>
+
+            <div class="research-note">
+                <div class="research-note-title">估算依據與待補正說明</div>
+                <p>「年衛教人次 6,000」目前沒有實際數據可依據，是暫定的保守假設值，等院方提供真實數字後就會取代。查證過程：曾嘗試搜尋國內糖尿病共同照護網／個案管理相關公開文獻與統計，確認以下幾點：</p>
+                <ul>
+                    <li>健保署統計顯示全國糖尿病就醫人數（111 年約 256.8 萬人，107–111 年成長約 14%）僅為全國總量，無法拆分到單一醫院或衛教服務層級，不適合直接套用。</li>
+                    <li>長照個案管理師案量標準（業界建議每位 A 個管約 120–150 案，宜調降至 60 案以下）屬於長照服務範疇，與醫院糖尿病共照網衛教服務性質不同，不具可比性。</li>
+                    <li>糖尿病共同照護網之收案資格定義（近 90 天確診、同院所就醫 ≥2 次）僅為收案條件，非人次統計。</li>
+                    <li>秀傳紀念醫院（彰化）確認為 555 床區域醫院、彰化區教學醫院，可佐證其規模量級，但無法反推衛教人次。</li>
+                </ul>
+                <p>結論是目前找不到具公信力的公開數字可直接引用，因此先用「無正式依據的保守估計值 × 2」當作暫定基準，待院方提供實際數字（第 7 節 Q3）後即可取代重新試算。</p>
+                <p class="research-sources">
+                    參考來源：
+                    <a href="https://dep.mohw.gov.tw/dos/lp-5103-113.html" target="_blank" rel="noopener">全民健康保險醫療統計－統計處</a>、
+                    <a href="https://health.udn.com/health/story/5974/7193183" target="_blank" rel="noopener">健保大數據：糖尿病患60至69歲最多</a>、
+                    <a href="https://info.nhi.gov.tw/IODE0000/IODE0000S09?id=72" target="_blank" rel="noopener">糖尿病病人加入照護方案比率－健保署</a>、
+                    <a href="https://www.ankecare.com/article/3804-2025-07-31-15-40-40" target="_blank" rel="noopener">邁入長照3.0 建立當責個案管理的6大建議</a>、
+                    <a href="https://zh.wikipedia.org/zh-tw/%E5%BD%B0%E5%8C%96%E7%A7%80%E5%82%B3%E7%B4%80%E5%BF%B5%E9%86%AB%E9%99%A2" target="_blank" rel="noopener">彰化秀傳紀念醫院－維基百科</a>
+                </p>
+            </div>
+
+            <p><strong>保存與清除機制：逐筆精準刪除，滿 5 年當下即銷毀，不做整批批次處理。</strong>客戶要求每一筆紀錄都要在「滿 5 年的那一刻」被銷毀，而不是像 Table Partition 依年／季批次清除那樣，同一批次裡有的紀錄早就超過期限、有的才剛好到期——批次做法效率好，但精準度不夠，故不採用。改採以下機制：</p>
+            <ul>
+                <li><strong>索引：</strong>在 <span class="mono">completed_at</span> 建立索引，確保逐筆比對不會隨資料量變慢。</li>
+                <li><strong>每日排程：</strong>固定時間（例如凌晨離峰時段）執行一次 <span class="mono">SELECT session_id FROM sessions WHERE completed_at &lt;= NOW() - INTERVAL '5 years'</span>，抓出所有剛好滿 5 年或已超過的紀錄——單次區間比對，不是逐日掃描，即使排程曾中斷未跑，隔天也會自動補齊，不會漏刪。</li>
+                <li><strong>執行順序：</strong>① 查出即將刪除的 <span class="mono">session_id</span> 清單 → ② 刪除對應的簽名圖檔（檔案儲存） → ③ 確認檔案刪除成功 → ④ 寫入刪除日誌（誰／何時／刪了哪些 id／原因：保存期限屆滿） → ⑤ 刪除資料庫該筆紀錄。順序不可顛倒，避免產生孤兒檔案或懸空路徑。</li>
+                <li><strong>本系統資料量下無效能疑慮：</strong>年衛教人次抓數千筆估算，5 年累積約一到兩萬筆，逐筆索引比對與刪除的成本可忽略，不需要用 Partition 犧牲精準度來換效能。</li>
+                <li><strong>排程執行位置：</strong>可用 PostgreSQL 的 <span class="mono">pg_cron</span> 擴充套件直接在資料庫端排程，或由後端服務自帶排程呼叫，實際採用哪種視最終資料庫佈署方式（見第 7 節 Q1）而定，不影響此處的刪除邏輯設計。</li>
+            </ul>
+            <p>確切保存年限是否為法規下限（可多留不可少留）或硬性上限（不可超過），以及是否需要通知流程，列為第 7 節待確認事項。</p>
+        </section>
+
+        <section id="api">
+            <h2>6. API 一覽</h2>
+            <p class="lede">依照目前第 3 節功能清單重新盤點，共 17 支：5 支既有雛形直接沿用，其餘依新增的看診情境切換、護理人員審核、同意書備援、身份交接等功能展開。</p>
+
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>分類</th><th>Method</th><th>路徑</th><th>說明</th></tr></thead>
+                    <tbody>
+                        <tr><td class="mod" rowspan="2">病歷與檢驗資料</td><td class="mono">GET</td><td class="mono">/api/patient/:id</td><td>病歷查詢</td></tr>
+                        <tr><td class="mono">GET</td><td class="mono">/api/patient/:id/visits</td><td>取得看診日期列表，供切換「已看診／尚未看診」衛教情境</td></tr>
+
+                        <tr><td class="mod" rowspan="4">AI 判讀與衛教</td><td class="mono">POST</td><td class="mono">/api/patient/analyze</td><td>AI 臨床分析</td></tr>
+                        <tr><td class="mono">POST</td><td class="mono">/api/patient/analyze-nutrition</td><td>AI 營養分析</td></tr>
+                        <tr><td class="mono">POST</td><td class="mono">/api/patient/generate-summary</td><td>衛教摘要生成</td></tr>
+                        <tr><td class="mono">POST</td><td class="mono">/api/patient/generate-nutrition-summary</td><td>營養衛教摘要生成</td></tr>
+
+                        <tr><td class="mod" rowspan="3">衛教紀錄存取</td><td class="mono">POST</td><td class="mono">/api/session/save</td><td>儲存衛教紀錄草稿</td></tr>
+                        <tr><td class="mono">GET</td><td class="mono">/api/session/:id</td><td>讀取單筆紀錄（唯讀檢視頁用）</td></tr>
+                        <tr><td class="mono">GET</td><td class="mono">/api/sessions?patientId=&from=&to=</td><td>歷史紀錄查詢列表</td></tr>
+
+                        <tr><td class="mod" rowspan="4">簽核與稽核</td><td class="mono">POST</td><td class="mono">/api/session/:id/signature/:role</td><td>上傳單張簽名圖檔</td></tr>
+                        <tr><td class="mono">GET</td><td class="mono">/api/session/:id/signature/:role</td><td>取得單張簽名圖檔</td></tr>
+                        <tr><td class="mono">POST</td><td class="mono">/api/session/:id/submit</td><td>個管師完成簽核後提交，進入待審核狀態</td></tr>
+                        <tr><td class="mono">POST</td><td class="mono">/api/session/:id/review</td><td>護理人員審核（通過即正式存檔回寫 HIS，退回則打回個管師）</td></tr>
+
+                        <tr><td class="mod" rowspan="2">檔案匯出</td><td class="mono">GET</td><td class="mono">/api/session/:id/pdf</td><td>即時組出該次紀錄 PDF 並回傳下載（不落地儲存，手動匯出用）</td></tr>
+                        <tr><td class="mono">POST</td><td class="mono">/api/session/:id/export-consent</td><td>線上簽名無法使用時，同步匯出衛教主題至院內同意書系統</td></tr>
+
+                        <tr><td class="mod" rowspan="2">身份與權限</td><td class="mono">POST</td><td class="mono">/api/auth/sso</td><td>驗證 HIS 簽章 Token，建立本系統獨立 session（輕量 SSO）</td></tr>
+                        <tr><td class="mono">GET</td><td class="mono">/api/auth/me</td><td>取得目前登入者身份與角色權限</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="calc-note">第 4 節「系統儲存機制：衛教檔案存放、壓縮與舊檔刪除」為背景排程直接操作資料庫與檔案儲存，不對外提供 API，故未列於上表。</p>
+
+            <div class="research-note">
+                <div class="research-note-title">路徑為預估規劃，非最終定案</div>
+                <p>以上路徑命名與拆分方式是依目前規劃的功能範圍所做的預估，用來抓開發項目數量與工作量，不是最終 API 規格。實際命名、拆分粒度（例如是否合併、是否需要版本號）與細部參數，會在實際開發階段，以及第 7 節儲存位置／資料庫佈署方式確認後，再進一步調整定案。</p>
+            </div>
+        </section>
+
+        <section id="open">
+            <h2>7. 待院方確認事項</h2>
+            <p class="lede">以下問題的答案會直接決定儲存層怎麼建、容量怎麼抓、身份與審核機制歸誰負責——不是我們單方能拍板的部分。</p>
+
+            <ul class="qa-list">
+                <li>
+                    <div class="qn">Q1</div>
+                    <h4>檔案儲存位置：AI 主機 / 院方網站空間 / 院方資料庫？</h4>
+                    <p>決定簽名圖檔與 PDF 的實際存放位置與備援方式，第 5 節三個選項需要院方 IT 表態能開放哪一種存取。</p>
+                    <span class="who">待確認對象：秀傳紀念醫院 IT 窗口</span>
+                </li>
+                <li>
+                    <div class="qn">Q2</div>
+                    <h4>保存期限與清除流程</h4>
+                    <p>5 年是否為法規要求的保存年限？正式刪除前是否需要通知流程或更長的封存緩衝期？</p>
+                    <span class="who">待確認對象：秀傳紀念醫院 IT／病歷管理單位</span>
+                </li>
+                <li>
+                    <div class="qn">Q3</div>
+                    <h4>預估年衛教／門診人次</h4>
+                    <p>用以將第 5 節的容量估算公式代入實際數字，得出精確的 5 年儲存容量需求。</p>
+                    <span class="who">待確認對象：秀傳紀念醫院 個管／衛教單位</span>
+                </li>
+                <li>
+                    <div class="qn">Q4</div>
+                    <h4>HIS 串接方式：導頁或嵌入？是否需要傳遞登入身份？</h4>
+                    <p>會影響 URL 參數規格，以及是否需要額外設計 SSO／身份驗證機制才能安全帶入病歷號。</p>
+                    <span class="who">待確認對象：昕力資訊、秀傳紀念醫院資訊室</span>
+                </li>
+                <li>
+                    <div class="qn">Q5</div>
+                    <h4>身份交接 Token 的簽章方式：共用密鑰（HMAC）或既有憑證體系（RSA）？</h4>
+                    <p>決定衛教平台驗證 HIS 簽發之身份 Token 的實作方式，雙方需採用同一套機制才能互通。</p>
+                    <span class="who">待確認對象：昕力資訊、秀傳紀念醫院資訊室</span>
+                </li>
+                <li>
+                    <div class="qn">Q6</div>
+                    <h4>HIS 拋轉資料時，各欄位的實際格式為何？</h4>
+                    <p>確認資料交接進來的欄位格式，例如：角色欄位是否區分個管師／護理人員或僅有員編、血壓等生理量測值的資料格式、看診日期欄位是否可提供——這些格式若跟本系統預期不同，會影響資料串接的實作方式。</p>
+                    <span class="who">待確認對象：昕力資訊、秀傳紀念醫院資訊室</span>
+                </li>
+                <li>
+                    <div class="qn">Q7</div>
+                    <h4>是否需要防重放機制（Token 被攔截後重複使用）？</h4>
+                    <p>院方內網安全等級要求若較高，身份交接流程需加上一次性使用標記（nonce）等額外防護，屬安全設計範疇。</p>
+                    <span class="who">待確認對象：秀傳紀念醫院資訊室（資安政策）</span>
+                </li>
+                <li>
+                    <div class="qn">Q8</div>
+                    <h4>「護理人員審視後存檔」若 HIS 尚未支援，是否需要本專案協助在既有系統上開發？</h4>
+                    <p>目前判斷這個動作是坐在 HIS 個管系統既有介面上完成，本系統只需負責正確回寫欄位。但若 HIS 目前並沒有這段審核機制，要確認的是：是否需要本專案協助在 HIS（既有系統）上開發這塊功能，還是本系統額外提供審核狀態的 API（第 06 節已保留 <span class="mono">/api/session/:id/submit</span>、<span class="mono">/api/session/:id/review</span> 規劃），或這件事完全不在本專案範圍內、由院方／HIS 原廠自行處理。</p>
+                    <span class="who">待確認對象：昕力資訊、秀傳紀念醫院個管／護理單位</span>
+                </li>
+            </ul>
+        </section>
+    </div>
+</div>
+
+<!-- 頁尾 -->
+<footer class="footer">
+    <p>衛教平台 系統規格書 | TPI SOFTWARE</p>
+</footer>
+
+<!-- JS：Go-to-Top + Progress Bar + TOC Active Tracking -->
+<script>
+(function() {
+    const gotoTop = document.getElementById('gotoTop');
+    const progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', function() {
+        const pct = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+        gotoTop.classList.toggle('visible', window.scrollY > 400);
+        progressBar.style.width = pct + '%';
+    }, { passive: true });
+
+    const links = document.querySelectorAll('.sidebar-toc a[data-section]');
+    const sections = [];
+    links.forEach(l => {
+        const el = document.getElementById(l.dataset.section);
+        if (el) sections.push({ el, link: l });
+    });
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            const s = sections.find(x => x.el === e.target);
+            if (s) s.visible = e.isIntersecting;
+        });
+        const first = sections.find(s => s.visible);
+        if (first) {
+            links.forEach(l => l.classList.remove('active'));
+            first.link.classList.add('active');
+        }
+    }, { rootMargin: '-84px 0px -60% 0px' });
+    sections.forEach(s => obs.observe(s.el));
+})();
+</script>
+
+</body>
+</html>

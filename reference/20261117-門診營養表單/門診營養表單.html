@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>門診營養照護紀錄系統 - 畫面示意原型</title>
+<style>
+  :root {
+    --win-bg: #ece9d8;
+    --win-border: #7f9db9;
+    --tool-bg: #d4d0c8;
+    --query-blue: #c1d2ee;
+    --grid-dark: #808080;
+    --text-dark: #000000;
+    --primary-blue: #0055ea;
+    --high-red: #d32f2f;
+    --low-blue: #1976d2;
+  }
+  * { box-sizing: border-box; font-family: "Microsoft JhengHei", "PMingLiU", sans-serif; font-size: 12px; margin: 0; padding: 0; }
+  body { background-color: #2b2b2b; padding: 20px; color: #000; }
+  .screen-container { background: #f0f0f0; border: 2px solid #555; box-shadow: 0 4px 15px rgba(0,0,0,0.5); margin-bottom: 30px; border-radius: 4px; overflow: hidden; }
+  
+  /* 標準標題列 */
+  .win-titlebar { background: linear-gradient(to right, #0055ea, #3a93ff); color: white; padding: 4px 8px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+  .win-controls button { width: 18px; height: 18px; font-size: 10px; margin-left: 2px; border: 1px solid #fff; background: #ece9d8; cursor: pointer; }
+
+  /* 選單列 */
+  .win-menu { background: #ece9d8; padding: 2px 8px; border-bottom: 1px solid #d4d0c8; font-size: 12px; }
+
+  /* 標準工具列 (SampleC15) */
+  .win-toolbar { background: #ece9d8; padding: 4px 8px; border-bottom: 1px solid #999; display: flex; align-items: center; gap: 6px; }
+  .btn-std { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; background: #ece9d8; border: 1px solid #7f9db9; border-radius: 2px; cursor: pointer; font-size: 12px; font-weight: bold; box-shadow: 1px 1px 0px #fff inset; }
+  .btn-std:hover { background: #e0e8f8; }
+
+  /* 查詢條件區 (SampleC15 淺藍色) */
+  .query-panel { background: var(--query-blue); border-bottom: 1px solid #7f9db9; padding: 8px 12px; }
+  .panel-title { font-weight: bold; margin-bottom: 6px; color: #000; }
+  .query-fields { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; }
+  .field-group { display: flex; align-items: center; gap: 4px; }
+  input[type="text"], select { border: 1px solid #7f9db9; padding: 2px 4px; height: 22px; font-size: 12px; background: white; }
+
+  /* 明細網格區 */
+  .detail-panel { background: #808080; padding: 6px; }
+  .detail-title { color: #fff; font-weight: bold; margin-bottom: 4px; }
+  .data-grid { width: 100%; border-collapse: collapse; background: white; }
+  .data-grid th { background: #f0f0f0; border: 1px solid #999; padding: 4px; font-weight: bold; text-align: left; }
+  .data-grid td { border: 1px solid #ccc; padding: 4px; }
+  .data-grid tr:hover { background: #e6f2ff; cursor: pointer; }
+  .grid-pointer { background-color: #0055ea; color: white; }
+
+  /* 評估主視窗專用佈局 */
+  .edit-body { padding: 8px; background: #ece9d8; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card-box { background: #fdfdfd; border: 1px solid #999; border-radius: 3px; padding: 8px; }
+  .card-title { background: #e0e8f8; padding: 3px 6px; font-weight: bold; border-left: 4px solid #0055ea; margin-bottom: 6px; }
+  .full-width { grid-column: span 2; }
+  .sub-tabs { display: flex; gap: 2px; margin-bottom: 6px; border-bottom: 1px solid #7f9db9; }
+  .sub-tab-btn { padding: 4px 10px; background: #e0e0e0; border: 1px solid #7f9db9; border-bottom: none; cursor: pointer; }
+  .sub-tab-btn.active { background: #fff; font-weight: bold; border-bottom: 1px solid #fff; margin-bottom: -1px; }
+
+  /* 紅高藍低警示 */
+  .flag-high { color: var(--high-red); font-weight: bold; }
+  .flag-low { color: var(--low-blue); font-weight: bold; }
+
+  /* QR Code 視窗 */
+  .qr-modal { display: flex; gap: 15px; background: #fff; padding: 12px; border: 1px solid #999; }
+  .qr-box { width: 180px; height: 180px; border: 1px dashed #666; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f9f9f9; }
+</style>
+<script>
+  function switchSpecialty(type) {
+    document.querySelectorAll('.spec-pane').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.sub-tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('pane-' + type).style.display = 'block';
+    document.getElementById('tab-' + type).classList.add('active');
+  }
+</script>
+</head>
+<body>
+
+<!-- ==================== 畫面一：PLNQ1004 看診名單查詢作業 ==================== -->
+<div class="screen-container">
+  <div class="win-titlebar">
+    <span>PLNQ1004[門診營養表單] 0937010019 秀傳醫療社團法人秀傳紀念醫院 Ver:115.7.2.1 卡號:TEST IP:192.66.6.46 CCN:CR6</span>
+    <div class="win-controls"><button>_</button><button>口</button><button>X</button></div>
+  </div>
+  <div class="win-menu">關於</div>
+  <div class="win-toolbar">
+    <span>院區:</span>
+    <select><option>彰秀</option><option>濱秀</option><option>竹秀</option></select>
+    <button class="btn-std">🔍 查詢</button>
+    <button class="btn-std">➕ 新增</button>
+    <button class="btn-std">✏️ 修改</button>
+    <button class="btn-std">✔️ 存檔</button>
+    <button class="btn-std">🔄 取消</button>
+    <button class="btn-std">📊 匯出</button>
+  </div>
+  <div class="query-panel">
+    <div class="panel-title">查詢條件</div>
+    <div class="query-fields">
+      <div class="field-group"><label>日期 (民國7碼):</label><input type="text" value="1151004" style="width: 80px;"></div>
+      <div class="field-group">
+        <label>門診種類:</label>
+        <select style="width: 140px;">
+          <option>糖尿病門診</option><option>自費門診</option><option>高級健檢</option>
+          <option>血液透析</option><option>腹膜透析</option><option>癌症營養門診</option><option>帕金森氏症</option>
+        </select>
+      </div>
+      <div class="field-group"><label>病歷號(ChartNo):</label><input type="text" value="0256825" style="width: 80px;"></div>
+      <div class="field-group">
+        <label><input type="radio" name="st" checked> 追蹤名單</label>
+        <label><input type="radio" name="st"> 預掛名單</label>
+      </div>
+    </div>
+  </div>
+  <div class="detail-panel">
+    <div class="detail-title">資料明細 (雙擊開啟詳細評估畫面)</div>
+    <table class="data-grid">
+      <thead>
+        <tr>
+          <th style="width:20px;">*</th>
+          <th>日期</th><th>單號(FormNo)</th><th>病歷號(ChartNo)</th><th>住院號(CSNO)</th>
+          <th>姓名</th><th>性別</th><th>年齡</th><th>收案醫師</th><th>醫令代號</th><th>門診別</th><th>評估狀態</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="background: #e6f2ff;">
+          <td class="grid-pointer">></td>
+          <td>1151004</td><td>1000000001</td><td>0256825</td><td></td>
+          <td>林黃秀寶</td><td>女</td><td>68</td><td>黃忠詠</td><td>LDM1</td><td>糖尿病</td><td>COMPLETED</td>
+        </tr>
+        <tr>
+          <td></td><td>1151004</td><td>1000000002</td><td>0189234</td><td></td>
+          <td>陳大明</td><td>男</td><td>55</td><td>洪可紜</td><td>LDM2</td><td>血液透析</td><td>DRAFT</td>
+        </tr>
+        <tr>
+          <td></td><td>1151004</td><td></td><td>0341122</td><td></td>
+          <td>李美玉</td><td>女</td><td>72</td><td>黃忠詠</td><td>LDM3</td><td>癌症營養</td><td>未填寫</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="color:#eee; font-size:11px; margin-top:4px;">共 3 筆記錄</div>
+  </div>
+</div>
+
+<!-- ==================== 畫面二：門診營養評估明細主作業 ==================== -->
+<div class="screen-container">
+  <div class="win-titlebar">
+    <span>PLNQ1004E[門診營養評估明細] - 單號(FormNo): 1000000001 (狀態: COMPLETED)</span>
+    <div class="win-controls"><button>_</button><button>口</button><button>X</button></div>
+  </div>
+  <div class="win-toolbar">
+    <button class="btn-std">✔️ 存檔(完成)</button>
+    <button class="btn-std">💾 暫存(草稿)</button>
+    <button class="btn-std">🔄 取消/離開</button>
+    <button class="btn-std">🖨 列印</button>
+    <button class="btn-std" style="color: #0055ea;">🤖 AI衛教生成</button>
+    <button class="btn-std" style="color: #d32f2f;">📱 QR Code簽名</button>
+  </div>
+  <div class="query-panel" style="background:#d8e5f8;">
+    <div class="query-fields">
+      <div class="field-group"><label>病歷號(ChartNo):</label><input type="text" value="0256825" readonly style="width:70px;"></div>
+      <div class="field-group"><label>住院號(CSNO):</label><input type="text" value="" style="width:70px;"></div>
+      <div class="field-group"><label>訪視日期(VisitDateRoc):</label><input type="text" value="1151004" style="width:70px;"></div>
+      <div class="field-group"><label>姓名:</label><input type="text" value="林黃秀寶" readonly style="width:70px;"></div>
+      <div class="field-group"><label>年齡/性別:</label><input type="text" value="68歲 / 女" readonly style="width:70px;"></div>
+      <div class="field-group"><label>醫師:</label><input type="text" value="M313 黃忠詠" readonly style="width:90px;"></div>
+      <div class="field-group">
+        <label>門診別:</label>
+        <select><option>糖尿病門診</option><option>血液透析</option><option>腹膜透析</option><option>癌症門診</option></select>
+      </div>
+    </div>
+  </div>
+  <div class="edit-body">
+    <!-- 體位與生活習慣 -->
+    <div class="card-box full-width">
+      <div class="card-title">基本體格指標與生活習慣評估</div>
+      <div class="query-fields">
+        <div class="field-group"><label>身高:</label><input type="text" value="148.0" style="width:50px;"> cm</div>
+        <div class="field-group"><label>體重:</label><input type="text" value="53.0" style="width:50px;"> kg</div>
+        <div class="field-group"><label>BMI:</label><input type="text" value="24.20" readonly style="width:50px; background:#eee;"></div>
+        <div class="field-group"><label>IBW:</label><input type="text" value="48.18" readonly style="width:50px; background:#eee;"> kg</div>
+        <div class="field-group"><label>% of IBW:</label><input type="text" value="110.0% (過重)" readonly style="width:90px; background:#eee;"></div>
+        <div class="field-group"><label>水腫:</label><label><input type="radio" name="ed"> 是</label><label><input type="radio" name="ed" checked> 否</label></div>
+        <div class="field-group"><label>血壓:</label><input type="text" value="138" style="width:35px;"> / <input type="text" value="85" style="width:35px;"> mmHg</div>
+        <div class="field-group"><label>抽菸:</label><select><option>戒</option><option>無</option><option>有</option></select></div>
+        <div class="field-group"><label>飲酒:</label><select><option>無</option><option>有</option><option>戒</option></select></div>
+        <div class="field-group"><label>檳榔:</label><select><option>無</option><option>有</option><option>戒</option></select></div>
+        <div class="field-group"><label>運動習慣說明:</label><input type="text" value="每週社區公園散步3次，每次30分" style="width:260px;"></div>
+      </div>
+    </div>
+
+    <!-- 生化檢驗與用藥 -->
+    <div class="card-box">
+      <div class="card-title">LIS 生化檢驗 (紅高藍低) & 門診用藥</div>
+      <div style="margin-bottom:4px;">檢驗日期: <select><option>1151004 (最近一筆)</option><option>1150612</option></select></div>
+      <table class="data-grid" style="margin-bottom:8px;">
+        <thead><tr><th>項目</th><th>數值</th><th>單位</th><th>警示</th></tr></thead>
+        <tbody>
+          <tr><td>Glucose AC</td><td class="flag-high">127</td><td>mg/dL</td><td class="flag-high">紅高 ▲</td></tr>
+          <tr><td>BUN</td><td class="flag-high">101</td><td>mg/dL</td><td class="flag-high">紅高 ▲</td></tr>
+          <tr><td>Creatinine</td><td class="flag-high">1.51</td><td>mg/dL</td><td class="flag-high">紅高 ▲</td></tr>
+          <tr><td>eGFR</td><td class="flag-low">33</td><td>mL/min</td><td class="flag-low">藍低 ▼</td></tr>
+          <tr><td>Hb</td><td class="flag-low">9.5</td><td>g/dL</td><td class="flag-low">藍低 ▼</td></tr>
+          <tr><td>Na / K</td><td>150 / 3.6</td><td>mmol/L</td><td>Na偏高</td></tr>
+        </tbody>
+      </table>
+      <div style="font-weight:bold; margin-bottom:2px;">目前門診開立用藥:</div>
+      <div style="background:#f4f4f4; border:1px solid #ccc; padding:4px; font-size:11px;">
+        1. Metformin 500mg 1# PO BID AC<br>
+        2. Glimepiride 2mg 1# PO QD AC<br>
+        3. Bokey 100mg 1# PO QD PC
+      </div>
+    </div>
+
+    <!-- 24小時飲食與份數自動分派 -->
+    <div class="card-box">
+      <div class="card-title">24小時飲食回憶 & 六大類份數自動分派</div>
+      <div style="font-weight:bold; margin-bottom:2px;">24小時飲食日記 (自由輸入大格):</div>
+      <textarea style="width:100%; height:55px; border:1px solid #7f9db9; padding:4px; font-size:11px; margin-bottom:6px;">早餐: 燒餅半個、油條半根、無糖豆漿 1 杯(約 240cc)
+午餐: 乾麵 1 大碗、滷蛋 1 顆、燙青菜半碗(肉燥)、貢丸湯
+晚餐: 白飯 1 碗、煎虱目魚半片、炒青菜 1 碗、芭樂 1 顆</textarea>
+      <div class="query-fields" style="margin-bottom:4px;">
+        <span>熱量模式: 簡易法 [30] kcal/kg</span>
+        <span>目標熱量: <b>1600 kcal</b></span>
+        <span>蛋白質: <b>53 g</b></span>
+        <button class="btn-std" style="background:#e0f0e0;">自動分派建議份數</button>
+      </div>
+      <table class="data-grid">
+        <thead><tr><th>六大類食物</th><th>建議份數</th><th>實際攝取</th><th>實際佔比</th><th>達成率</th></tr></thead>
+        <tbody>
+          <tr><td>全穀雜糧類</td><td>10.0 份</td><td>12.0 份</td><td>62 %</td><td class="flag-high">120 % (過多)</td></tr>
+          <tr><td>豆魚蛋肉類</td><td>4.5 份</td><td>4.0 份</td><td>15 %</td><td>88 %</td></tr>
+          <tr><td>蔬菜類</td><td>3.0 份</td><td>2.0 份</td><td>-</td><td class="flag-low">66 % (不足)</td></tr>
+          <tr><td>水果類</td><td>2.0 份</td><td>2.0 份</td><td>-</td><td>100 %</td></tr>
+          <tr><td>油脂堅果類</td><td>5.0 份</td><td>7.0 份</td><td>33 %</td><td class="flag-high">140 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- NCP 營養診斷與介入 -->
+    <div class="card-box full-width">
+      <div class="card-title">NCP 結構化營養診斷 (PES) 與學習狀況評估</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:8px;">
+        <div style="border:1px dashed #999; padding:6px; background:#fafafa;">
+          <b>[主診斷 1]</b><br>
+          類別: <select><option>NI 攝入領域</option></select>
+          P(問題): <select style="width:220px;"><option>NI-5.8.2 醣類攝取過量</option></select><br>
+          E(病因): <input type="text" value="缺乏醣類代換認知且主食偏好精緻麵食" style="width:90%;"><br>
+          S(表徵): <input type="text" value="24hr飲食主食達12份(達成率120%)、Glucose AC 127" style="width:90%;">
+        </div>
+        <div style="border:1px dashed #999; padding:6px; background:#fafafa;">
+          <b>[主診斷 2]</b> (支援動態擴充)<br>
+          類別: <select><option>NC 臨床領域</option></select>
+          P(問題): <select style="width:220px;"><option>NC-2.2 檢驗數據異常(腎功能指數受損)</option></select><br>
+          E(病因): <input type="text" value="長期血糖未達標引致糖尿病腎病變" style="width:90%;"><br>
+          S(表徵): <input type="text" value="eGFR: 33 mL/min, BUN: 101 mg/dL, Cr: 1.51" style="width:90%;">
+        </div>
+      </div>
+      <div class="query-fields">
+        <span>學習意願: <label><input type="radio" checked> 佳</label><label><input type="radio"> 可</label><label><input type="radio"> 差</label></span>
+        <span>理解力: <label><input type="radio"> 佳</label><label><input type="radio" checked> 可</label><label><input type="radio"> 差</label></span>
+        <span>衛教後認知: <label><input type="radio"> 完全了解</label><label><input type="radio" checked> 普通了解</label></span>
+        <span>行為改變: <label><input type="radio"> 執行力佳</label><label><input type="radio" checked> 執行力可</label><label><input type="radio"> 嘗試改變</label></span>
+      </div>
+    </div>
+  </div>
+  <div class="win-menu" style="background:#e0e0e0; font-size:11px; display:flex; justify-content:space-between;">
+    <span>建立人(CREID): TEST | 建立日期(CREDATE): 115/10/04</span>
+    <span>修改人(UPDID): TEST | 修改日期(UPDATE): 115/10/04</span>
+  </div>
+</div>
+
+<!-- ==================== 畫面三：各專科動態擴充面板切換示範 ==================== -->
+<div class="screen-container">
+  <div class="win-titlebar"><span>專科動態擴充面板範例 (依門診別動態加載)</span></div>
+  <div style="padding:10px; background:#ece9d8;">
+    <div class="sub-tabs">
+      <button id="tab-hd" class="sub-tab-btn" onclick="switchSpecialty('hd')">血液透析 (HD)</button>
+      <button id="tab-pd" class="sub-tab-btn" onclick="switchSpecialty('pd')">腹膜透析 (PD)</button>
+      <button id="tab-cancer" class="sub-tab-btn" onclick="switchSpecialty('cancer')">癌症營養門診</button>
+      <button id="tab-self" class="sub-tab-btn active" onclick="switchSpecialty('self')">自費諮詢/健檢</button>
+    </div>
+
+    <!-- HD 面板 -->
+    <div id="pane-hd" class="card-box spec-pane" style="display:none;">
+      <div class="panel-title">血液透析 (HD) 專屬評估</div>
+      <div class="query-fields">
+        <div class="field-group"><label>透析前體重:</label><input type="text" value="55.4" style="width:60px;"> kg</div>
+        <div class="field-group"><label>透析後體重:</label><input type="text" value="53.0" style="width:60px;"> kg</div>
+        <div class="field-group"><label>預脫水重量:</label><input type="text" value="2.40" readonly style="width:60px; background:#eee;"> kg (自動計算)</div>
+      </div>
+    </div>
+
+    <!-- PD 面板 -->
+    <div id="pane-pd" class="card-box spec-pane" style="display:none;">
+      <div class="panel-title">腹膜透析 (PD) 專屬評估與葡萄糖吸收精算</div>
+      <div class="query-fields">
+        <div class="field-group"><label>透析液每日總容量:</label><input type="text" value="8000" style="width:60px;"> mL</div>
+        <div class="field-group"><label>平均葡萄糖濃度:</label><input type="text" value="1.5" style="width:40px;"> %</div>
+        <div class="field-group"><label>估算吸收葡萄糖:</label><input type="text" value="78.0" readonly style="width:50px; background:#eee;"> g</div>
+        <div class="field-group"><label>透析吸收熱量:</label><input type="text" value="265.2" readonly style="width:60px; background:#eee; color:#d32f2f; font-weight:bold;"> kcal</div>
+      </div>
+      <div style="color:#666; font-size:11px; margin-top:4px;">* 系統提示: 吸收熱量已自動加算入全日熱量總計，並於建議份數折抵 1.8 份主食。</div>
+    </div>
+
+    <!-- 癌症面板 -->
+    <div id="pane-cancer" class="card-box spec-pane" style="display:none;">
+      <div class="panel-title">癌症營養專科評估與 Scored PG-SGA 量表</div>
+      <div style="margin-bottom:6px;">
+        <b>14 大癌別:</b>
+        <label><input type="checkbox"> 口腔癌</label> <label><input type="checkbox"> 鼻咽癌</label> <label><input type="checkbox"> 肝癌</label>
+        <label><input type="checkbox"> 胃癌</label> <label><input type="checkbox" checked> 大腸直腸癌</label> <label><input type="checkbox"> 乳癌</label>
+        <label><input type="checkbox"> 肺癌</label> <label><input type="checkbox"> 非14癌</label>
+      </div>
+      <div style="margin-bottom:6px;">
+        <b>治療方式:</b> <label><input type="checkbox" checked> 電療 (RT)</label> <label><input type="checkbox" checked> 化療 (CT)</label> <label><input type="checkbox"> 標靶</label>
+        <b style="margin-left:15px;">轉介原因:</b> <label><input type="checkbox" checked> 體重下降</label> <label><input type="checkbox" checked> 攝食不足</label>
+      </div>
+      <div class="query-fields">
+        <button class="btn-std">📝 開啟 Scored PG-SGA 評估量表</button>
+        <span>量表總分: <b>9 分</b> (分級: 急需重度營養改善與症狀介入處置)</span>
+      </div>
+    </div>
+
+    <!-- 自費面板 -->
+    <div id="pane-self" class="card-box spec-pane">
+      <div class="panel-title">自費諮詢 / 高級健檢專屬備註 (CustomRemark)</div>
+      <textarea style="width:100%; height:60px; border:1px solid #7f9db9; padding:4px;">GDM 妊娠第 24 週初診，OGTT 檢驗 AC: 102, 1hr: 195, 2hr: 168 (皆超標)。
+孕前體重 52kg (BMI: 21.2)，目前體重 60kg (增重 8kg)。前來諮詢孕期飲食控制與六大類食物份數分配法。</textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 畫面四：AI 衛教生成與 QR Code 簽名 ==================== -->
+<div class="screen-container">
+  <div class="win-titlebar"><span>AI 智慧衛教單張產出與 QR Code 行動簽署視窗</span></div>
+  <div style="padding:10px; background:#ece9d8;">
+    <div class="qr-modal">
+      <div style="flex:1;">
+        <div class="panel-title" style="color:#0055ea;">AI 個人化白話衛教單張 (ReviewedContent 營養師可微調)</div>
+        <textarea style="width:100%; height:160px; border:1px solid #7f9db9; padding:6px; font-size:12px; line-height:1.4;">【林黃秀寶 女士 門診飲食指引】
+1. 檢驗提醒: 本次空腹血糖 127 偏高、腎功能指數 Creatinine 1.51 偏高 (eGFR: 33)。
+2. 份數調整:
+   - 早餐油條屬於高油脂澱粉，建議改為全麥饅頭半個或燕麥片 3 湯匙。
+   - 每日豆魚蛋肉控制在 4.5 份，優先攝取魚肉與黃豆製品。
+3. 護腎叮嚀: 蔬菜請先燙過再炒，菜湯不可拌飯，減輕腎臟排鉀負擔。</textarea>
+        <div style="margin-top:6px;"><button class="btn-std">🔄 重新生成</button> <button class="btn-std">復原範本</button></div>
+      </div>
+      <div class="qr-box">
+        <div style="font-weight:bold; margin-bottom:4px;">病患掃碼簽署</div>
+        <div style="width:110px; height:110px; border:1px solid #000; display:flex; align-items:center; justify-content:center; background:#fff; font-size:10px; text-align:center;">
+          [ 動態 QR Code ]<br>Token: 9F82A1<br>(有效倒數: 14分)
+        </div>
+        <div style="color:green; font-weight:bold; margin-top:6px; font-size:11px;">✅ 病患已於手機完成簽名</div>
+      </div>
+    </div>
+    <div style="text-align:right; margin-top:8px;">
+      <button class="btn-std" style="padding:6px 15px; background:#0055ea; color:white; border-color:#003399;">💾 確認存檔並回寫 EMR (PDF/A 歸檔)</button>
+      <button class="btn-std" style="padding:6px 15px;">取消離開</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
