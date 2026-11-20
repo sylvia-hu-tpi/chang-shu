@@ -774,7 +774,7 @@ function initOpd(c){
   Object.assign(st,{f1:'todo',      // todo：門診紀錄填寫中；done：營養師已完成
     clinic:CLINICS[0], labDate:dates[dates.length-1], life:clone(lv.life), dietText:'',
     ncp:[{cat:'',P:'',E:'',S:''}], learn:Object.fromEntries(LEARN.map(([k])=>[k,''])), interv:[],
-    extra:{note:'',pre:'',post:'',dry:'',pdRows:[{type:PD_TYPES[0],vol:''}],pkStage:'未分期',tx:[],ref:[],refOther:'',pg:{wt0:'',wDown:false,intake:0,sym:[],act:0}},
+    extra:{note:'',pre:'',post:'',pdRows:[{type:PD_TYPES[0],vol:''}],pkStage:'未分期',tx:[],ref:[],refOther:'',pg:{wt0:'',wDown:false,intake:0,sym:[],act:0}},
     dmMode:'', selfPay:'', stashAt:null, carried:false,
     sig:null, sigDraft:null});
   return st;
@@ -1387,8 +1387,13 @@ function pgScore(st){ const p=st.extra.pg, w0=+p.wt0; let b1=0;
   if(p.wDown) b1+=1;
   const b2=PG_INTAKE[p.intake][1], b3=p.sym.reduce((s,n)=>s+(PG_SYM.find(y=>y[0]===n)?.[1]||0),0), b4=PG_ACT[p.act][1], t=b1+b2+b3+b4;
   return {b1,b2,b3,b4,t,tri:t<=1?'目前不需介入，治療期間定期再評估':t<=3?'由營養師提供病人及家屬衛教':t<=8?'需營養師介入，並依症狀會同醫護處理':'急需改善症狀及營養介入'}; }
-const pdRowKcal = r => { const v=parseFloat(r.vol), m=/葡萄糖 ([\d.]+)%/.exec(r.type); return v>0&&m?Math.round(v*parseFloat(m[1])*10*0.6*3.4):0; };  // 葡萄糖約吸收 60%，3.4 kcal/g；Extraneal 換算待院方提供
-const pdKcal = st => st.extra.pdRows.reduce((s,r)=>s+pdRowKcal(r),0);
+const PD_ABSORB=0.65, PD_KCAL_PER_G=3.4;  // 比照 HIS 門診營養表單：葡萄糖吸收率 65%、3.4 kcal/g；Extraneal 換算待院方提供
+const pdRowG = r => { const v=parseFloat(r.vol), m=/葡萄糖 ([\d.]+)%/.exec(r.type); return v>0&&m?v*parseFloat(m[1])/100:0; };  // 透析液含糖量 g = 容量 mL × 濃度 %
+const pdSum = st => { const rows=st.extra.pdRows, num=r=>parseFloat(r.vol)>0?parseFloat(r.vol):0,
+  vol=rows.reduce((s,r)=>s+num(r),0), gVol=rows.reduce((s,r)=>s+(pdRowG(r)>0?num(r):0),0), g=rows.reduce((s,r)=>s+pdRowG(r),0), abs=r1(g*PD_ABSORB);
+  return {vol, avg:gVol?r1(g/gVol*100):0, abs, kcal:r1(abs*PD_KCAL_PER_G)}; };  // 總容量、平均葡萄糖濃度、吸收葡萄糖 g、吸收熱量 kcal
+const pdRowKcal = r => r1(r1(pdRowG(r)*PD_ABSORB)*PD_KCAL_PER_G);
+const pdKcal = st => pdSum(st).kcal;
 
 const newTag='<span class="newtag">本次新增</span>';
 const fSel=(st,f,opts,lab)=>`<select data-kind="set" data-f="${f}"${lab?` aria-label="${lab}"`:''}>${opts.map(o=>{const [v,t]=Array.isArray(o)?o:[o,o]; return `<option value="${esc(v)}" ${String(getPath(st,f))===String(v)?'selected':''}>${esc(t)}</option>`;}).join('')}</select>`;
@@ -1402,20 +1407,21 @@ function renderClinicExtra(c, st){
   const head=t=>`<div class="inblk typeblk"><div class="ih"><b>${t}</b>${newTag}<span class="ihn">示範個案為糖尿病門診，此門診種類沒有實際資料，欄位僅示意</span></div>`;
   const blank=`<div class="fld"><div class="lbl">病人相關資料（空白欄，自行輸入）</div><textarea data-kind="text" data-f="extra.note" rows="2" placeholder="${k==='癌症營養門診'?'例：診斷日期、目前療程…':'例：諮詢原因、GDM 的妊娠階段…'}">${esc(e.note)}</textarea></div>`;
   if(k==='自費門診'||k==='高檢') return head(`${k}專屬欄位（P9）`)+blank+'</div>';
-  if(k==='血液透析'){ const pre=parseFloat(e.pre), post=parseFloat(e.post), dry=parseFloat(e.dry);
+  if(k==='血液透析'){ const pre=parseFloat(e.pre), post=parseFloat(e.post);
     return head('血液透析專屬欄位（P10）')+`<div class="row">
       <div class="cell">透析前體重 kg<input class="t" type="number" step="0.1" data-kind="set" data-f="extra.pre" value="${e.pre}"></div>
       <div class="cell">透析後體重 kg<input class="t" type="number" step="0.1" data-kind="set" data-f="extra.post" value="${e.post}"></div>
-      <div class="cell">預脫水重（乾體重） kg<input class="t" type="number" step="0.1" data-kind="set" data-f="extra.dry" value="${e.dry}"></div>
-      <div class="cell">本次脫水量<span class="ro">${pre&&post?r1(pre-post)+' kg':'—'}</span></div>
-      <div class="cell">透析後與乾體重差<span class="ro">${post&&dry?r1(post-dry)+' kg':'—'}</span></div></div></div>`; }
-  if(k==='腹膜透析'){ const kc=pdKcal(st);
+      <div class="cell">預脫水重量<span class="ro">${pre&&post?r1(pre-post)+' kg':'—'}</span><span class="hint">自動計算：透析前體重 − 透析後體重（比照 HIS）</span></div></div></div>`; }
+  if(k==='腹膜透析'){ const sm=pdSum(st);
     const rows=e.pdRows.map((r,i)=>`<div class="row pdrow"><div class="cell">藥水 ${i+1}${fSel(st,`extra.pdRows.${i}.type`,PD_TYPES,'透析藥水')}</div>
-        <div class="cell">每日用量 L<input class="t" type="number" step="0.5" data-kind="set" data-f="extra.pdRows.${i}.vol" value="${esc(r.vol)}"></div>
+        <div class="cell">每日用量 mL<input class="t" type="number" step="100" data-kind="set" data-f="extra.pdRows.${i}.vol" value="${esc(r.vol)}"></div>
         <div class="cell">吸收熱量<span class="ro">${/Extraneal/.test(r.type)?'待院方提供換算':pdRowKcal(r)?pdRowKcal(r)+' 大卡':'—'}</span></div>
         ${e.pdRows.length>1?`<div class="cell"><button class="pend" data-act="pd-del" data-i="${i}">移除</button></div>`:''}</div>`).join('');
-    return head('腹膜透析專屬欄位（P11）')+rows+`<div class="row"><div class="cell"><button class="btn sm" data-act="pd-add">${ic('plus','sm')}新增藥水（可同時使用 2 種以上）</button></div>
-      <div class="cell">葡萄糖透析液吸收熱量合計<span class="ro">${kc?kc+' 大卡':'—'}</span><span class="hint">葡萄糖吸收約 60% × 3.4 kcal/g；自動加入整日攝取量</span></div></div></div>`; }
+    return head('腹膜透析專屬欄位（P11）')+rows+`<div class="row"><div class="cell"><button class="btn sm" data-act="pd-add">${ic('plus','sm')}新增藥水（可同時使用 2 種以上）</button></div></div>
+      <div class="row"><div class="cell">透析液每日總容量<span class="ro">${sm.vol?sm.vol+' mL':'—'}</span></div>
+        <div class="cell">平均葡萄糖濃度<span class="ro">${sm.avg?sm.avg+' %':'—'}</span></div>
+        <div class="cell">估算吸收葡萄糖<span class="ro">${sm.abs?sm.abs+' g':'—'}</span></div>
+        <div class="cell">透析吸收熱量<span class="ro">${sm.kcal?sm.kcal+' kcal':'—'}</span><span class="hint">葡萄糖吸收 65% × 3.4 kcal/g（比照 HIS）；自動加入整日攝取量</span></div></div></div>`; }
   if(k==='癌症營養門診'){ const p=e.pg, s=pgScore(st);
     return head('癌症營養門診專屬欄位（P12）')+blank+`
       <div class="fld"><div class="lbl">目前治療方式（可複選）</div>${fChk(st,'extra.tx',['電療','化療','標靶'])}</div>
