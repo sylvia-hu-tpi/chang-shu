@@ -30,7 +30,7 @@ Node 20、Python 3.12(僅建營養頁需要)、`pdftotext`(poppler;僅建營養�
 ```bash
 cd code
 npm ci
-npm run dev       # 衛教中心開發,網址帶 /Chang-Shu-H/ 前綴(vite base)
+npm run dev       # 衛教中心開發,網址帶 /chang-shu/ 前綴(vite base)
 npm run build     # 輸出 dist/
 
 # 重建營養照護紀錄頁(讀 ../reference,輸出到 site/nutrition.html)
@@ -39,9 +39,9 @@ python3 -I demo/nutrition-pipeline/build.py
 `build.py` 內建去識別化檢查:輸出含病歷號或原始日期會直接中止。
 
 ### 部署
-`.github/workflows/deploy.yml`(GitHub Pages):`npm ci && npm run build`,再把 `legacy.html`、`nutrition.html`、`inject-nav.js` 複製進 `dist/`。
-- `vite.config.ts` 的 `base: '/Chang-Shu-H/'` 要與 repo 名稱一致;換 repo 時一併修改。
-- `nutrition.html` 內 QR code 在 `file://` 開啟時的備援網址是 `https://<你的部署網址>/Chang-Shu-H/nutrition.html`,**請換成實際部署網址**。
+repo 根目錄的 `.github/workflows/deploy.yml`(GitHub Pages,在 `code/` 下執行):`npm ci && npm run build`,再把 `legacy.html`、`nutrition.html`、`inject-nav.js` 複製進 `dist/`。push 到 `main` 或在 Actions 頁手動執行時部署,網址 `https://sylvia-hu-tpi.github.io/chang-shu/`。
+- `vite.config.ts` 的 `base: '/chang-shu/'` 要與 repo 名稱一致;換 repo 時一併修改。
+- `nutrition.html` 內 QR code 在 `file://` 開啟時的備援網址是 `https://sylvia-hu-tpi.github.io/chang-shu/nutrition.html`(來源在 `demo/nutrition-pipeline/site.template.html`);換部署網址時一併修改。
 - `.gitignore` 已排除 `demo/`(含真實病歷號)。
 
 ## 目前狀態與邊界

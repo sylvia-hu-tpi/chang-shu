@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const BASE = '/Chang-Shu-H/';
+const BASE = '/chang-shu/';
 
 // 營養照護紀錄頁是獨立的單檔頁面（由 demo/nutrition-pipeline/build.py 產生到 site/nutrition.html），
 // 不在 Vite 的模組圖裡。沒有這個外掛時：
@@ -32,7 +32,7 @@ function nutritionPage(): Plugin {
   };
 }
 
-// 營養師訪視紀錄 AI：POST /Chang-Shu-H/api/visit-note 轉送到內網 vLLM（GB10）。
+// 營養師訪視紀錄 AI：POST /chang-shu/api/visit-note 轉送到內網 vLLM（GB10）。
 // 只在 dev／preview 伺服器存在；GitHub Pages 沒有這支端點，頁面會退回模擬內容。
 // 設定見 code/.env（LLM_BASE_URL、LLM_API_KEY；LLM_MODEL、LLM_EXAMPLES_FILE、LLM_RECORD 選填）。
 // LLM_MODEL 不填就自動用 GB10 目前載入的模型（GET /v1/models）。
