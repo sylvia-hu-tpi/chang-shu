@@ -1,11 +1,17 @@
 # 秀傳智慧衛教與營養照護平台 — HIS 介接 API 規格（院方版）
 
-> 版本：v1.0 草案（2026-11-20）
+> 版本：v1.1 草案（2026-11-23；v1.0 為 2026-11-20）
 > 對象：秀傳紀念醫院資訊室、昕力資訊
 > 目的：說明平台要完整運作，**需要院方／HIS 提供哪些讀取 API、接收哪些寫入 API**，以及每支 API 的鍵、型別與欄位意義。
-> 涵蓋依據：《糖尿病衛教系統規格書》全部需求（病歷檢索、看診情境、護理審核、簽核、歷史查詢、唯讀頁／PDF、同意書備援、身份交接、保存清除）＋ 11/16《營養師訪視病人流程》（住院訪視前資料查詢）＋ 11/17 門診營養表單欄位。
+> 涵蓋依據：《糖尿病衛教系統規格書》需求（病歷檢索、看診情境、護理審核、簽核、歷史查詢、唯讀頁／PDF、身份交接）＋ 11/16《營養師訪視病人流程》（住院訪視前資料查詢）＋ 11/17 門診營養表單欄位。規格書的同意書備援、5 年保存清除不需 HIS 開 API（v1.1 移除）。
 > 文中所有資料為**虛構示範**，病歷號、姓名、數值都不是真實病患。路徑與欄位是我方提案，**院方若已有既有介面，以院方為準，我方做轉換**。
-> 標示：❓ ＝ 需院方評估（值域、來源、可行性或決策），彙整於 §7。
+> 標示：❓ ＝ 需院方評估（值域、來源、可行性或決策），彙整於 §7；🆕 ＝ v1.1 新增或變更，**請院方特別留意**。
+>
+> **v1.1 變更摘要**
+> - 移除 v1.0 的 W03 附件上傳、W06 同意書備援匯出、W07 保存期限屆滿清除，以及只用來取回附件的 R10 下載附件（v1.0 編號）。
+> - 🆕 寫入 API 重新編號為 W01–W04：**v1.0 的 W04（營養紀錄新增）改為 W03、W05（營養紀錄更新）改為 W04**；W01、W02 不變。讀取 API 也重新編號：**v1.0 的 R11–R30 依序改為 R10–R29**（例：v1.0 R13 既有營養紀錄 → R12），R01–R09 不變。
+> - 🆕 簽名圖檔與衛教單張 PDF 不再上傳到 HIS，改由平台產生檔案網址（url），**建議院方在 HIS 開欄位存 url**：W01／W02 的 `signatures`、W03／W04 的 `patientSignatureUrl` 與 `flyer.pdfUrl`（選填）。
+> - 🆕 新增 Q-AD（HIS 存 url 的欄位與開啟方式）；Q-AA、Q-AC 隨同意書備援、保存清除一併移除。
 
 ---
 
@@ -15,8 +21,8 @@
 
 | 業務線 | 平台向 HIS 讀取 | 平台回寫 HIS |
 |---|---|---|
-| 衛教中心（糖尿病） | 病患、看診、檢驗、生理量測、診斷、用藥、個管既有紀錄、衛教項目代碼 | 衛教紀錄（含簽名、審核狀態）、簽名圖檔、單張 PDF、同意書備援 |
-| 營養門診 | 上列＋門診名單、既有營養紀錄、營養品、NCP 選單、透析液、優先檢驗項目、食物份數換算 | 營養紀錄（含暫存）、簽名、衛教單張 |
+| 衛教中心（糖尿病） | 病患、看診、檢驗、生理量測、診斷、用藥、個管既有紀錄、衛教項目代碼 | 衛教紀錄（含審核狀態、簽名圖檔 url 🆕） |
+| 營養門診 | 上列＋門診名單、既有營養紀錄、營養品、NCP 選單、透析液、優先檢驗項目、食物份數換算 | 營養紀錄（含暫存、病患簽名 url 🆕、衛教單張 PDF url 🆕） |
 | 營養住院 | 住院名單、住院基本資料、入院診斷、過去病史、飲食醫囑、伙食作業、用藥、TPR、護理記錄、檢驗、代碼表 | 住院營養紀錄 |
 
 平台內部的 API（AI 判讀、紀錄儲存、PDF 即時組出、登入 session 等）屬平台自身，**不需院方開發，不在本文件範圍**。
@@ -29,8 +35,10 @@
 
 | 情境 | 說明 | 院方至少要開 |
 |---|---|---|
-| 一、平台自存 | 衛教／營養紀錄與簽名圖檔存在平台資料庫，HIS 只收「完成」的結構化欄位 | R01–R07、R11–R18 等讀取；W01、W02、W04、W05（結構化欄位） |
-| 二、HIS 為準 | 紀錄、簽名、PDF 最終存在 HIS，平台歷史查詢與唯讀頁從 HIS 取 | 情境一全部＋R08、R09、R10、R13（須查得到平台寫入的資料）、W03、W07 |
+| 一、平台自存 | 衛教／營養紀錄存在平台資料庫，HIS 只收「完成」的結構化欄位 | R01–R07、R10–R17 等讀取；W01、W02、W03、W04（結構化欄位） |
+| 二、HIS 為準 | 紀錄最終存在 HIS，平台歷史查詢與唯讀頁從 HIS 取 | 情境一全部＋R08、R09、R12（須查得到平台寫入的資料） |
+
+🆕 兩種情境下，簽名圖檔與衛教單張 PDF 都存在平台，HIS 只存平台提供的檔案 url（見 W01／W02、W03／W04），不需另開檔案上傳或下載 API。
 
 ### 1.3 入口與身份
 
@@ -54,7 +62,7 @@
 | 成功回應 | `{ "data": …, "meta": { "requestId", "generatedAt", "total"（列表才有） } }` |
 | 失敗回應 | `{ "error": { "code", "message", "requestId", "details"（選） } }` |
 | 狀態碼 | 200＋空陣列＝查得到病患但沒資料；404 `PATIENT_NOT_FOUND` 僅用於病歷號不存在；400 `INVALID_PARAMETER`；401 `UNAUTHORIZED`；403 `FORBIDDEN`（角色無權限，如個管師不能做護理審核）；409 `CONFLICT`（紀錄已鎖定或已存在）；422 `VALIDATION_FAILED`（`details` 列欄位）；503 `HIS_UNAVAILABLE` |
-| 重送保護 | 寫入類 POST（W01、W04、W06）須帶 `Idempotency-Key`；HIS 看到相同 key 回傳第一次結果，不重複新增 |
+| 重送保護 | 寫入類 POST（W01、W03）須帶 `Idempotency-Key`；HIS 看到相同 key 回傳第一次結果，不重複新增 |
 | 效能 | 單次查詢 5 秒內回應為佳 |
 | 設計原則 | 只要畫面用到的欄位；除姓名外不需身分證、電話、地址。院方既有輸出格式優先沿用。HIS 能直接給的判斷（參考區間、異常旗標、eGFR）不由平台推算 |
 
@@ -79,45 +87,45 @@
 | R07 | `GET /patients/{chartNo}/case-management-visits` | i 知了個管既有衛教紀錄 | 規格書 ④歷史、帶入上次 | P0 |
 | R08 | `GET /education-records` | 衛教紀錄列表 ❓（情境二） | 規格書 ④歷史紀錄查詢 | P0 |
 | R09 | `GET /education-records/{recordId}` | 單筆衛教紀錄 ❓（情境二） | 規格書 ④唯讀檢視頁、PDF | P0 |
-| R10 | `GET /attachments/{attachmentId}` | 下載簽名圖檔／單張 PDF ❓（情境二） | 規格書 ④唯讀頁、PDF 即時組出 | P0 |
-| R11 | `GET /reference/education-items` | 衛教 23 項、認知評估 10 項代碼 | 規格書 ③評估與簽核 | P0 |
+| R10 | `GET /reference/education-items` | 衛教 23 項、認知評估 10 項代碼 | 規格書 ③評估與簽核 | P0 |
 | **C. 營養門診** | | | | |
-| R12 | `GET /worklists/outpatient-nutrition` | 門診營養名單 | 11/17 清單 | P1 |
-| R13 | `GET /patients/{chartNo}/nutrition-records` | 既有營養紀錄（帶入上次、歷史） | 11/09 帶入上次紀錄 | P1 |
-| R14 | `GET /reference/nutrition-supplements` | 營養品清單與成分 | 營養品自動算熱量 | P1 |
-| R15 | `GET /reference/ncp-terms` | 營養診斷（PES）／介入措施選單 | 11/17 NCP | P1 |
-| R16 | `GET /reference/dialysate-products` | 腹膜透析藥水 | 腹膜透析門診 | P1 |
-| R17 | `GET /reference/lab-panels` | 各門診種類優先顯示的檢驗項目 | 11/09 生化值排序 | P1 |
-| R18 | `GET /reference/food-groups` | 食物類別與每份營養素換算 | 六大類份數計算 | P1 |
+| R11 | `GET /worklists/outpatient-nutrition` | 門診營養名單 | 11/17 清單 | P1 |
+| R12 | `GET /patients/{chartNo}/nutrition-records` | 既有營養紀錄（帶入上次、歷史） | 11/09 帶入上次紀錄 | P1 |
+| R13 | `GET /reference/nutrition-supplements` | 營養品清單與成分 | 營養品自動算熱量 | P1 |
+| R14 | `GET /reference/ncp-terms` | 營養診斷（PES）／介入措施選單 | 11/17 NCP | P1 |
+| R15 | `GET /reference/dialysate-products` | 腹膜透析藥水 | 腹膜透析門診 | P1 |
+| R16 | `GET /reference/lab-panels` | 各門診種類優先顯示的檢驗項目 | 11/09 生化值排序 | P1 |
+| R17 | `GET /reference/food-groups` | 食物類別與每份營養素換算 | 六大類份數計算 | P1 |
 | **D. 住院（11/16 訪視前資料查詢）** | | | | |
-| R19 | `GET /worklists/inpatient-nutrition` | 住院營養名單 | 11/16 訪視流程 | P2 |
-| R20 | `GET /admissions/{admissionId}/header` | 住院基本資料 | 11/16 A1（IDRS1001） | P2 |
-| R21 | `GET /admissions/{admissionId}/impression` | 入院診斷 Active／Inactive problem | 11/16 A2（IDRS1002） | P2 |
-| R22 | `GET /admissions/{admissionId}/past-history` | 過去病史、手術史、過敏史 | 11/16 A3（IDRS1002） | P2 |
-| R23 | `GET /admissions/{admissionId}/diet-orders` | 飲食醫囑與管灌處置 | 11/16 A4（IDRS1001） | P2 |
-| R24 | `GET /admissions/{admissionId}/meal-orders` | 伙食作業（實際訂餐） | 11/16 A5（INPS3001） | P2 |
-| R25 | `GET /admissions/{admissionId}/tpr-table` | TPR 表格數值 | 11/16 A7（NISQ1015） | P2 |
-| R26 | `GET /admissions/{admissionId}/nursing-records` | 護理記錄 DART | 11/16 A8、A9 | P2 |
+| R18 | `GET /worklists/inpatient-nutrition` | 住院營養名單 | 11/16 訪視流程 | P2 |
+| R19 | `GET /admissions/{admissionId}/header` | 住院基本資料 | 11/16 A1（IDRS1001） | P2 |
+| R20 | `GET /admissions/{admissionId}/impression` | 入院診斷 Active／Inactive problem | 11/16 A2（IDRS1002） | P2 |
+| R21 | `GET /admissions/{admissionId}/past-history` | 過去病史、手術史、過敏史 | 11/16 A3（IDRS1002） | P2 |
+| R22 | `GET /admissions/{admissionId}/diet-orders` | 飲食醫囑與管灌處置 | 11/16 A4（IDRS1001） | P2 |
+| R23 | `GET /admissions/{admissionId}/meal-orders` | 伙食作業（實際訂餐） | 11/16 A5（INPS3001） | P2 |
+| R24 | `GET /admissions/{admissionId}/tpr-table` | TPR 表格數值 | 11/16 A7（NISQ1015） | P2 |
+| R25 | `GET /admissions/{admissionId}/nursing-records` | 護理記錄 DART | 11/16 A8、A9 | P2 |
 | **E. 代碼表** | | | | |
-| R27 | `GET /reference/diet-order-codes` | 飲食醫囑／管灌處置代碼 | 11/16 A4 | P2 |
-| R28 | `GET /reference/meal-diet-types` | 飲食種類（22 種） | 11/16 A5 | P2 |
-| R29 | `GET /reference/meal-restrictions` | 飲食限制類別（28 類） | 11/16 A5 | P2 |
+| R26 | `GET /reference/diet-order-codes` | 飲食醫囑／管灌處置代碼 | 11/16 A4 | P2 |
+| R27 | `GET /reference/meal-diet-types` | 飲食種類（22 種） | 11/16 A5 | P2 |
+| R28 | `GET /reference/meal-restrictions` | 飲食限制類別（28 類） | 11/16 A5 | P2 |
 | **F. 統計** | | | | |
-| R30 | `GET /statistics/dm-encounters` | 衛教率分母 | 11/09 匯出算衛教率 | P2 |
+| R29 | `GET /statistics/dm-encounters` | 衛教率分母 | 11/09 匯出算衛教率 | P2 |
 
-11/16 十項與 API 對應：A1→R20、A2→R21、A3→R22、A4→R23＋R27、A5→R24＋R28＋R29、A6→R06、A7→R25、A8／A9→R26、A10→R05。
+11/16 十項與 API 對應：A1→R19、A2→R20、A3→R21、A4→R22＋R26、A5→R23＋R27＋R28、A6→R06、A7→R24、A8／A9→R25、A10→R05。
+
+🆕 v1.1 重新編號：v1.0 的 R11–R30 依序改為 R10–R29（v1.0 R10 下載附件已移除）。
 
 ### 3.2 寫入（平台 → HIS）
 
 | # | 方法與路徑 | 用途 | 對應需求 | 優先 |
 |---|---|---|---|---|
-| W01 | `POST /education-records` | 衛教中心衛教紀錄（草稿、待審核、完成） | 規格書 ③回寫、護理審核關卡 | P0 |
+| W01 | `POST /education-records` | 衛教中心衛教紀錄（草稿、待審核、完成；含簽名圖檔 url 🆕） | 規格書 ③回寫、護理審核關卡 | P0 |
 | W02 | `PUT /education-records/{recordId}` | 更新同一筆：護理審核通過／退回 | 規格書 ③護理人員審核關卡 | P0 |
-| W03 | `POST /attachments` | 上傳簽名圖檔、單張 PDF ❓（情境二） | 規格書 ③電子簽章、④PDF | P0 |
-| W04 | `POST /nutrition-records` | 營養紀錄（門診／住院，含暫存） | 營養紀錄、11/09 暫存 | P1 |
-| W05 | `PUT /nutrition-records/{recordId}` | 暫存→完成、補做／預做變更 | 11/09 暫存定義 | P1 |
-| W06 | `POST /consent-exports` | 同意書備援：匯出衛教主題至院內同意書系統 ❓ | 規格書 ④同意書程式備援 | P0 |
-| W07 | `DELETE /education-records/{recordId}`<br>`DELETE /attachments/{attachmentId}` | 保存期限屆滿清除 ❓（情境二） | 規格書 ④5 年逐筆清除 | P2 |
+| W03 | `POST /nutrition-records` | 營養紀錄（門診／住院，含暫存；含簽名與單張 PDF url 🆕） | 營養紀錄、11/09 暫存 | P1 |
+| W04 | `PUT /nutrition-records/{recordId}` | 暫存→完成、補做／預做變更 | 11/09 暫存定義 | P1 |
+
+🆕 v1.1 移除 v1.0 的附件上傳、同意書備援匯出、保存期限屆滿清除三支，其餘重新編號（v1.0 W04→W03、W05→W04）。簽名圖檔與衛教單張改由 W01／W02、W03／W04 帶 url 欄位。
 
 ---
 
@@ -261,7 +269,7 @@
 | `isSelfSupplied` | boolean | 自備藥（HIS 住院用藥有「自備藥」品項，如 `IPTSELF`） |
 | `isHighAlert` | boolean | 高警訊藥品（HIS 以 ★ 標示） |
 
-營養紀錄另有病人自費藥（如自費鈣片）由營養師在 W04 `medicationNotes` 自填，不需 HIS 開寫入用藥 API。
+營養紀錄另有病人自費藥（如自費鈣片）由營養師在 W03 `medicationNotes` 自填，不需 HIS 開寫入用藥 API。
 
 ### B. 衛教中心
 
@@ -282,7 +290,7 @@
 | `comorbidities` | string[] | 勾選的相關疾病 |
 | `medicationHistory` | string[] | 勾選的藥物史 |
 | `usesInsulin` | boolean | 是否使用胰島素 |
-| `educationItemCodes` | string[] | 當次勾選的衛教項目代碼（R11，共 23 項） |
+| `educationItemCodes` | string[] | 當次勾選的衛教項目代碼（R10，共 23 項） |
 | `assessments` | object | 10 項認知與遵從度評估 `{ internalKey: 選項值 }` |
 | `lifestyle` | object | `{ smoking, drinking, betelNut, exercise }`；選項值請院方提供清單 ❓ |
 | `nextFocus`、`remarks` | string／null | 下次加強項目、備註 |
@@ -312,13 +320,10 @@
 | `reviewer` | `{id,name}`／null | 護理審核人員 |
 | `reviewedAt` | datetime／null | 審核時間 |
 | `rejectReason` | string／null | 退回原因 |
-| `createdAt`、`completedAt` | datetime／datetime\|null | 建立時間、完成時間（保存期限以 `completedAt` 計） |
+| `signatures.reviewer` 🆕 | string／null | 審核護理人員簽名圖檔 url（W02 寫入時才有） |
+| `createdAt`、`completedAt` | datetime／datetime\|null | 建立時間、完成時間 |
 
-#### R10　下載附件 ❓（情境二）
-
-`GET /attachments/{attachmentId}`：回應本體為檔案，`Content-Type` 為 `image/png`（簽名）或 `application/pdf`（單張）。供唯讀頁與 PDF 即時組出使用；平台不長期保存 PDF。
-
-#### R11　衛教項目與認知評估代碼
+#### R10　衛教項目與認知評估代碼
 
 `GET /reference/education-items`
 
@@ -333,7 +338,7 @@
 
 ### C. 營養門診
 
-#### R12　門診營養名單
+#### R11　門診營養名單
 
 `GET /worklists/outpatient-nutrition?date=`；選用參數：`siteCode`（彰秀／濱秀／竹秀 ❓ 是否跨院區）、`chartNo`、`clinicType`、`listType`（`follow-up` 追蹤名單／`pre-registered` 預掛名單）
 
@@ -350,13 +355,13 @@
 | `referralReasons` | string[] | 轉介原因（癌症營養門診） |
 | `recordStatus` | `null`／`DRAFT`／`COMPLETED` | 該病人當日紀錄狀態（`null`＝未填寫）。值域比照 HIS 評估狀態；暫存查詢依據 |
 
-#### R13　既有營養紀錄
+#### R12　既有營養紀錄
 
 供「帶入上次紀錄」與歷史查詢。
 
 `GET /patients/{chartNo}/nutrition-records?from=&to=&latestOnly=true`
 
-欄位與 W04 寫入內容相同，另加：
+欄位與 W03 寫入內容相同，另加：
 
 | 鍵 | 型別 | 說明 |
 |---|---|---|
@@ -366,7 +371,7 @@
 | `createdBy`、`updatedBy` | `{id,name}` | 稽核（建立人 CREID、修改人 UPDID） |
 | `createdAt`、`updatedAt` | datetime | 稽核（建立日期 CREDATE、修改日期 UPDATE；HIS 格式 `115/10/04`） |
 
-#### R14　營養品清單與成分
+#### R13　營養品清單與成分
 
 `GET /reference/nutrition-supplements?active=true`。目前平台只有 4 個示意品項；❓ 院方 11/09 已承諾提供臨床使用清單與成分表。
 
@@ -380,7 +385,7 @@
 | `sodiumMg`、`potassiumMg`、`phosphorusMg` | number／null | 腎臟病人用 |
 | `active` | boolean | 是否仍使用（停用不刪） |
 
-#### R15　NCP 營養診斷與介入措施選單
+#### R14　NCP 營養診斷與介入措施選單
 
 `GET /reference/ncp-terms?type=diagnosis|intervention`。院方 11/09 回覆維護權限在 HIS，平台只讀。
 
@@ -394,7 +399,7 @@
 | `clinicTypes` | string[] | 適用門診種類；空陣列＝全部 |
 | `active` | boolean | 是否啟用 |
 
-#### R16　腹膜透析藥水
+#### R15　腹膜透析藥水
 
 `GET /reference/dialysate-products`
 
@@ -408,11 +413,11 @@
 
 ❓ 愛多尼爾（Extraneal，非葡萄糖）的熱量換算請院方提供。
 
-#### R17　各門診種類優先顯示的檢驗項目
+#### R16　各門診種類優先顯示的檢驗項目
 
 `GET /reference/lab-panels`：回傳 `[{ clinicType, itemCodes[] }]`。排序屬臨床判斷 ❓ 請院方定義，平台照順序顯示。
 
-#### R18　食物類別與每份營養素
+#### R17　食物類別與每份營養素
 
 `GET /reference/food-groups`
 
@@ -424,13 +429,13 @@
 
 ### D. 住院（11/16 訪視前資料查詢）
 
-訪視三階段：①訪視前資料查詢 → ②床邊訪視 → ③回電腦完成營養記錄。臨床營養訪視以住院醫囑作業為主要查詢系統，R19–R26 即①所需資料。
+訪視三階段：①訪視前資料查詢 → ②床邊訪視 → ③回電腦完成營養記錄。臨床營養訪視以住院醫囑作業為主要查詢系統，R18–R25 即①所需資料。
 
-#### R19　住院營養名單
+#### R18　住院營養名單
 
-`GET /worklists/inpatient-nutrition?date=`：欄位同 R12，另加 `admissionId`、`ward`（護理站）、`bed`（床號）、`admitDate`（住院日）。
+`GET /worklists/inpatient-nutrition?date=`：欄位同 R11，另加 `admissionId`、`ward`（護理站）、`bed`（床號）、`admitDate`（住院日）。
 
-#### R20　住院基本資料（11/16 A1）
+#### R19　住院基本資料（11/16 A1）
 
 來源：住院醫囑作業 IDRS1001 表頭。
 
@@ -458,7 +463,7 @@
   "allergySummary": "無藥物、食物過敏記錄" } }
 ```
 
-#### R21　入院診斷（11/16 A2）
+#### R20　入院診斷（11/16 A2）
 
 來源：入院病摘 IDRS1002 左側 Impression。院方說明：舊系統「入院診斷」來自此欄位；新系統取 Active problem（入院診斷）與 Inactive problem（既有慢性病）。HIS 為自由文字，格式如下：
 
@@ -481,7 +486,7 @@ Inactive problem
 
 ❓ 若院方只能提供 `rawText`，平台依標題與編號自行解析（錯誤率較高）；HIS 若另有結構化 problem list（ICD／ProblemList 畫面有編號與英文名稱），請改由該來源提供。
 
-#### R22　過去病史（11/16 A3）
+#### R21　過去病史（11/16 A3）
 
 來源：入院病摘 IDRS1002 左側 Past History。
 
@@ -495,11 +500,11 @@ Inactive problem
 | `medicationHistory` | `[{orderDate,drugCode,drugName,perDose,unit,frequency,route,days,totalQuantity}]` | 病摘列出的用藥史（選配） |
 | `rawText` | string | Past History 原文 |
 
-❓ 同 R21：HIS 為自由文字，結構化來源請院方評估。
+❓ 同 R20：HIS 為自由文字，結構化來源請院方評估。
 
-#### R23　飲食醫囑與管灌處置（11/16 A4）
+#### R22　飲食醫囑與管灌處置（11/16 A4）
 
-來源：IDRS1001「護理指示」頁籤。只回飲食醫囑與管灌處置（代碼見 R27），不回其他護理處置。
+來源：IDRS1001「護理指示」頁籤。只回飲食醫囑與管灌處置（代碼見 R26），不回其他護理處置。
 
 `GET /admissions/{admissionId}/diet-orders?activeOnly=true`
 
@@ -518,7 +523,7 @@ Inactive problem
 | `discontinuedAt` | datetime／null | 停止（DC）時間；`null`＝仍有效 |
 | `orderedBy` | `{id,name}` | 開立人員 |
 
-#### R24　伙食作業：實際訂餐（11/16 A5）
+#### R23　伙食作業：實際訂餐（11/16 A5）
 
 來源：伙食作業 INPS3001。營養師需知病人**實際吃什麼**，而非醫囑開什麼。
 
@@ -527,8 +532,8 @@ Inactive problem
 | 鍵 | 型別 | 說明 |
 |---|---|---|
 | `mealSlots` | string[] | 搭餐時段（早餐／午餐／晚餐） |
-| `dietType` | `{code,name}` | 飲食種類 `00`–`21`（R28）❓ |
-| `restrictions` | `[{code,name}]` | 飲食限制類別，可複選 `01`–`28`（R29）❓ |
+| `dietType` | `{code,name}` | 飲食種類 `00`–`21`（R27）❓ |
+| `restrictions` | `[{code,name}]` | 飲食限制類別，可複選 `01`–`28`（R28）❓ |
 | `tube.hasNg` | boolean | 有 NG／無 NG |
 | `tube.ngInsurance` | `健保`／`自費`／null | NG 費別 |
 | `tube.jejunostomy` | boolean | 空腸造口 |
@@ -548,7 +553,7 @@ Inactive problem
   "familyMeals": [], "patientNotes": null, "tubeInstruction": null, "updatedAt": "2026-11-12T10:22:00+08:00" } }
 ```
 
-#### R25　TPR 表格數值（11/16 A7）
+#### R24　TPR 表格數值（11/16 A7）
 
 來源：護理資訊系統 NISQ1015 TPR 的**下方表格**。院方明說不需上方折線圖，也不需體溫、脈搏、呼吸。以「住院日數」為欄；畫面「IO 差異（1 日／3 日）」由平台以 `intakeMl − outputMl` 計算。
 
@@ -568,7 +573,7 @@ Inactive problem
 
 ❓ 表格是否有可直接查詢的資料來源（不經畫面）、欄位名稱與單位。
 
-#### R26　護理記錄 DART（11/16 A8、A9）
+#### R25　護理記錄 DART（11/16 A8、A9）
 
 來源：護理記錄，DART 格式（D＝Data、A＝Action、R＝Response）。兩種用法：
 
@@ -589,21 +594,21 @@ Inactive problem
 
 ### E. 代碼表
 
-#### R27　飲食醫囑／管灌處置代碼
+#### R26　飲食醫囑／管灌處置代碼
 
 `GET /reference/diet-order-codes`：`[{ code, name, category }]`，`category` 為 `diet`／`tube-feeding`／`fee`。內容見附錄 A.1。
 
-#### R28　飲食種類（伙食作業，22 種）
+#### R27　飲食種類（伙食作業，22 種）
 
 `GET /reference/meal-diet-types`：`[{ code, name }]`，`00`–`21`。內容見附錄 A.2。
 
-#### R29　飲食限制類別（伙食作業，28 類）
+#### R28　飲食限制類別（伙食作業，28 類）
 
 `GET /reference/meal-restrictions`：`[{ code, name }]`，`01`–`28`。內容見附錄 A.3。
 
 ### F. 統計
 
-#### R30　衛教率分母
+#### R29　衛教率分母
 
 衛教率＝「有衛教的人次」÷「應衛教的人次」。前者平台自有，**後者只有 HIS 知道**。
 
@@ -633,12 +638,12 @@ Inactive problem
 | `educationDate` | date | ✔ | 衛教日期（預做為手動輸入） |
 | `educationTime` | `HH:mm` | ✔ | 衛教時間 |
 | `educator` | `{id,name}` | ✔ | 衛教人員（取自身份 Token，不由畫面輸入） |
-| `educationItemCodes` | string[] | ✔ | 勾選的衛教項目代碼（R11） |
+| `educationItemCodes` | string[] | ✔ | 勾選的衛教項目代碼（R10） |
 | `assessments` | object | | `{ "<internalKey>": "選項值" }`，只送有填的 |
 | `nextFocus` | string | | 下次加強項目 |
 | `remarks` | string | | 備註（平台會把「勾選依據」自動寫入，因 23 項勾選沒有地方放原因） |
 | `status` | `draft`／`pending-review`／`completed` | ✔ | 暫存／個管師已簽名待護理審核／護理通過正式存檔 |
-| `signatures` | `{educator,patient}` | | 簽名圖檔 `attachmentId`（先用 W03 上傳；情境一為平台檔案網址） |
+| `signatures` 🆕 | `{educator,patient}` | | 簽名圖檔的平台檔案 url（string）。🆕 v1.1 起不再上傳圖檔到 HIS，**建議院方開欄位存這兩個 url** |
 | `source` | `"cs-platform"` | ✔ | 固定值，方便 HIS 區分來源 |
 
 回應 `201`：`{ "data": { "recordId", "status", "createdAt" } }`
@@ -650,7 +655,7 @@ Inactive problem
   "educationItemCodes": ["EDU01", "EDU02", "EDU04"],
   "assessments": { "dm_awareness": "了解", "oral_med_adherence": "良好" },
   "nextFocus": "飲食代換份量", "remarks": "高血糖衛教：HbA1c 8.8% 高於目標值",
-  "status": "pending-review", "signatures": { "educator": "ATT-0001", "patient": "ATT-0002" },
+  "status": "pending-review", "signatures": { "educator": "https://<平台>/files/sig/S-0001.png", "patient": "https://<平台>/files/sig/S-0002.png" },
   "source": "cs-platform" }
 ```
 
@@ -664,25 +669,11 @@ Inactive problem
 | `reviewer` | `{id,name}` | 護理審核人員（通過或退回時必填；僅護理人員角色可，否則 `403`） |
 | `reviewedAt` | datetime | 審核時間 |
 | `rejectReason` | string／null | 退回原因 |
+| `signatures.reviewer` 🆕 | string／null | 審核護理人員簽名圖檔的平台檔案 url（選填；若審核需簽名） |
 
 已是 `completed` 再 PUT 一律回 `409 CONFLICT`（之後不可修改）。❓ 若 HIS 個管系統既有「護理人員審視後存檔」機制，平台只負責正確回寫欄位；若 HIS 沒有此機制，是否由本專案協助開發，或由平台提供審核狀態（Q-Z）。
 
-### W03　附件上傳 ❓（情境二）
-
-上傳電子簽名圖檔（PNG，每張約 30–50 KB）與單張 PDF。
-
-`POST /attachments`（`multipart/form-data`）
-
-| 鍵 | 型別 | 說明 |
-|---|---|---|
-| `file` | binary | 檔案本體 |
-| `kind` | `signature`／`flyer` | 簽名 PNG／衛教單張 PDF |
-| `chartNo` | string | 病歷號 |
-| `role` | `educator`／`patient`／`reviewer` | 簽名者角色（`kind=signature` 才需要） |
-
-回應：`{ "data": { "attachmentId", "contentType", "sizeBytes" } }`。五年容量估算約 2.3 GB（年 6,000 人次暫定值）。❓ 單張歸檔格式：HIS 表單要求「確認存檔並回寫 EMR（PDF/A 歸檔）」，歸檔的是單張還是整份營養紀錄、PDF/A 版本請院方說明。
-
-### W04　營養照護紀錄（新增，含暫存）
+### W03　營養照護紀錄（新增，含暫存）🆕 v1.0 編號為 W04
 
 門診與住院共用。暫存＝`status:"DRAFT"`，必填可空；定義（院方 11/09）：衛教完、簽完名但紀錄未完成，之後回來再按完成。
 
@@ -708,7 +699,7 @@ Inactive problem
 | `lifestyle` | object | | `{ smoking, drinking, betelNut, exerciseNote }`。抽菸、飲酒、檳榔：`戒`／`無`／`有`；`exerciseNote` 為單一文字（例「每週社區公園散步3次，每次30分」） |
 | `dietRecall` | object | | `{ text, pattern, problem }`：`text` 為 24 小時飲食自由文字；`pattern` 飲食型態（如 定時定量）；`problem` 飲食問題 |
 | `targets` | object | | `{ calcMode, kcalPerKg, kcal, proteinGPerKg, proteinG, mealCount }`；`calcMode` 為熱量模式（如「簡易法」）❓ 預設係數請院方確認（HIS 示例 30 kcal/kg） |
-| `foodGroups` | array | | `[{ groupCode, recommendedServings, actualServings, actualPercent, achievementRate }]`：六大類建議份數／實際攝取／實際佔比／達成率；`groupCode` 見 R18 |
+| `foodGroups` | array | | `[{ groupCode, recommendedServings, actualServings, actualPercent, achievementRate }]`：六大類建議份數／實際攝取／實際佔比／達成率；`groupCode` 見 R17 |
 | `mealPlan` | object | | `{ "<餐別>": { "<groupCode>": 份數 } }`，逐餐建議份數（早餐、早點、午餐、午點、晚餐、晚點） |
 | `supplements` | array | | `[{ code, servings, mealSlot, kcal, proteinG }]`；`kcal`、`proteinG` 為平台算出，供 HIS 核對 |
 | `diagnoses` | array | | `[{ domain, ncpCode, problem, etiology, signs }]`：NCP 的類別（NI／NC…）、P、E、S；可多筆 |
@@ -717,8 +708,9 @@ Inactive problem
 | `learningAssessment` | object | | `{ willingness, comprehension, postEducationCognition, behaviorChange }`：學習意願、理解力＝`佳`／`可`／`差`；衛教後認知＝`完全了解`／`普通了解`；行為改變＝`執行力佳`／`執行力可`／`嘗試改變` |
 | `followUp`、`medicationNotes` | string | | 追蹤重點；病人自費藥自填 |
 | `customRemark` | string | | 自費諮詢／高級健檢的自由文字備註 |
-| `flyer` | object | | `{ attachmentId, qrUrl, aiGeneratedContent, reviewedContent, regenerateCount }`：保存 AI 原稿與營養師修改版（稽核改了什麼）、重新生成次數 |
-| `patientSignatureAttachmentId` | string／null | | 病患簽名 |
+| `flyer` 🆕 | object | | `{ pdfUrl, qrUrl, aiGeneratedContent, reviewedContent, regenerateCount }`：保存 AI 原稿與營養師修改版（稽核改了什麼）、重新生成次數 |
+| `flyer.pdfUrl` 🆕 | string／null | | 「衛教單張」環節產生的單張 PDF 平台檔案 url（選填；尚未產生單張時為 `null`）。取代 v1.0 的 `attachmentId`，**建議院方在 HIS 開欄位存此 url**。PDF/A 歸檔對象見 Q-N |
+| `patientSignatureUrl` 🆕 | string／null | | 病患簽名圖檔的平台檔案 url（取代 v1.0 的 `patientSignatureAttachmentId`） |
 | `clinicExtra` | object | | 各門診種類專屬欄位，見下表 |
 
 **`clinicExtra`（依 `clinicType`）**
@@ -754,45 +746,18 @@ Inactive problem
                    "etiology": "精緻澱粉與水果攝取過量", "signs": "HbA1c 8.8%" } ],
   "learningAssessment": { "willingness": "佳", "comprehension": "可",
                           "postEducationCognition": "普通了解", "behaviorChange": "嘗試改變" },
-  "flyer": { "attachmentId": "ATT-0010", "reviewedContent": "…", "regenerateCount": 1 } }
+  "flyer": { "pdfUrl": "https://<平台>/files/flyer/F-0010.pdf", "reviewedContent": "…", "regenerateCount": 1 },
+  "patientSignatureUrl": "https://<平台>/files/sig/S-0010.png" }
 ```
 
-### W05　營養紀錄更新
+### W04　營養紀錄更新 🆕 v1.0 編號為 W05
 
-`PUT /nutrition-records/{recordId}`：送完整內容（同 W04）。
+`PUT /nutrition-records/{recordId}`：送完整內容（同 W03）。
 
 - 暫存 → 完成：`status:"COMPLETED"`，HIS 端驗證必填；**完成後不可再改**，需修正由 HIS 端開修訂流程 ❓（Q-F）。
 - 補做／預做狀態變更：更新 `dmMode`。
-- 平台回頭完成暫存的流程：先 `GET /patients/{chartNo}/nutrition-records?latestOnly=true`（R13）取得 `DRAFT`，補完後 `PUT`。
-
-### W06　同意書備援匯出 ❓
-
-線上電子簽名無法使用時，平台把當次衛教主題同步匯出至院內同意書系統（衛教說明書）。❓ 院內同意書系統的介接方式（API、檔案、列印）目前沒有任何文件，請院方評估。
-
-`POST /consent-exports`　Header：`Idempotency-Key`
-
-| 鍵 | 型別 | 必填 | 說明 |
-|---|---|---|---|
-| `chartNo` | string | ✔ | 病歷號 |
-| `recordId` | string／null | | 對應的衛教紀錄 |
-| `educationDate` | date | ✔ | 衛教日期 |
-| `educator` | `{id,name}` | ✔ | 衛教人員 |
-| `items` | `[{code,label}]` | ✔ | 衛教主題（代碼見 R11 與名稱） |
-| `reason` | `"e-signature-unavailable"` | ✔ | 匯出原因 |
-
-回應 `201`：`{ "data": { "exportId", "status" } }`。
-
-### W07　保存期限屆滿清除 ❓（情境二）
-
-規格書要求每筆紀錄在「滿 5 年的那一刻」逐筆銷毀（以 `completedAt` 判斷）。僅當紀錄與附件存在 HIS 時需要；情境一由平台自行清除。
-
-`DELETE /education-records/{recordId}`、`DELETE /attachments/{attachmentId}`
-
-| 鍵 | 型別 | 說明 |
-|---|---|---|
-| `reason` | `"retention-expired"` | 刪除原因（query 或 body） |
-
-執行順序為：先刪附件並確認成功 → 寫入刪除日誌（誰、何時、哪些 id、原因）→ 再刪紀錄；順序不可顛倒。❓ 5 年是否為法規下限、刪除前是否需通知或更長封存期（Q-AC）。
+- 🆕 單張後來才產生（例如暫存時尚未產生單張）：`PUT` 時帶入 `flyer.pdfUrl`。
+- 平台回頭完成暫存的流程：先 `GET /patients/{chartNo}/nutrition-records?latestOnly=true`（R12）取得 `DRAFT`，補完後 `PUT`。
 
 ---
 
@@ -802,11 +767,10 @@ Inactive problem
 |---|---|
 | 看診情境（已看診／預做） | R02 提供 `status`；W01 `mode` 區分 |
 | 護理人員審核關卡 | W01／W02 狀態流轉；角色由 Token 帶入 |
-| 唯讀 URL／QR／PDF | 情境二時開 R08、R09、R10；情境一無 HIS 端工作 |
-| 同意書備援 | W06 |
-| 身份交接、角色權限 | 附錄 B 的 Token；`role` 欄位格式見 Q6 |
-| 歷史查詢 | 情境一：R07、R13 提供 HIS 既有歷史；情境二：另加 R08 |
-| 5 年清除 | 情境二：W07 |
+| 唯讀 URL／QR／PDF | 情境二時開 R08、R09；情境一無 HIS 端工作 |
+| 簽名圖檔、衛教單張 PDF 🆕 | 開欄位存平台提供的 url（W01／W02 `signatures`、W03／W04 `patientSignatureUrl`、`flyer.pdfUrl`） |
+| 身份交接、角色權限 | 附錄 B 的 Token；`role` 欄位格式見 Q-AB |
+| 歷史查詢 | 情境一：R07、R12 提供 HIS 既有歷史；情境二：另加 R08 |
 
 ---
 
@@ -814,35 +778,34 @@ Inactive problem
 
 | 編號 | 事項 | 影響的 API |
 |---|---|---|
-| Q-A | 衛教與營養紀錄最終存在 HIS 還是平台資料庫？HIS 是否接收簽名圖檔與單張 PDF？（決定 §1.2 情境） | R08–R10、R13、W03、W07 |
-| Q-B | 衛教 23 項、認知評估 10 項在個管系統的實際代碼 | R11、W01 |
-| Q-C | 缺檢驗碼項目：Albumin、Na、K、Cl、CRP、Hgb、WBC 及其他門診優先項目 | R05、R17 |
-| Q-D | 各門診種類優先顯示的檢驗項目與順序 | R17 |
-| Q-E | 暫存如何在 HIS 查詢、名單是否顯示；補做／預做是否為 HIS 既有欄位 | R12、W04 |
-| Q-F | `COMPLETED` 後如需修正的流程；是否允許撤銷完成 | W02、W05 |
-| Q-G | 營養品清單與成分、愛多尼爾熱量換算、調整體重公式 | R14、R16、W04 |
-| Q-H | NCP 診斷與介入措施選單內容與維護方式 | R15 |
-| Q-I | 帕金森氏症分期是否需要 | W04 |
-| Q-J | 「應衛教」人次的定義 | R30 |
+| Q-A | 衛教與營養紀錄最終存在 HIS 還是平台資料庫？（決定 §1.2 情境） | R08、R09、R12 |
+| Q-B | 衛教 23 項、認知評估 10 項在個管系統的實際代碼 | R10、W01 |
+| Q-C | 缺檢驗碼項目：Albumin、Na、K、Cl、CRP、Hgb、WBC 及其他門診優先項目 | R05、R16 |
+| Q-D | 各門診種類優先顯示的檢驗項目與順序 | R16 |
+| Q-E | 暫存如何在 HIS 查詢、名單是否顯示；補做／預做是否為 HIS 既有欄位 | R11、W03 |
+| Q-F | `COMPLETED` 後如需修正的流程；是否允許撤銷完成 | W02、W04 |
+| Q-G | 營養品清單與成分、愛多尼爾熱量換算、調整體重公式 | R13、R15、W03 |
+| Q-H | NCP 診斷與介入措施選單內容與維護方式 | R14 |
+| Q-I | 帕金森氏症分期是否需要 | W03 |
+| Q-J | 「應衛教」人次的定義 | R29 |
 | Q-K | 身份 Token 簽章（HMAC 或 RSA）、是否防重放；HIS 以導頁或嵌入方式開啟平台 | 全部 |
 | Q-L | 是否有測試環境與測試病歷號 | 全部 |
 | Q-M | 住院重點 7 類藥物的分類依據（ATC、院內藥理分類或名單） | R06 |
-| Q-N | PDF/A 歸檔對象（單張或整份）與版本 | W03、W04 |
-| Q-O | 平台是否完全取代現行「住院營養照護記錄」表單（病人來源、案別、監測項目） | W04 住院欄位 |
-| Q-P | Impression、Past History 能否提供結構化欄位（problem list 的 ICD 與編號） | R21、R22 |
+| Q-N | HIS 表單要求「確認存檔並回寫 EMR（PDF/A 歸檔）」：歸檔的是單張還是整份營養紀錄、PDF/A 版本 | W03 `flyer.pdfUrl` |
+| Q-O | 平台是否完全取代現行「住院營養照護記錄」表單（病人來源、案別、監測項目） | W03 住院欄位 |
+| Q-P | Impression、Past History 能否提供結構化欄位（problem list 的 ICD 與編號） | R20、R21 |
 | Q-Q | 是否跨院區（彰秀、濱秀、竹秀）；若是，所有 API 加 `siteCode` | 全部 |
-| Q-R | 病患手機能否連到平台（院內 Wi-Fi、對外網址），以支援手機掃碼簽署 | W01、W04 |
-| Q-S | 六大類食物名稱採新制或舊制、每份營養素換算以誰為準 | R18、W04 |
-| Q-T | 熱量簡易法預設係數（HIS 示例 30）、PD 吸收率 65% 是否為院內標準 | W04 |
-| Q-U | 血液透析是否保留乾體重 | W04 |
-| Q-V | 癌別實際清單 | W04 |
-| Q-W | DART `focus` 值域；入院護理摘要是否固定為「轉入護理摘要」 | R26 |
-| Q-X | NISQ1015 TPR 表格是否有可直接查詢的資料來源 | R25 |
-| Q-Y | 伙食作業 INPS3001 是否有可呼叫介面；管灌蛋白質、加鹽 0 的意義 | R24 |
+| Q-R | 病患手機能否連到平台（院內 Wi-Fi、對外網址），以支援手機掃碼簽署 | W01、W03 |
+| Q-S | 六大類食物名稱採新制或舊制、每份營養素換算以誰為準 | R17、W03 |
+| Q-T | 熱量簡易法預設係數（HIS 示例 30）、PD 吸收率 65% 是否為院內標準 | W03 |
+| Q-U | 血液透析是否保留乾體重 | W03 |
+| Q-V | 癌別實際清單 | W03 |
+| Q-W | DART `focus` 值域；入院護理摘要是否固定為「轉入護理摘要」 | R25 |
+| Q-X | NISQ1015 TPR 表格是否有可直接查詢的資料來源 | R24 |
+| Q-Y | 伙食作業 INPS3001 是否有可呼叫介面；管灌蛋白質、加鹽 0 的意義 | R23 |
 | Q-Z | 護理人員審核關卡歸誰（HIS 既有、本專案協助開發、或平台提供） | W01、W02 |
-| Q-AA | 院內同意書系統的介接方式 | W06 |
 | Q-AB | 血壓、看診日期、角色欄位在 HIS 的實際格式；各 API 的日期格式（民國七碼或西元） | R02、R03、全部 |
-| Q-AC | 保存年限 5 年是否為法規下限、刪除前通知流程 | W07 |
+| Q-AD 🆕 | HIS 能否新增欄位存簽名圖檔與單張 PDF 的 url（欄位長度建議 ≥ 500 字元）；HIS 使用者點開 url 的方式（院內網路直接開啟，或需帶身份 Token） | W01、W02、W03、W04 |
 
 ---
 
@@ -850,9 +813,9 @@ Inactive problem
 
 ### A. 代碼表與值域
 
-取自 11/16 HIS 截圖辨識，❓ 請院方核對後放入 R27–R29。
+取自 11/16 HIS 截圖辨識，❓ 請院方核對後放入 R26–R28。
 
-**A.1 飲食醫囑／管灌處置代碼（R27，IDRS1001 批價代碼）**
+**A.1 飲食醫囑／管灌處置代碼（R26，IDRS1001 批價代碼）**
 
 | code | name | category |
 |---|---|---|
@@ -865,11 +828,11 @@ Inactive problem
 | `03001C` | 膳食費（Diet Fee-GL） | fee |
 | `47018C` | N-G feeding | tube-feeding |
 
-**A.2 飲食種類（R28，22 種）**：`00` 不搭餐　`01` 普通餐　`02` 元氣餐　`03` 稀飯軟食　`04` 一般灌食≤2500卡　`05` 一般灌食>2500卡　`06` 全流飲食（自費）　`07` 營養調整灌食≤2500卡　`08` 營養調整灌食>2500卡　`09` 預解元素灌食≤1000卡　`10` 預解元素灌食1001–2000卡　`11` 預解元素灌食>2000卡　`12` 半流飲食（Bland-2）　`13` 月子餐　`14` 治療餐（Cure）　`15` 清流配方　`16` 溫和一期　`17` 禁食　`18` 免疫調節灌食≤1000卡　`19` 免疫調節灌食1001–2000卡　`20` 免疫調節灌食>2000卡　`21` 不搭餐加點。院方 A5 所稱「普通、軟食、灌食、NPO」是類別概念，NPO 約對應 `17` 禁食 ❓。
+**A.2 飲食種類（R27，22 種）**：`00` 不搭餐　`01` 普通餐　`02` 元氣餐　`03` 稀飯軟食　`04` 一般灌食≤2500卡　`05` 一般灌食>2500卡　`06` 全流飲食（自費）　`07` 營養調整灌食≤2500卡　`08` 營養調整灌食>2500卡　`09` 預解元素灌食≤1000卡　`10` 預解元素灌食1001–2000卡　`11` 預解元素灌食>2000卡　`12` 半流飲食（Bland-2）　`13` 月子餐　`14` 治療餐（Cure）　`15` 清流配方　`16` 溫和一期　`17` 禁食　`18` 免疫調節灌食≤1000卡　`19` 免疫調節灌食1001–2000卡　`20` 免疫調節灌食>2000卡　`21` 不搭餐加點。院方 A5 所稱「普通、軟食、灌食、NPO」是類別概念，NPO 約對應 `17` 禁食 ❓。
 
-**A.3 飲食限制類別（R29，28 類）**：`01` 早餐 ❓　`02` 全素　`03` 糖尿病飲食　`04` 低油飲食　`05` 低普林飲食　`06` 低蛋白　`07` 低鹽飲食　`08` 低膽固醇　`09` 低渣飲食　`10` 高蛋白飲食　`11` 高纖飲食　`12` 黃豆飲食　`13` 肺阻塞（COPD）　`14` 限水飲食　`15` 未洗腎低蛋白　`16` 洗腎飲食　`17` 肝性低蛋白飲食　`18` 肝性高蛋白飲食　`19` 牛奶過敏飲食　`20` 敗血症元素飲食　`21` 腹瀉飲食　`22` 初一十五素　`23` 小兒管灌飲食　`24` 肝性無蛋白飲食　`25` 活力飲食　`26` 低碘飲食　`27` 清流質　`28` 連續管灌。第 `01`「早餐」疑為畫面欄位而非限制類別 ❓。
+**A.3 飲食限制類別（R28，28 類）**：`01` 早餐 ❓　`02` 全素　`03` 糖尿病飲食　`04` 低油飲食　`05` 低普林飲食　`06` 低蛋白　`07` 低鹽飲食　`08` 低膽固醇　`09` 低渣飲食　`10` 高蛋白飲食　`11` 高纖飲食　`12` 黃豆飲食　`13` 肺阻塞（COPD）　`14` 限水飲食　`15` 未洗腎低蛋白　`16` 洗腎飲食　`17` 肝性低蛋白飲食　`18` 肝性高蛋白飲食　`19` 牛奶過敏飲食　`20` 敗血症元素飲食　`21` 腹瀉飲食　`22` 初一十五素　`23` 小兒管灌飲食　`24` 肝性無蛋白飲食　`25` 活力飲食　`26` 低碘飲食　`27` 清流質　`28` 連續管灌。第 `01`「早餐」疑為畫面欄位而非限制類別 ❓。
 
-**A.4 衛教項目 23 項與認知評估 10 項（R11 的 `internalKey`）**
+**A.4 衛教項目 23 項與認知評估 10 項（R10 的 `internalKey`）**
 
 | 衛教項目 `internalKey` | 項目 | 衛教項目 `internalKey` | 項目 |
 |---|---|---|---|
@@ -917,6 +880,8 @@ HIS 開啟平台網址時帶 `token`，平台驗證通過後建立本系統獨�
 | `jti` | string | 一次性識別碼，供防重放使用 ❓（Q-K，視資安政策） |
 | `sig` | string | 簽章 |
 
-### C. 與先前 Mock 規格（v0.2）的編號對照（僅供已拿到 v0.2 的讀者；本文件獨立完整，不需參照）
+### C. 與先前版本的編號對照（僅供已拿到 Mock v0.2 或 v1.0 的讀者；本文件獨立完整，不需參照）
 
-R1→R01、R2→R02、R4→R03、R5→R04、R3→R05、R7→R06、R6→R07、R14→R11、R9→R12、R8→R13、R10→R14、R11→R15、R12→R16、R13→R17、R15→R19、R16→R20、R20→R21、R21→R22、R17→R23、R22→R24、R23→R25、R18→R26、R24→R27、R25→R28、R26→R29、R19→R30；W1–W5→W01–W05。新增：R08、R09、R10、R18、W06、W07。
+**v1.0 → v1.1**：R01–R09 不變；R11→R10、R12→R11 … R30→R29（v1.0 的 R11–R30 各減一）；v1.0 R10 下載附件移除。W01、W02 不變；W04→W03、W05→W04；v1.0 W03、W06、W07 移除。
+
+**Mock v0.2 → v1.1**：R1→R01、R2→R02、R4→R03、R5→R04、R3→R05、R7→R06、R6→R07、R14→R10、R9→R11、R8→R12、R10→R13、R11→R14、R12→R15、R13→R16、R15→R18、R16→R19、R20→R20、R21→R21、R17→R22、R22→R23、R23→R24、R18→R25、R24→R26、R25→R27、R26→R28、R19→R29；W1→W01、W2→W02、W4→W03、W5→W04（Mock 的 W3 附件上傳已移除）。Mock 沒有、之後新增的：R08、R09、R17。
