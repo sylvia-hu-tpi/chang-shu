@@ -1,7 +1,7 @@
 // 營養師訪視紀錄 AI：組 prompt、挑範例、呼叫內網 vLLM（OpenAI 相容）並串流回傳。
 // 規則來源：docs/營養師訪視紀錄撰寫規範.md（§6 禁止事項、§7 兩階段、§10 prompt 樣板）。
 // 只在 Vite dev／preview 伺服器端執行；prompt 與範例不進前端頁面（nutrition.html 會部署到公開站台）。
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 export type Stage = 'draft' | 'merge';
@@ -39,9 +39,35 @@ interface Example {
 
 export interface LlmConfig {
   baseUrl: string;
-  model: string;
+  /** 沒給就問 GET /v1/models，用目前載入的模型（換模型時不必改 .env） */
+  model?: string;
   apiKey?: string;
   examplesFile: string;
+  /** 有給才會錄製：前端帶 record 的請求，成功產生後寫進這個檔（供 GitHub Pages 的示範模式回放） */
+  replayFile?: string;
+}
+
+const authHeaders = (cfg: LlmConfig): Record<string, string> => (cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {});
+
+/** vLLM 一次只載一個模型；結果快取 60 秒，GB10 換模型後最晚一分鐘跟上 */
+let modelCache: { baseUrl: string; id: string; at: number } | null = null;
+export async function resolveModel(cfg: LlmConfig): Promise<string> {
+  if (cfg.model) return cfg.model;
+  if (modelCache && modelCache.baseUrl === cfg.baseUrl && Date.now() - modelCache.at < 60_000) return modelCache.id;
+  const r = await fetch(`${cfg.baseUrl.replace(/\/$/, '')}/models`, { headers: authHeaders(cfg), signal: AbortSignal.timeout(5_000) });
+  if (!r.ok) throw new Error(`GET /models ${r.status}`);
+  const id = ((await r.json()) as { data?: { id?: string }[] }).data?.[0]?.id;
+  if (!id) throw new Error('GET /models 沒有回傳任何模型');
+  modelCache = { baseUrl: cfg.baseUrl, id, at: Date.now() };
+  return id;
+}
+
+interface ReplayItem { case: string; stage: Stage; input: VisitInput; text: string; model: string; at: string }
+/** 每個個案每個階段只留最新一筆：示範流程是固定的（帶入示範的訪視所見與建議） */
+function saveReplay(file: string, item: ReplayItem) {
+  const items: ReplayItem[] = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf-8')) as { items: ReplayItem[] }).items : [];
+  const next = [...items.filter((x) => !(x.case === item.case && x.stage === item.stage)), item];
+  writeFileSync(file, JSON.stringify({ items: next }, null, 2) + '\n', 'utf-8');
 }
 
 // 標籤刻意簡短中性：實測時「熱量蛋白質：」曾被照抄成「熱量蛋白質為」
@@ -136,10 +162,11 @@ export async function handleVisitNote(req: IncomingMessage, res: ServerResponse,
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'METHOD_NOT_ALLOWED' });
   if (!cfg) return sendJson(res, 503, { error: 'LLM_NOT_CONFIGURED', message: '未設定 LLM_BASE_URL' });
 
-  let stage: Stage, input: VisitInput;
+  let stage: Stage, input: VisitInput, recordCase: string | null;
   try {
     const body = JSON.parse(await readBody(req));
     stage = body.stage; input = body.input;
+    recordCase = cfg.replayFile && typeof body.record?.case === 'string' ? body.record.case : null;
     if ((stage !== 'draft' && stage !== 'merge') || !input?.type || !input?.date || !input?.unit) throw new Error();
   } catch {
     return sendJson(res, 400, { error: 'INVALID_PARAMETER' });
@@ -149,14 +176,15 @@ export async function handleVisitNote(req: IncomingMessage, res: ServerResponse,
   const timer = setTimeout(() => ac.abort(), 180_000);
   res.on('close', () => ac.abort()); // 使用者離開或重新產生時，不讓 GB10 白跑
 
-  let upstream: Response;
+  let upstream: Response, model: string;
   try {
+    model = await resolveModel(cfg);
     upstream = await fetch(`${cfg.baseUrl.replace(/\/$/, '')}/chat/completions`, {
       method: 'POST',
       signal: ac.signal,
-      headers: { 'Content-Type': 'application/json', ...(cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {}) },
+      headers: { 'Content-Type': 'application/json', ...authHeaders(cfg) },
       body: JSON.stringify({
-        model: cfg.model, stream: true, temperature: 0.3, max_tokens: 600,
+        model, stream: true, temperature: 0.3, max_tokens: 600,
         messages: buildMessages(stage, input, loadExamples(cfg.examplesFile)),
       }),
     });
@@ -172,10 +200,10 @@ export async function handleVisitNote(req: IncomingMessage, res: ServerResponse,
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache');
-  res.setHeader('X-LLM-Model', cfg.model);
+  res.setHeader('X-LLM-Model', model);
   const reader = upstream.body.getReader();
   const dec = new TextDecoder();
-  let buf = '';
+  let buf = '', text = '', finished = false;
   try {
     for (;;) {
       const { value, done } = await reader.read();
@@ -189,12 +217,20 @@ export async function handleVisitNote(req: IncomingMessage, res: ServerResponse,
         if (data === '[DONE]') continue;
         try {
           const delta = JSON.parse(data).choices?.[0]?.delta?.content;
-          if (delta) res.write(delta);
+          if (delta) { res.write(delta); text += delta; }
         } catch { /* 不完整的行，略過 */ }
       }
     }
+    finished = !ac.signal.aborted;
   } catch { /* 中途中斷：已送出的文字照樣交給前端 */ } finally {
     clearTimeout(timer);
     res.end();
+  }
+  // 只錄完整產生完的結果；中途中斷的不錄，免得示範時播出半截
+  if (finished && recordCase && text.trim()) {
+    try {
+      saveReplay(cfg.replayFile!, { case: recordCase, stage, input, text: text.trim(), model, at: new Date().toISOString() });
+      console.log(`[visit-note] 已錄製 ${recordCase}/${stage} → ${cfg.replayFile}（重跑 build.py 才會進 nutrition.html）`);
+    } catch (e) { console.warn('[visit-note] 錄製失敗', e); }
   }
 }

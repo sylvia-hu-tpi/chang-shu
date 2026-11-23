@@ -807,8 +807,21 @@ function diagnosisOf(c, x){
 }
 
 /* ---------- 功能一：營養師訪視紀錄（兩階段：① 訪視前草稿 → ② 訪視後整合） ----------
-   實際由 dev／preview 伺服器的 /api/visit-note 呼叫內網 GB10 模型（code/llm/visitNote.ts）；
-   沒有該端點（例如 GitHub Pages）或連不上時，退回下方模擬內容。撰寫規則見 docs/營養師訪視紀錄撰寫規範.md */
+   實際由 dev／preview 伺服器的 /api/visit-note 呼叫內網 GB10 模型（code/llm/visitNote.ts）。
+   示範模式（GitHub Pages 或網址帶 ?demo=1）不呼叫模型；連不上或逾時也一樣退回：
+   輸入與預錄完全相同 → 播放預錄的院內模型輸出（REPLAY）；不同 → 下方規則產生的模擬內容。
+   ?record=1 時請伺服器把這次的模型輸出錄下來（需 .env 的 LLM_RECORD=1）。撰寫規則見 docs/營養師訪視紀錄撰寫規範.md */
+const VQS = new URLSearchParams(location.search);  // QS 宣告在後面，這裡先讀
+const DEMO = VQS.get('demo')==='1' || /\.github\.io$/.test(location.hostname);
+const RECORD = VQS.get('record')==='1' && !DEMO;
+/* 預錄的院內模型輸出：build.py 從 visit-note-replay.json 注入，只能含虛構個案 */
+const REPLAY = {"items": [{"case": "D", "stage": "draft", "input": {"type": "首次", "date": "11/23", "unit": "MICU", "route": "管灌", "course": "發燒、咳嗽有痰3天，今日意識變差，11/18入急診，CXR右下肺浸潤，急診插管後入MICU", "history": "第 2 型糖尿病、高血壓、慢性腎臟病 3b 期", "prescription": "一般配方1400卡", "records": "11/22解黃色水便2次；11/22灌食前反抽80mL暫停一餐，下一餐反抽20mL後續灌；11/18至11/22體重70.2→68.8kg", "labs": "Albumin 2.6、BUN 38、Cr 1.9、eGFR 34、Na 133、K 5.4、CRP 12.4、Glucose 245、HbA1c 8.9、Hgb 10.1、WBC 14.2", "orders": "Insulin Regular sliding scale、Hydrocortisone、Furosemide、Sennoside", "metrics": "熱量20.3kcal/kg BW/day；蛋白質0.8g/kg BW/day"}, "text": "11/23 MICU訪視，因發燒、咳嗽有痰3天，今日意識變差，11/18入急診，CXR右下肺浸潤，急診插管後入MICU。Hx：第 2 型糖尿病、高血壓、慢性腎臟病 3b 期。\n目前灌食一般配方1400卡。依紀錄顯示11/22解黃色水便2次；11/22灌食前反抽80mL暫停一餐，下一餐反抽20mL後續灌；11/18至11/22體重70.2→68.8kg。相關檢驗：Albumin 2.6、BUN 38、Cr 1.9、eGFR 34、Na 133、K 5.4、CRP 12.4、Glucose 245、HbA1c 8.9、Hgb 10.1、WBC 14.2。營養相關醫囑與用藥：Insulin Regular sliding scale、Hydrocortisone、Furosemide、Sennoside。目前灌食熱量20.3kcal/kg BW/day、蛋白質0.8g/kg BW/day。[待訪視補充]"}, {"case": "D", "stage": "merge", "input": {"type": "首次", "date": "11/23", "unit": "MICU", "route": "管灌", "course": "發燒、咳嗽有痰3天，今日意識變差，11/18入急診，CXR右下肺浸潤，急診插管後入MICU", "history": "第 2 型糖尿病、高血壓、慢性腎臟病 3b 期", "prescription": "一般配方1400卡", "records": "11/22解黃色水便2次；11/22灌食前反抽80mL暫停一餐，下一餐反抽20mL後續灌；11/18至11/22體重70.2→68.8kg", "labs": "Albumin 2.6、BUN 38、Cr 1.9、eGFR 34、Na 133、K 5.4、CRP 12.4、Glucose 245、HbA1c 8.9、Hgb 10.1、WBC 14.2", "orders": "Insulin Regular sliding scale、Hydrocortisone、Furosemide、Sennoside", "metrics": "熱量20.3kcal/kg BW/day；蛋白質0.8g/kg BW/day", "draft": "11/23 MICU訪視，因發燒、咳嗽有痰3天，今日意識變差，11/18入急診，CXR右下肺浸潤，急診插管後入MICU。Hx：第 2 型糖尿病、高血壓、慢性腎臟病 3b 期。\n目前灌食一般配方1400卡。依紀錄顯示11/22解黃色水便2次；11/22灌食前反抽80mL暫停一餐，下一餐反抽20mL後續灌；11/18至11/22體重70.2→68.8kg。相關檢驗：Albumin 2.6、BUN 38、Cr 1.9、eGFR 34、Na 133、K 5.4、CRP 12.4、Glucose 245、HbA1c 8.9、Hgb 10.1、WBC 14.2。營養相關醫囑與用藥：Insulin Regular sliding scale、Hydrocortisone、Furosemide、Sennoside。目前灌食熱量20.3kcal/kg BW/day、蛋白質0.8g/kg BW/day。[待訪視補充]", "seen": "主護表示今早反抽 30 mL 後已續灌，腹部較軟，今日水便 1 次；家屬表示病人入院前約一週食慾差，只吃半碗稀飯。", "advice": "建議暫維持一般配方 1400 卡，續追反抽與排便；耐受改善後漸進至 1600 卡、蛋白質 75 g，腹瀉持續可考慮改用含纖配方。", "dietRecall": "實際灌食約1050mL（約1050大卡、蛋白質42g）", "target": "建議1600大卡、蛋白質75g（1.1g/kg BW/day）"}, "text": "11/23 MICU訪視，因發燒、咳嗽有痰3天，今日意識變差，11/18入急診，CXR右下肺浸潤，急診插管後入MICU。Hx：第 2 型糖尿病、高血壓、慢性腎臟病 3b 期。\n目前灌食一般配方1400卡。依紀錄顯示11/22解黃色水便2次；11/22灌食前反抽80mL暫停一餐，下一餐反抽20mL後續灌；11/18至11/22體重70.2→68.8kg。相關檢驗：Albumin 2.6、BUN 38、Cr 1.9、eGFR 34、Na 133、K 5.4、CRP 12.4、Glucose 245、HbA1c 8.9、Hgb 10.1、WBC 14.2。營養相關醫囑與用藥：Insulin Regular sliding scale、Hydrocortisone、Furosemide、Sennoside。目前灌食熱量20.3kcal/kg BW/day、蛋白質0.8g/kg BW/day，實際灌食約1050大卡、蛋白質42g。主護表示今早反抽 30 mL 後已續灌，腹部較軟，今日水便 1 次；家屬表示病人入院前約一週食慾差，只吃半碗稀飯。建議暫維持一般配方 1400 卡，續追反抽與排便；耐受改善後漸進至 1600 卡、蛋白質 75 g，腹瀉持續可考慮改用含纖配方。續追。"}]};
+const replayOf = (code, stage, input) => {
+  const k=JSON.stringify(input);
+  return REPLAY.items.find(r=>r.case===code && r.stage===stage && JSON.stringify(r.input)===k)?.text || null;
+};
+/* 等第一個字最多 FIRST_MS、之後中途停頓最多 STALL_MS；超過就放棄，改播預錄或模擬內容（現場 tunnel 半斷時不讓畫面卡住） */
+const FIRST_MS=25000, STALL_MS=20000;
 const md = d => `${+d.slice(3,5)}/${+d.slice(5,7)}`;
 const lastVisit = c => c.visits[c.visits.length-1];
 const trimEnd = s => s.replace(/[，,；;。\s]+$/,'');
@@ -852,19 +865,38 @@ function mockMerge(i){
   const base=trimEnd((i.draft||'').replace(/\[待訪視補充\]/g,''));
   return `${base}${i.seen?`，${trimEnd(i.seen)}`:''}${i.dietRecall?`，${i.dietRecall}，${i.target}`:''}${i.advice?`；${trimEnd(i.advice)}`:''}，續追。`;
 }
-const srcTag = src => src==='llm'?'（院內模型）':'（模擬）';
+const srcTag = src => src==='llm'?'（院內模型）':src==='replay'?'（院內模型・預錄）':'（模擬）';
+/* 沒拿到即時模型輸出時的狀態文字 */
+const fallbackMsg = src => DEMO
+  ? (src==='replay'?'示範模式：播放預錄的院內模型輸出':'示範模式：模擬內容')
+  : (src==='replay'?'未連上院內 AI 模型，改播預錄的模型輸出':'未連上院內 AI 模型，改用模擬內容');
+/* 依序試：即時模型 → 預錄 → 模擬；回傳 {text, src} */
+async function genVisitNote(code, stage, input, ta, mock){
+  const live=await streamVisitNote(code,stage,input,ta);
+  if(live) return {text:live, src:'llm'};
+  const rec=replayOf(code,stage,input), text=rec||mock(input);
+  await typeInto(ta,text);
+  return {text, src:rec?'replay':'mock'};
+}
 const mergeSig = st => JSON.stringify([st.note1,st.seen,st.advice,st.recall,st.supps.recall,st.kcal,st.protein,st.meals]);
 /* 呼叫伺服器端模型；成功回傳全文（邊產生邊寫進 ta），失敗回傳 null */
-async function streamVisitNote(stage, input, ta){
+async function streamVisitNote(code, stage, input, ta){
+  if(DEMO) return null;
+  const ac=new AbortController(); let timer=setTimeout(()=>ac.abort(),FIRST_MS);
   try{
-    const res=await fetch('api/visit-note',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stage,input})});
+    const res=await fetch('api/visit-note',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({stage,input,...(RECORD?{record:{case:code}}:{})})});
     if(!res.ok||!(res.headers.get('content-type')||'').startsWith('text/plain')||!res.body) return null;
     const rd=res.body.getReader(), dec=new TextDecoder(); let text='';
     ta.classList.add('typing');
-    for(;;){ const {value,done}=await rd.read(); if(done) break; text+=dec.decode(value,{stream:true}); ta.value=text; ta.scrollTop=ta.scrollHeight; }
+    for(;;){ const {value,done}=await rd.read(); if(done) break;
+      text+=dec.decode(value,{stream:true});
+      if(text){ clearTimeout(timer); timer=setTimeout(()=>ac.abort(),STALL_MS); }
+      ta.value=text; ta.scrollTop=ta.scrollHeight; }
     ta.classList.remove('typing');
     return text.trim()||null;
-  }catch(_){ ta.classList.remove('typing'); return null; }
+  }catch(_){ ta.classList.remove('typing'); ta.value=''; return null; }
+  finally{ clearTimeout(timer); }
 }
 
 /* ---------- 功能二：AI 衛教單張（模擬模型輸出） ---------- */
@@ -937,7 +969,7 @@ function initCommon(c){
 function initState(c){
   const [st,b]=initCommon(c);
   // 功能一 his：AI 草稿已回寫 HIS，待營養師訪視；done：營養師已確認
-  // note1：① 訪視前草稿（來源 note1Src：llm＝GB10 模型／mock＝模擬）；note2：② 訪視後整合；mergedSig：整合當下的輸入，變了就要重新整合
+  // note1：① 訪視前草稿（來源 note1Src：llm＝GB10 模型／replay＝預錄的模型輸出／mock＝模擬）；note2：② 訪視後整合；mergedSig：整合當下的輸入，變了就要重新整合
   Object.assign(st,{ncp:[{cat:'',P:'',E:'',S:''}], f1:'his', note1:'', note1Src:'mock', note1Edited:false,
     seen:'', advice:'', note2:'', note2Src:'mock', note2Edited:false, mergedSig:'', mergedAt:null, ai1At:new Date(Date.now()-35*60e3),
     labSel:[...new Set(c.labs.map(r=>r.key))].filter(k=>lab(c,k)?.flag)});  // 檢驗預設勾選最近一筆異常的項目
@@ -1944,14 +1976,13 @@ async function runVisitGen(c, st, title){
   await aiWork(host,title,visitSteps(c,st,x));
   fld.classList.remove('dim');
   const stop=ticker(host,'AI 撰寫中');
-  let text=await streamVisitNote('draft',input,ta), src='llm';
+  const {text,src}=await genVisitNote(c.code,'draft',input,ta,mockDraft);
   stop();
-  if(!text){ src='mock'; text=mockDraft(input); await typeInto(ta,text); }
-  host.querySelector('.aw-t').textContent=src==='llm'?'完成，已回寫 HIS 備註欄':'未連上院內 AI 模型，改用模擬內容';
+  host.querySelector('.aw-t').textContent=src==='llm'?'完成，已回寫 HIS 備註欄':fallbackMsg(src);
   host.querySelector('.aiwork').classList.add('done');
   await sleep(700);
   st.note1=text; st.note1Src=src; st.note1Edited=false; st.ai1At=new Date(); busy=false; skipAnim=false;
-  if(DATA[cur]===c && mode==='ipd' && tab==='visit'){ render(); toast(src==='llm'?'AI 訪視前草稿已產生並回寫 HIS':'未連上院內 AI 模型，已改用模擬內容'); }
+  if(DATA[cur]===c && mode==='ipd' && tab==='visit'){ render(); toast(src==='llm'||DEMO?'AI 訪視前草稿已產生並回寫 HIS':fallbackMsg(src)); }
 }
 async function runMerge(c, st){
   busy=true; skipAnim=false;
@@ -1966,14 +1997,13 @@ async function runMerge(c, st){
     ['整合成訪視紀錄','依營養師訪視紀錄撰寫規範']]);
   fld.classList.remove('dim');
   const stop=ticker(host,'AI 整合中');
-  let text=await streamVisitNote('merge',input,ta), src='llm';
+  const {text,src}=await genVisitNote(c.code,'merge',input,ta,mockMerge);
   stop();
-  if(!text){ src='mock'; text=mockMerge(input); await typeInto(ta,text); }
-  host.querySelector('.aw-t').textContent=src==='llm'?'完成':'未連上院內 AI 模型，改用模擬內容';
+  host.querySelector('.aw-t').textContent=src==='llm'?'完成':fallbackMsg(src);
   host.querySelector('.aiwork').classList.add('done');
   await sleep(700);
   st.note2=text; st.note2Src=src; st.note2Edited=false; st.mergedSig=mergeSig(st); st.mergedAt=new Date(); busy=false; skipAnim=false;
-  if(DATA[cur]===c && mode==='ipd' && tab==='visit'){ render(); toast(src==='llm'?'已整合成訪視紀錄，請確認':'未連上院內 AI 模型，已改用模擬內容'); }
+  if(DATA[cur]===c && mode==='ipd' && tab==='visit'){ render(); toast(src==='llm'||DEMO?'已整合成訪視紀錄，請確認':fallbackMsg(src)); }
 }
 async function runFlyerGen(c, st){
   busy=true; skipAnim=false; st.generating=true; tab='flyer'; render(); window.scrollTo({top:0,behavior:'smooth'});
