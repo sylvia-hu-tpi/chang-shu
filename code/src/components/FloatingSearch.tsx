@@ -8,6 +8,8 @@ interface Props {
   /** 回傳 true 表示查詢成功（成功後自動收合） */
   onSearch: () => boolean;
   error: string;
+  /** 面板收合或重新展開時清掉殘留的錯誤訊息 */
+  onClearError?: () => void;
 }
 
 const POS_KEY = 'csh-search-fab-pos';
@@ -32,7 +34,7 @@ function initialPos() {
 }
 
 // 查詢完成後，搜尋改成可拖曳的懸浮元件：點一下展開輸入新的病歷號，拖曳可移動位置。
-export default function FloatingSearch({ patient, inputValue, onInputChange, onSearch, error }: Props) {
+export default function FloatingSearch({ patient, inputValue, onInputChange, onSearch, error, onClearError }: Props) {
   const [pos, setPos] = useState(initialPos);
   const [open, setOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -78,6 +80,7 @@ export default function FloatingSearch({ patient, inputValue, onInputChange, onS
       }
     } else {
       setOpen((o) => !o);
+      onClearError?.();
     }
   }
 
@@ -131,7 +134,7 @@ export default function FloatingSearch({ patient, inputValue, onInputChange, onS
           </div>
           <div className="fab-panel-head">
             <b>查詢其他病患</b>
-            <button type="button" className="fab-close" onClick={() => setOpen(false)} aria-label="關閉">✕</button>
+            <button type="button" className="fab-close" onClick={() => { setOpen(false); onClearError?.(); }} aria-label="關閉">✕</button>
           </div>
           <div className="search-row">
             <input

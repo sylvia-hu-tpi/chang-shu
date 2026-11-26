@@ -83,8 +83,8 @@ export default function App() {
   function runSearch(id: string): boolean {
     const found = mockPatients.find((p) => p.id === id.trim());
     if (!found) {
+      // 查無時不清掉目前已載入的病患，只顯示錯誤（否則懸浮查詢元件會被卸載）
       setError('查無此病歷號碼。可測試的病歷號碼：10010881、10010882、10010883。');
-      setPatient(null);
       return false;
     }
     setError('');
@@ -874,7 +874,9 @@ export default function App() {
           onInputChange={(v) => {
             setPatientId(v);
             setImportedFromHis(false);
+            setError('');
           }}
+          onClearError={() => setError('')}
           onSearch={handleSearch}
           error={error}
         />
