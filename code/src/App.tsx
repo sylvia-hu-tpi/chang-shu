@@ -300,6 +300,7 @@ export default function App() {
     runIdRef.current += 1;
     setPatient(null);
     setPatientId('');
+    setError('');
     setAnalysis(null);
     setAnalysisKey('');
     setAiRunning(false);
