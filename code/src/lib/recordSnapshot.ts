@@ -2,8 +2,9 @@ import { mockPatients } from '../data/patientData';
 import { evaluateLab } from './labReference';
 import { EducationRecord } from './educationHistory';
 
-// 示範用的舊紀錄沒有「完成當下的快照」。顯示衛教紀錄單前，依病歷號與紀錄日期
-// 補上病患資料與當時最近一筆檢驗，讓每一筆紀錄都能以同一種版型呈現。
+// 沒有「完成當下快照」的紀錄（示範用的種子紀錄，或快照功能出現前存下的舊紀錄），
+// 顯示衛教紀錄單前依病歷號與紀錄日期補上病患資料與紀錄日期前最近一筆檢驗，
+// 讓每一筆紀錄都能以同一種版型呈現。種子紀錄標 illustrative，其他標 backfilled。
 export function ensureSnapshot(rec: EducationRecord): EducationRecord {
   if (rec.snapshot) return rec;
   const p = mockPatients.find((x) => x.id === rec.patientId);
