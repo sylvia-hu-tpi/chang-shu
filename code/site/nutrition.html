@@ -19,346 +19,448 @@
   --am50:#fffbeb; --am100:#fef3c7; --am200:#fde68a; --am600:#d97706; --am700:#b45309; --am800:#92400e;
   --sk50:#f0f9ff; --sk100:#e0f2fe; --sk700:#0369a1;
   --in600:#4f46e5; --or700:#c2410c;
+  /* 平板化全域元件規格（2026-11-26 裁決，D1）。斷點只用 min-width：600 直向平板、900 橫向平板、1280 桌機；全站一套觸控尺寸 */
+  --h-btn-pri:52px; --h-btn:48px; --h-btn-sm:44px; --h-icb:48px; --h-chip:44px; --h-seg:48px;
+  --h-input:52px; --h-cell:48px; --h-row:52px;
+  --h-nav:64px; --h-demo:44px; --h-ctx:72px; --h-tab:56px; --h-mini:56px; --h-act:84px;
+  --fs-kpi:22px; --fs-h2:22px; --fs-h3:18px; --fs-sec:16px; --fs-body:16px; --fs-input:17px; --fs-2nd:15px; --fs-min:13px;
+  --gut:16px; --pad-card:20px; --gap-card:16px; --content-max:1040px; --rail:320px; --drawer:380px;
+  --r-input:10px; --r:12px; --r-sheet:16px;
+  --focus-ring:0 0 0 3px rgba(13,148,136,.25);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --chev-r:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E");
 }
+@media (min-width:600px){:root{--gut:24px}}
+@media (min-width:900px){:root{--pad-card:24px;--gap-card:24px;--fs-kpi:24px}}
+@media (min-width:1280px){:root{--gut:32px}}
 *{box-sizing:border-box}
-html{-webkit-font-smoothing:antialiased}
-body{margin:0;background:var(--bg);color:var(--s900);font:13px/1.55 var(--font-sans)}
+html{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;scroll-padding-top:68px;scroll-padding-bottom:var(--h-act)}
+body{margin:0;background:var(--bg);color:var(--s900);font:16px/1.6 var(--font-sans)}
 button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--te600);outline-offset:2px}
 .mono{font-family:var(--font-mono)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 svg.ic.sm{width:14px;height:14px}
+[hidden]{display:none!important}
 
-/* ---------- navbar（同測試站台） ---------- */
-.navbar{background:linear-gradient(to right,var(--em800),var(--te800),var(--s900));color:#fff;box-shadow:0 4px 6px -1px rgba(0,0,0,.1);border-bottom:1px solid var(--em950);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:12px}
+/* ---------- 導覽列（64 高，任何寬度不折行；<900 藏產品名） ---------- */
+.navbar{height:var(--h-nav);background:linear-gradient(to right,var(--em800),var(--te800),var(--s900));color:#fff;box-shadow:0 4px 6px -1px rgba(0,0,0,.1);border-bottom:1px solid var(--em950);padding:0 var(--gut);display:flex;align-items:center;gap:12px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.brand{display:none;align-items:center;gap:12px;flex:none}
 .brand img{height:44px;width:auto;border-radius:6px;background:#fff;padding:4px;display:block}
-.brand p{margin:0;font-size:10px;color:var(--em300)}
-.seg{display:flex;align-items:center;background:rgba(2,6,23,.4);border-radius:12px;padding:4px;border:1px solid rgba(4,120,87,.3);box-shadow:inset 0 2px 4px rgba(0,0,0,.05)}
-.seg a{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;color:var(--s400);text-decoration:none;transition:.15s}
-.seg a:hover{color:var(--s200)}
+.brand p{display:none;margin:0;font-size:13px;line-height:1.35;color:var(--em300);white-space:normal;max-width:200px}
+.seg{display:flex;align-items:center;gap:4px;background:rgba(2,6,23,.4);border-radius:12px;padding:4px;border:1px solid rgba(4,120,87,.3);flex:none}
+.seg a{height:44px;padding:0 12px;border-radius:9px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;color:#cbd5e1;text-decoration:none}
 .seg a.on{background:linear-gradient(to right,var(--te600),var(--em600));color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.1)}
-.seg a .new{font-size:9px;font-family:var(--font-mono);background:var(--em400);color:var(--em950);border-radius:4px;padding:0 4px;line-height:14px}
-.nav-r{display:flex;align-items:center;gap:16px}
-.nav-user{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--em200)}
-.nav-user input{background:rgba(19,78,74,.4);border:1px solid var(--te700);border-radius:4px;padding:4px 10px;font-size:12px;color:#fff;width:176px;font-weight:600;text-align:center}
-.nav-user input:focus{outline:none;border-color:#2dd4bf}
-.his{padding:2px 10px;background:rgba(2,44,34,.4);border:1px solid rgba(4,120,87,.3);border-radius:6px;font-size:10px;color:var(--em300);font-family:var(--font-mono);text-transform:uppercase}
+.seg a .new{display:none;font-size:13px;font-family:var(--font-mono);background:var(--em400);color:var(--em950);border-radius:4px;padding:0 5px;line-height:18px}
+.nav-r{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
+.nav-hist{height:48px;min-width:48px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;color:#d1fae5;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22)}
+.nav-hist svg.ic{width:22px;height:22px}
+.nav-hist span{display:none}
+.nav-hist.on{background:var(--em50);color:var(--em800);border-color:var(--em50)}
+.demo-mark{height:44px;padding:0 12px;border-radius:22px;border:0;display:inline-flex;align-items:center;gap:6px;background:var(--am100);color:var(--am800);font-size:15px;font-weight:700}
+.nav-user{display:none;align-items:center;gap:6px;color:var(--em200)}
+.nav-user svg.ic{display:none;width:20px;height:20px}
+.nav-user input{height:44px;background:rgba(19,78,74,.4);border:1px solid var(--te700);border-radius:10px;padding:0 10px;font-size:16px;color:#fff;width:116px;font-weight:600;text-align:center}
+.nav-user input:focus{outline:none;border-color:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.3)}
+.his{display:none;padding:2px 10px;background:rgba(2,44,34,.4);border:1px solid rgba(4,120,87,.3);border-radius:6px;font-size:13px;color:var(--em300);font-family:var(--font-mono);text-transform:uppercase}
+@media (min-width:600px){.nav-hist span{display:inline}.nav-user{display:flex}}
+@media (min-width:900px){.brand{display:flex}.seg a .new{display:inline}.nav-user svg.ic{display:block}.nav-user input{width:150px}}
+@media (min-width:1280px){.brand p{display:block}.his{display:block}.nav-user input{width:176px}}
+@media (hover:hover){.seg a:not(.on):hover{color:var(--s200)}.nav-hist:not(.on):hover{background:rgba(255,255,255,.16)}}
 
-.subtabs{max-width:1280px;margin:12px auto 0;padding:0 24px}
-.subtabs .in{display:flex;gap:16px;border-bottom:1px solid var(--s200)}
-.subtabs button{all:unset;cursor:pointer;padding:12px 4px;font-size:12px;font-weight:700;color:var(--s400);border-bottom:2px solid transparent;margin-bottom:-1px;transition:.15s}
-.subtabs button:hover{color:var(--s500)}
-.subtabs button.on{color:var(--em800);border-bottom-color:var(--em600)}
-.demo-note{max-width:1280px;margin:16px auto 0;padding:0 24px}
-.demo-note div{background:var(--am50);border:1px solid var(--am200);color:var(--am800);border-radius:8px;padding:6px 12px;font-size:11px;display:flex;gap:6px;align-items:center}
+/* 示範提示列：預設一行 44 高，可關閉；關閉後導覽列留「示範環境」標記（不可關），狀態存 sessionStorage */
+.demo-note{height:var(--h-demo);background:var(--am50);border-bottom:1px solid var(--am200);display:flex;align-items:center;gap:8px;padding:0 4px 0 var(--gut);font-size:15px;color:var(--am800)}
+.demo-note .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.demo-note button{height:44px;min-width:44px;padding:0 12px;border:0;background:none;border-radius:10px;font-size:15px;font-weight:700;color:var(--am800);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.demo-note button.x{padding:0}
+.demo-note button[aria-expanded=true]{background:var(--am100)}
+.demo-note svg.ic{width:18px;height:18px}
+@media (hover:hover){.demo-note button:hover{background:var(--am100)}}
 
-/* ---------- 版面 ---------- */
-.wrap{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px;align-items:start;padding-bottom:110px}
-.lcol{display:flex;flex-direction:column;gap:24px;min-width:0}
-.card{background:var(--card);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.05);border:1px solid var(--s200);min-width:0}
-.card.pad{padding:20px}
-.card h2{font-size:13px;font-weight:700;color:var(--s800);display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--s100);padding-bottom:12px;margin:0 0 16px}
-.card h2 .ic{color:var(--em600)}
-.card h2 small{margin-left:auto;font-weight:500;font-size:10px;color:var(--s400);font-family:var(--font-mono)}
+/* 浮動面板（示範詳情、進度、步驟選單）：疊在內容上、不推版面 */
+.pop{position:fixed;z-index:26;background:#fff;border:1px solid var(--s200);border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.2);padding:12px;width:max-content;max-width:min(460px,calc(100vw - 32px));font-size:15px;line-height:1.6;color:var(--s700)}
+.pop.demo{border-color:var(--am200);padding:16px 18px}
+.pop .pt{display:block;color:var(--am800);font-size:16px;font-weight:700;margin-bottom:4px}
+.pop .mi{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 14px;border:0;border-radius:10px;background:none;font-size:16px;font-weight:600;color:var(--s700);text-align:left}
+.pop .mi.on{background:var(--te50);color:var(--te800)}
+.pop .mi .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--s100);color:var(--s600);flex:none}
+.pop .mi.on .n{background:var(--te100);color:var(--te700)}
+.pop .mi .tg{margin-left:auto}
+@media (hover:hover){.pop .mi:hover{background:var(--s100)}}
 
-.tip{background:var(--s50);border:1px solid var(--s100);border-radius:8px;padding:8px 12px;font-size:11px;color:var(--s500);margin-top:12px;line-height:1.6}
+/* ---------- 框架（D1-A）：病人列＋步驟頁籤＋名單抽屜；≥1280 名單改常駐側欄 ---------- */
+.wrap{display:block;padding-bottom:calc(var(--h-act) + var(--safe-b) + 96px)}
+.rcol{min-width:0}
+.head{background:#fff;border-bottom:1px solid var(--s200)}
+.ctx{min-height:var(--h-ctx);display:flex;align-items:center;gap:12px;padding:8px var(--gut);min-width:0}
+.ctx .av{width:44px;height:44px;border-radius:50%;background:var(--em100);color:var(--em800);display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.ctx .who{min-width:0;flex:1}
+.ctx .who .w1{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.ctx .who b{font-size:18px;color:var(--s800)}
+.ctx .who .w1 span{font-size:15px;color:var(--s600)}
+.ctx .who .m{font-size:13px;color:var(--s500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx .who .m .alg{color:var(--ro700);font-weight:600}
+.ctx .who .m .pgt2{display:none}
+.ctx-tags{display:none;gap:6px;flex-wrap:wrap}
+.listbtn{flex:none}
+.listbtn .lt{display:none}
+.lc{min-width:24px;height:24px;border-radius:12px;background:var(--te700);color:#fff;font-size:13px;display:grid;place-items:center;padding:0 6px}
+.progbtn{flex:none}
+.steps{display:flex;border-top:1px solid var(--s100);padding:0 8px;overflow-x:auto;scrollbar-width:none}
+.steps .tab,.tabs .tab{height:var(--h-tab);flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;margin:0;border:0;border-bottom:3px solid transparent;background:none;font-size:16px;font-weight:700;color:var(--s600);white-space:nowrap}
+.steps .tab.on,.tabs .tab.on{color:var(--te800);border-bottom-color:var(--te600)}
+.tab .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--s100);color:var(--s600);flex:none}
+.tab.on .n{background:var(--te100);color:var(--te700)}
+.tab .tl-s{display:none}
+.tabs{display:flex;border-bottom:1px solid var(--s200);overflow-x:auto;scrollbar-width:none;padding:0 8px}
+.tab .ok,.tab .cnt{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:600}
+.tab .ok{background:var(--em100);color:var(--em700)}
+.tab .cnt{background:var(--am100);color:var(--am800)}
+@media (hover:hover){.steps .tab:not(.on):hover,.tabs .tab:not(.on):hover{color:var(--s800);background:var(--s50)}}
+.tbody{width:calc(100% - 2*var(--gut));max-width:var(--content-max);margin:16px auto 0;padding:var(--pad-card);background:var(--card);border:1px solid var(--s200);border-radius:var(--r);box-shadow:0 1px 2px rgba(0,0,0,.05);min-width:0}
+@media (min-width:600px){.listbtn .lt{display:inline}.ctx-tags{display:flex}.ctx .who .m .alg{display:none}}
+@media (min-width:900px){
+  .head{display:flex;align-items:stretch}
+  .ctx{flex:0 1 auto;max-width:48%;padding-right:12px}
+  .ctx-tags,.ctx .progbtn{display:none}
+  .ctx .who .m .alg,.ctx .who .m .pgt2{display:inline}
+  .steps{flex:1;border-top:0;padding:0 8px 0 0}
+  .steps .tab{height:var(--h-ctx)}
+  .tbody{margin-top:24px}
+}
+/* 名單抽屜（<1280，380 寬，點遮罩或選人後關閉） */
+.lcol{position:fixed;top:0;bottom:0;left:0;z-index:18;width:min(var(--drawer),calc(100vw - 48px));background:var(--s50);border-radius:0 18px 18px 0;box-shadow:8px 0 24px rgba(15,23,42,.18);display:flex;flex-direction:column;gap:16px;padding:16px 20px calc(24px + var(--safe-b));overflow-y:auto;overscroll-behavior:contain;transform:translateX(-105%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s}
+body.drawer-open .lcol{transform:none;visibility:visible;transition:transform .22s ease}
+.scrim{position:fixed;inset:0;z-index:17;background:rgba(15,23,42,.38);opacity:0;pointer-events:none;transition:opacity .2s}
+body.drawer-open .scrim{opacity:1;pointer-events:auto}
+.dh{display:flex;align-items:center;gap:12px}
+.dh b{font-size:20px;color:var(--s800)}
+.dh small{font-size:13px;color:var(--s500)}
+.dh .icb{margin-left:auto}
+.dcard{background:#fff;border:1px solid var(--s200);border-radius:var(--r);padding:14px 16px}
+.dcard h3{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--s700);display:flex;align-items:center;gap:8px}
+.dcard h3 small{margin-left:auto;font-size:13px;font-weight:500;color:var(--s500);font-family:var(--font-mono)}
+.plist{display:flex;flex-direction:column;gap:8px}
+@media (min-width:1280px){
+  .wrap{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);align-items:start}
+  .lcol{position:sticky;top:0;height:100vh;width:auto;z-index:auto;transform:none;visibility:visible;border-radius:0;box-shadow:none;border-right:1px solid var(--s200);transition:none;padding-bottom:calc(var(--h-act) + var(--safe-b) + 16px)}
+  .scrim,.dh .icb,.ctx .listbtn{display:none}
+}
+/* 框架的「隱藏名單與導覽」模式（setChrome(false)；P3 病人簽名模式用） */
+body.chrome-off .navbar,body.chrome-off .demo-note,body.chrome-off .lcol,body.chrome-off .scrim,body.chrome-off .steps,body.chrome-off .listbtn,body.chrome-off .progbtn,body.chrome-off .mini,body.chrome-off .topov{display:none!important}
+@media (min-width:1280px){body.chrome-off .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* S3 精簡列：病人列離開畫面才出現，56 高；不改版面高度 */
+.mini{position:fixed;top:0;left:0;right:0;z-index:12;height:var(--h-mini);background:#fff;border-bottom:1px solid var(--s300);box-shadow:0 4px 10px -4px rgba(15,23,42,.25);display:flex;align-items:center;gap:10px;padding:0 8px 0 var(--gut);opacity:0;transform:translateY(-100%);pointer-events:none;transition:opacity .2s,transform .2s}
+.mini.on{opacity:1;transform:none;pointer-events:auto}
+.mini .mn{font-size:18px;font-weight:700;color:var(--s800);white-space:nowrap;display:flex;align-items:baseline;gap:6px}
+.mini .mn .mono{font-size:15px;font-weight:600;color:var(--s600)}
+.mini .mn .tg{align-self:center}
+.mchip{min-height:48px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:1px solid var(--s300);border-radius:12px;font-weight:600;font-size:16px;background:#fff;color:var(--te800);white-space:nowrap;flex:none}
+.mchip svg.ic{width:18px;height:18px}
+.mini-slot{display:flex;align-items:center;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.mini-slot:empty{display:none}
+.mini .sp{flex:1}
+.mexp{min-height:48px;min-width:48px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;border-radius:12px;background:var(--te50);border:1px solid var(--te200);color:var(--te800);font-weight:700;font-size:16px;white-space:nowrap;flex:none}
+.mexp span{display:none}
+.mexp svg.ic{width:20px;height:20px}
+.mini .mn .tg{display:none}
+@media (min-width:900px){.mexp span{display:inline}.mini .mn .tg{display:inline-flex}}
+/* 「展開」：完整頂端從上方覆蓋滑下，不推內容；點外面或捲動收回 */
+.topov{position:fixed;top:0;left:0;right:0;z-index:14;background:#fff;box-shadow:0 12px 24px rgba(15,23,42,.18);transform:translateY(-105%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
+.topov.on{transform:none;visibility:visible;transition:transform .2s ease}
+.topov .head{border-bottom:0}
+@media (min-width:1280px){.mini,.topov{left:var(--rail)}body.chrome-off .mini,body.chrome-off .topov{left:0}}
+
+/* 固定底欄：一行狀態＋一顆主動作；鍵盤開啟時藏起 */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-top:1px solid var(--s200);box-shadow:0 -4px 12px rgba(15,23,42,.06);padding-bottom:var(--safe-b);transition:transform .2s}
+.bar .in{max-width:calc(var(--content-max) + 2*var(--gut));margin:0 auto;min-height:var(--h-act);padding:8px var(--gut);display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.bar .msg{flex:1 1 280px;min-width:0;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--s700);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.bar .msg b{color:var(--am800)}
+.bar .msg .ok b{color:var(--em700)}
+.bar .msg .dim{color:var(--s500)}
+.bar .acts{flex:1 1 100%;display:flex;flex-direction:column;align-items:stretch;gap:2px}
+.bar .acts .btn{width:100%}
+.why{font-size:13px;line-height:1.35;color:var(--am800)}
+.bar .why{text-align:center}
+body.kb-open .bar{transform:translateY(calc(100% + 8px))}
+@media (min-width:600px){
+  .wrap{padding-bottom:calc(var(--h-act) + var(--safe-b) + 24px)}
+  .bar .in{flex-wrap:nowrap}
+  .bar .acts{flex:none;align-items:flex-end}
+  .bar .acts .btn{width:auto}
+  .bar .why{text-align:right}
+}
+@media (min-width:1280px){.bar{left:var(--rail)}body.chrome-off .bar{left:0}}
+.plink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--am200);border-radius:22px;background:var(--am50);color:var(--am800);font-size:15px;font-weight:600;white-space:nowrap;flex:none}
+@media (hover:hover){.plink:hover{background:var(--am100)}}
+
+/* ---------- 共用卡片、標籤 ---------- */
+.card{background:var(--card);border-radius:var(--r);box-shadow:0 1px 2px rgba(0,0,0,.05);border:1px solid var(--s200);min-width:0}
+.card.pad{padding:var(--pad-card)}
+.tip{background:var(--s50);border:1px solid var(--s100);border-radius:8px;padding:10px 14px;font-size:15px;color:var(--s600);margin-top:12px;line-height:1.6}
 .tip b{color:var(--em700)}
-
-.pitem{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:10px 12px;border:1px solid var(--s200);border-radius:10px;margin-bottom:8px;background:#fff;transition:.15s}
-.pitem:last-child{margin-bottom:0}
-.pitem:hover{border-color:var(--em200);background:#fcfffd}
+.pitem{display:block;width:100%;min-height:80px;padding:12px 14px;border:1px solid var(--s200);border-radius:var(--r);background:#fff;text-align:left;margin:0}
 .pitem.on{border-color:var(--em600);background:var(--em50);box-shadow:0 0 0 1px var(--em600)}
-.pitem .r1{display:flex;align-items:center;gap:8px}
-.pitem .nm{font-weight:700;font-size:13px;color:var(--s800)}
-.pitem .sub{color:var(--s400);font-size:11px}
-.pitem .id{font-family:var(--font-mono);font-size:11px;color:var(--s500);margin-top:2px}
-.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
-.st{margin-left:auto;font-size:10px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.pitem .r1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pitem .nm{font-weight:700;font-size:17px;color:var(--s800)}
+.pitem .sub{color:var(--s600);font-size:15px}
+.pitem .id{font-family:var(--font-mono);font-size:13px;color:var(--s500);margin-top:4px}
+@media (hover:hover){.pitem:not(.on):hover{border-color:var(--em200);background:#fcfffd}}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.st{margin-left:auto;display:inline-flex;align-items:center;min-height:26px;font-size:13px;font-weight:700;padding:0 10px;border-radius:13px;white-space:nowrap}
 .st-draft{background:var(--te50);color:var(--te700);border:1px solid var(--te200)}
 .st-signed{background:var(--em100);color:var(--em800);border:1px solid var(--em200)}
-.tg{font-size:10px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--s100);color:var(--s600);white-space:nowrap}
-.tg.red{background:var(--ro50);color:var(--ro700)}.tg.amb{background:var(--am50);color:var(--am700)}.tg.blu{background:var(--sk50);color:var(--sk700)}
-
-/* 病人卡（HIS ACTIVE PATIENT） */
-.pcard{overflow:hidden;background:linear-gradient(to bottom right,rgba(236,253,245,.1),#fff,#fff)}
-.pcard .dk{background:var(--s900);padding:12px 16px;color:#fff;display:flex;justify-content:space-between;align-items:center}
-.pcard .dk p{margin:0;font-size:12px;font-weight:700;font-family:var(--font-mono);color:var(--em300);display:flex;align-items:center;gap:8px}
-.pcard .dk p i{width:8px;height:8px;border-radius:50%;background:var(--em400);display:inline-block;animation:pulse 2s infinite}
-.pcard .dk span{font-size:10px;font-family:var(--font-mono);color:var(--s400)}
-@keyframes pulse{50%{opacity:.4}}
-.pcard .bd{padding:20px;display:flex;flex-direction:column;gap:16px}
-.who{display:flex;align-items:center;gap:12px}
-.av{height:40px;width:40px;border-radius:50%;background:var(--em100);color:var(--em800);display:grid;place-items:center;font-weight:700;font-size:15px}
-.who .nm{font-size:15px;font-weight:700;color:var(--s800);display:flex;align-items:center;gap:8px}
-.who .nm span{font-size:10px;font-weight:500;color:var(--s500);background:var(--s100);border-radius:4px;padding:1px 8px}
-.who .id{font-size:11px;color:var(--s400);font-family:var(--font-mono);font-weight:600}
+.st-wait{background:var(--am50);color:var(--am700);border:1px solid var(--am200)}
+.tg{display:inline-flex;align-items:center;min-height:26px;font-size:13px;font-weight:600;padding:0 10px;border-radius:13px;background:var(--s100);color:var(--s600);white-space:nowrap;line-height:1.3}
+.tg.red{background:var(--ro50);color:var(--ro700)}.tg.amb{background:var(--am50);color:var(--am800)}.tg.blu{background:var(--sk50);color:var(--sk700)}.tg.g{background:var(--em100);color:var(--em700)}
+/* 可選 chip（44 高，選中加勾，不只靠顏色） */
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:var(--h-chip);padding:0 16px;border-radius:22px;border:1.5px solid var(--s300);background:#fff;font-size:15px;font-weight:600;color:var(--s700);white-space:nowrap}
+.chip.on,.chip[aria-pressed=true]{background:var(--em50);border-color:var(--em600);color:var(--em800)}
+.chip.on::before,.chip[aria-pressed=true]::before{content:"✓"}
+/* 病人摘要（抽屜／側欄內） */
 .stat3{display:grid;grid-template-columns:repeat(3,1fr);background:var(--s50);padding:10px;border-radius:8px;border:1px solid var(--s100);text-align:center}
 .stat3>div+div{border-left:1px solid var(--s200)}
-.stat3 small{display:block;font-size:9px;color:var(--s400)}
-.stat3 b{font-size:12px;color:var(--s800)}
+.stat3 small{display:block;font-size:13px;color:var(--s500)}
+.stat3 b{font-size:16px;color:var(--s800)}
 .stat3 b.g{color:var(--em700)}
-.kv small{display:block;font-size:10px;color:var(--s500);font-weight:600;margin-bottom:4px}
-.kv div{background:var(--s50);border:1px solid var(--s100);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--s700);line-height:1.6}
+.kv{margin-top:10px}
+.kv small{display:block;font-size:13px;color:var(--s500);font-weight:600;margin-bottom:4px}
+.kv div{background:var(--s50);border:1px solid var(--s100);border-radius:8px;padding:8px 12px;font-size:15px;color:var(--s700);line-height:1.6}
 
-.alert{display:flex;gap:8px;font-size:11.5px;padding:8px 10px;border-radius:8px;margin-bottom:8px;line-height:1.55;border:1px solid}
-.alert:last-child{margin-bottom:0}
-.alert .ic{margin-top:1px}
-.alert.bad{background:var(--ro50);color:#9f1239;border-color:var(--ro100)}
-.alert.warn{background:var(--am50);color:var(--am800);border-color:var(--am100)}
-.alert.info{background:var(--te50);color:var(--te800);border-color:var(--te100)}
-
-/* ---------- 右欄步驟頁籤 ---------- */
-.rcol{display:flex;flex-direction:column;overflow:hidden}
-.tabs{display:flex;gap:24px;padding:0 24px;border-bottom:1px solid var(--s100);background:var(--s50);overflow-x:auto;align-items:center}
-.tab{all:unset;cursor:pointer;padding:14px 4px;border-bottom:2px solid transparent;font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--s500);white-space:nowrap}
-.tab:hover{color:var(--s800)}
-.tab.on{border-color:var(--te600);color:var(--te800)}
-.tab .cnt{font-family:var(--font-mono);font-size:10px;background:var(--am100);color:var(--am700);border-radius:99px;padding:0 6px}
-.tab .ok{font-size:10px;background:var(--em100);color:var(--em700);border-radius:99px;padding:0 6px}
-.tabs .tact{margin-left:auto;display:flex;gap:8px}
-.tbody{padding:24px}
-.sech{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--s100);padding-bottom:12px;margin-bottom:20px;gap:12px}
-.sech h3{margin:0;font-size:13px;font-weight:700;color:var(--te800);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sech p{margin:4px 0 0;font-size:11px;color:var(--s400)}
-.pill{font-size:10px;font-weight:500;background:var(--em50);color:var(--em700);padding:2px 8px;border-radius:99px}
+/* ---------- 步驟頁標題 ---------- */
+.sech{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--s100);padding-bottom:16px;margin-bottom:20px;gap:12px}
+.sech>div:first-child{flex:1 1 320px;min-width:0}
+.sech h3{margin:0;font-size:var(--fs-h2);line-height:1.3;font-weight:700;color:var(--te800);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sech h3 svg.ic{width:22px;height:22px}
+.sech p{margin:6px 0 0;font-size:15px;color:var(--s600)}
+.pill{display:inline-flex;align-items:center;min-height:26px;font-size:13px;font-weight:600;background:var(--em50);color:var(--em700);padding:0 10px;border-radius:13px;line-height:1.3}
 .pill.ai{background:var(--te50);color:var(--te700);border:1px solid var(--te200);font-weight:700}
-.pill.gray{background:var(--s100);color:var(--s400)}
-.sech .rt{text-align:right;flex:none}
-.sech .rt small{font-size:10px;color:var(--s400);display:block}
-.sech .rt b{font-size:12px;color:var(--s700)}
+.pill.gray{background:var(--s100);color:var(--s600)}
+.sech .rt{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.sech .rt small{font-size:13px;color:var(--s500);display:block}
+.sech .rt b{font-size:15px;color:var(--s700)}
+.sech .rt .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 
-/* 趨勢圖 */
-.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.chart{background:#fcfdfd;border:1px solid var(--s100);border-radius:12px;padding:14px 16px 10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.chart .ch{font-size:12px;font-weight:700;color:var(--s700);border-bottom:1px solid var(--s100);padding-bottom:6px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.chart .ch span{font-size:10px;font-family:var(--font-mono);white-space:nowrap}
-.chart .ch span em{font-style:normal;color:var(--am600);margin-left:4px}
-.chart svg{display:block;width:100%;height:auto;overflow:visible}
-
-/* 衛教中心紀錄卡（同「歷史專科營養照護紀錄」） */
-.hist{background:#fff;border:1px solid var(--s200);border-radius:16px;padding:20px;margin-top:24px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.hist .hh{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--s100);padding-bottom:12px;margin-bottom:16px}
-.hist .hh h4{margin:0;font-size:13px;color:var(--te800);display:flex;align-items:center;gap:6px}
-.hist .hh h4 .ic{color:var(--te600)}
-.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.visit{border:1px solid var(--s300);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:11px}
-.visit.last{border-color:var(--te600);box-shadow:0 0 0 1px var(--te600)}
-.visit .d{font-family:var(--font-mono);font-weight:700;font-size:11px;background:var(--te50);color:var(--te800);border:1px solid var(--te100);padding:1px 8px;border-radius:6px;align-self:flex-start}
-.visit small{font-size:9px;color:var(--s400);display:block;margin-bottom:2px}
-.visit .num{font-family:var(--font-mono);color:var(--s600);border-top:1px dashed var(--s200);padding-top:6px;margin-top:auto;font-size:10px}
-.visit .tags{margin-top:0}
-
-.cta{margin-top:24px;background:linear-gradient(to right,var(--te50),var(--em50));border:1px solid var(--te100);border-radius:12px;padding:16px;display:flex;align-items:center;gap:16px}
-.cta .t{flex:1;font-size:11px;color:var(--s600);line-height:1.6}
-.cta .t b{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--te800);margin-bottom:2px}
-
-/* 按鈕 */
-.btn{border:1px solid var(--s200);background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;white-space:nowrap;font-size:12px;font-weight:600;color:var(--s700);display:inline-flex;align-items:center;gap:6px;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:.15s}
-.btn:hover{background:var(--s50)}
-.btn.pri{background:var(--em600);border-color:var(--em600);color:#fff}.btn.pri:hover{background:var(--em700)}
-.btn.te{background:var(--te600);border-color:var(--te600);color:#fff}.btn.te:hover{background:var(--te700)}
-.btn.pri:disabled{background:rgba(4,120,87,.4);border-color:transparent;cursor:not-allowed}
-.btn:not(.pri):disabled{opacity:.45;cursor:not-allowed}
+/* ---------- 按鈕：主要 52／次要 48／精簡 44／圖示 48×48；停用原因寫在按鈕下方 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--h-btn);padding:0 20px;margin:0;border:1px solid var(--s300);background:#fff;border-radius:var(--r);font-size:16px;font-weight:600;line-height:1.25;color:var(--s700);white-space:nowrap;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:background .15s,border-color .15s}
+.btn svg.ic{width:18px;height:18px}
+.btn.pri,.btn.te,.btn.lg{min-height:var(--h-btn-pri);padding:0 24px;font-size:17px}
+.btn.pri,.btn.te{min-width:160px;color:#fff}
+.btn.pri{background:var(--em600);border-color:var(--em600)}
+.btn.te{background:var(--te600);border-color:var(--te600)}
 .btn.ai{color:var(--te700);border-color:var(--te200);background:var(--te50)}
-.btn.sm{padding:3px 10px;font-size:11px}
-.btn.lg{padding:9px 16px}
+.btn.sm{min-height:var(--h-btn-sm);padding:0 16px;font-size:15px}
+.btn.gh{border-color:transparent;background:transparent;box-shadow:none;color:var(--te700)}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.btn.pri:disabled,.btn.pri[aria-disabled=true]{background:var(--em200);border-color:var(--em200);color:var(--em800);opacity:.85}
+@media (hover:hover){
+  .btn:not(:disabled):not([aria-disabled=true]):hover{background:var(--s50)}
+  .btn.pri:not(:disabled):not([aria-disabled=true]):hover{background:var(--em700)}
+  .btn.te:not(:disabled):not([aria-disabled=true]):hover{background:var(--te700)}
+  .btn.ai:not(:disabled):not([aria-disabled=true]):hover{background:var(--te100)}
+  .btn.gh:not(:disabled):not([aria-disabled=true]):hover{background:var(--te50)}
+}
+.icb{display:inline-grid;place-items:center;width:var(--h-icb);height:var(--h-icb);padding:0;border-radius:var(--r);border:1px solid var(--s200);background:#fff;color:var(--s700);flex:none}
+.icb svg.ic{width:22px;height:22px}
+@media (hover:hover){.icb:hover{background:var(--s50)}}
+/* 文字型按鈕：44 高可點區 */
+.pend{display:inline-flex;align-items:center;gap:6px;min-height:var(--h-btn-sm);padding:0 12px;border:0;border-radius:10px;background:none;color:var(--te700);font-size:15px;font-weight:600;white-space:nowrap}
+@media (hover:hover){.pend:hover{background:var(--te50)}}
 
-/* ---------- 營養評估單 ---------- */
-.aitag{font-size:10px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--te50);color:var(--te700);border:1px solid var(--te200);white-space:nowrap}
-.aitag.edited{background:var(--s100);color:var(--s500);border-color:var(--s200);font-weight:500}
-.src{font-size:10px;font-weight:500;padding:1px 8px;border-radius:99px;background:var(--s100);color:var(--s500)}
-.sec{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:18px 0;border-bottom:1px solid var(--s100)}
-.sec:first-of-type{padding-top:0}
-.sec:last-child{border-bottom:none;padding-bottom:0}
-.sec>.k{width:32px;height:32px;border-radius:8px;background:linear-gradient(to bottom right,var(--te600),var(--em600));color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;font-family:var(--font-mono)}
-.sec>.v{min-width:0}
-.fld{margin-bottom:16px}.fld:last-child{margin-bottom:0}
-.lbl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--s700);margin-bottom:6px;font-weight:700;flex-wrap:wrap}
-.lbl .aux{margin-left:auto;display:flex;gap:6px;align-items:center;font-weight:400}
-textarea,input.t,select{width:100%;border:1px solid var(--s200);border-radius:8px;padding:6px 10px;background:var(--s50);font-size:12px;color:var(--s800)}
-textarea{resize:vertical;min-height:56px;line-height:1.65}
-textarea.ai{border-color:var(--te200);background:#f7fefd}
-textarea:focus,input:focus,select:focus{outline:none;border-color:var(--em600);background:#fff;box-shadow:0 0 0 3px rgba(16,185,129,.15)}
-.req{border-color:#fbbf24!important;background:var(--am50)!important}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
-.row>.cell{display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--s500);font-weight:600}
-.row>.cell input,.row>.cell select{width:100px}
-.row>.cell .ro{min-width:64px;padding:6px 10px;border-radius:8px;background:#fff;border:1px solid var(--s100);color:var(--s800);font-weight:700;font-family:var(--font-mono);font-size:12px}
-.row>.cell .hint{font-size:10px;color:var(--s400);font-weight:500}
+/* ---------- 輸入：52 高、字 17、框 1.5px、圓角 10；表格內 48；textarea 120 起自動長高到 320 ---------- */
+.aitag{display:inline-flex;align-items:center;min-height:26px;font-size:13px;font-weight:700;padding:0 10px;border-radius:13px;background:var(--te50);color:var(--te700);border:1px solid var(--te200);white-space:nowrap}
+.aitag.edited{background:var(--s100);color:var(--s600);border-color:var(--s200);font-weight:500}
+.src{display:inline-flex;align-items:center;min-height:24px;font-size:13px;font-weight:500;padding:0 10px;border-radius:12px;background:var(--s100);color:var(--s600)}
+.fld{margin-bottom:20px}.fld:last-child{margin-bottom:0}
+.lbl{display:flex;align-items:center;gap:6px 8px;font-size:15px;color:var(--s700);margin-bottom:6px;font-weight:600;flex-wrap:wrap}
+.lbl .aux{margin-left:auto;display:flex;gap:8px;align-items:center;font-weight:400}
+textarea,input.t,select,.hfilters input{width:100%;min-height:var(--h-input);border:1.5px solid var(--s300);border-radius:var(--r-input);padding:0 14px;background-color:#fff;font-size:var(--fs-input);line-height:1.4;color:var(--s800)}
+select{appearance:none;-webkit-appearance:none;padding-right:44px;background-image:var(--chev);background-repeat:no-repeat;background-position:right 14px center;background-size:18px 18px;text-overflow:ellipsis}
+textarea{display:block;padding:12px 14px;min-height:120px;line-height:1.6;resize:vertical}
+textarea.ai{border-color:var(--te200);background-color:#f7fefd}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--te600);background-color:#fff;box-shadow:var(--focus-ring)}
+::placeholder{color:var(--s500);opacity:1}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;margin:0;flex:none;accent-color:var(--em600)}
+.req{border-color:#fbbf24!important;background-color:var(--am50)!important}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.row>.cell{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--s700);font-weight:600;min-width:0}
+.row>.cell .ro{min-height:var(--h-input);display:flex;align-items:center;padding:0 14px;border-radius:var(--r-input);background:var(--s50);border:1px solid var(--s200);color:var(--s800);font-weight:700;font-family:var(--font-mono);font-size:var(--fs-input)}
+.row>.cell .hint,.hint{font-size:13px;color:var(--s500);font-weight:500;line-height:1.45}
+@media (min-width:600px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-table.grid{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;border:1px solid var(--s200);border-radius:10px;overflow:hidden}
+/* 步進器（熱量 50、蛋白質 1 g、營養品份數 0.5；中間可直接打字） */
+.stepper{display:flex;align-items:stretch;height:var(--h-input);width:100%;max-width:260px;border:1.5px solid var(--s300);border-radius:var(--r-input);background:#fff;overflow:hidden;flex:none}
+.stepper:focus-within{border-color:var(--te600);box-shadow:var(--focus-ring)}
+.stepper button{flex:none;width:52px;border:0;margin:0;padding:0;background:var(--s50);color:var(--te800);font-size:22px;font-weight:700;line-height:1;display:grid;place-items:center}
+.stepper button:first-child{border-right:1px solid var(--s200)}
+.stepper button:last-child{border-left:1px solid var(--s200)}
+.stepper button:disabled{color:var(--s400);cursor:not-allowed}
+.stepper input{flex:1;width:100%;min-width:48px;border:0;border-radius:0;padding:0 4px;text-align:center;font:600 var(--fs-input) var(--font-mono);color:var(--s800);background:transparent}
+.stepper input:focus{box-shadow:none;background:var(--te50)}
+@media (hover:hover){.stepper button:not(:disabled):hover{background:var(--te50)}}
+.locked .stepper button{pointer-events:none;color:var(--s400)}
+.locked .stepper{background:var(--s100)}
+
+table.grid{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;font-size:15px;border:1px solid var(--s200);border-radius:10px;overflow:hidden}
 table.grid th,table.grid td{border-right:1px solid var(--s100);border-bottom:1px solid var(--s100);padding:0;text-align:center}
 table.grid th:last-child,table.grid td:last-child{border-right:none}
-table.grid th{background:var(--s50);font-weight:600;color:var(--s500);font-size:10.5px;padding:6px 4px;line-height:1.3}
-table.grid td.m{background:var(--s50);color:var(--s600);padding:0 10px;text-align:left;white-space:nowrap;font-size:11.5px;font-weight:600}
-table.grid input{width:100%;border:none;border-radius:0;text-align:center;padding:6px 2px;background:transparent;font-family:var(--font-mono);font-size:12px;-moz-appearance:textfield;box-shadow:none}
-table.grid input::-webkit-inner-spin-button,table.grid input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-table.grid input:focus{background:var(--em50);box-shadow:inset 0 0 0 2px var(--em400)}
-table.grid tr.tot td{background:var(--te50);font-weight:700;padding:6px 2px;font-family:var(--font-mono);color:var(--te800);border-bottom:none}
+table.grid th{background:var(--s50);font-weight:600;color:var(--s600);font-size:13px;padding:8px 4px;line-height:1.35}
+table.grid td.m{background:var(--s50);color:var(--s700);padding:0 12px;text-align:left;white-space:nowrap;font-size:15px;font-weight:600}
+table.grid input{display:block;width:100%;height:var(--h-cell);border:none;border-radius:0;text-align:center;padding:0 2px;background:transparent;font-family:var(--font-mono);font-size:var(--fs-input);box-shadow:none}
+table.grid input:focus{background:var(--te50);box-shadow:inset 0 0 0 2px var(--te600)}
+table.grid tr.tot td{background:var(--te50);font-weight:700;padding:10px 2px;font-family:var(--font-mono);color:var(--te800);border-bottom:none}
 table.grid tr.tot td.m{background:var(--te50);color:var(--te800);font-family:var(--font-sans)}
 table.grid input.nz{font-weight:700;color:var(--s900)}
-.gridwrap{overflow-x:auto}
+.gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 
-.sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.sum .b{border:1px solid var(--s200);border-radius:8px;padding:5px 12px;font-size:10px;color:var(--s500);background:#fff;font-weight:600}
-.sum .b b{display:block;font-size:13px;color:var(--s800);font-family:var(--font-mono)}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sum .b{border:1px solid var(--s200);border-radius:10px;padding:8px 14px;font-size:13px;color:var(--s600);background:#fff;font-weight:600}
+.sum .b b{display:block;font-size:var(--fs-input);color:var(--s800);font-family:var(--font-mono)}
+.sum .b small{display:block;font-size:13px;font-weight:500}
 .sum .b.ok{border-color:var(--em200);background:var(--em50)}.sum .b.ok b{color:var(--em700)}
 .sum .b.warn{border-color:var(--am200);background:var(--am50)}.sum .b.warn b{color:var(--am700)}
-.sum .note{align-self:center;font-size:10px;color:var(--s400)}
+.sum .note{align-self:center;font-size:13px;color:var(--s500)}
 
-.judge{display:flex;gap:6px;flex-wrap:wrap}
-.jd{border:1px solid var(--s200);border-radius:99px;padding:3px 10px;font-size:11px;color:var(--s500);background:#fff}
-.jd b{margin-left:4px}
-.j-不足{color:var(--sk700)}.j-過多{color:var(--ro600)}.j-適量,.j-適當{color:var(--em700)}.j-不適當{color:var(--am700)}
-.sel4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-.sel2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sel4 .cell,.sel2 .cell{font-size:10px;color:var(--s500);font-weight:600;display:flex;flex-direction:column;gap:3px}
+/* 勾選：框 24、整列是 label、列高 ≥52 */
+.goals{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.goals label,.ck{display:flex;align-items:center;gap:12px;min-height:var(--h-row);padding:8px 14px;border:1px solid var(--s200);border-radius:var(--r-input);background:#fff;font-size:16px;font-weight:500;color:var(--s800);line-height:1.4;cursor:pointer}
+.goals label.on,.ck.on{border-color:var(--em300);background:var(--em50)}
+.goals label .newtag{margin-left:auto}
+.cell .goals{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:600px){.goals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px){.goals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* summary／details：≥52 高，箭頭在左、展開轉 90° */
+details>summary{list-style:none;cursor:pointer;min-height:var(--h-row);display:flex;align-items:center;gap:10px;padding:0 16px;border-radius:var(--r);background:var(--s100);font-size:16px;font-weight:600;color:var(--s700)}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";width:18px;height:18px;flex:none;background:var(--chev-r) center/18px 18px no-repeat;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
 
-.edu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
-.edu label{display:flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--s200);border-radius:8px;cursor:pointer;font-size:12px;background:#fff;min-height:34px}
-.edu label.on{border-color:var(--em300);background:var(--em50)}
-.edu label .nm{flex:1}
-.edu input[type=checkbox]{accent-color:var(--em600)}
-.edu select{width:auto;padding:1px 6px;font-size:11px}
-.edu .sg{color:var(--te600);font-size:10px}
+/* ---------- 頁內狀態列（取代頁內重複的主按鈕：一行狀態＋可點的待填清單） ---------- */
+.statusline{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:24px;padding:14px 16px;min-height:var(--h-row);border-radius:var(--r);border:1px solid var(--s200);background:var(--s50)}
+.statusline.ok{border-color:var(--em200);background:var(--em50)}
+.statusline .t{flex:1 1 320px;min-width:0;font-size:16px;color:var(--s700);display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.statusline .t b{color:var(--s800)}
+.statusline.ok .t b{color:var(--em800)}
+.statusline .acts{display:flex;gap:12px;flex-wrap:wrap}
 
-/* 底部操作列 */
-.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--s200);z-index:6;box-shadow:0 -4px 14px rgba(15,23,42,.06)}
-.bar .in{max-width:1280px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:10px}
-.bar .msg{font-size:12px;color:var(--s600)}
-.bar .msg b{color:var(--am700)}
-.bar .msg.ok b{color:var(--em700)}
-.bar .acts{margin-left:auto;display:flex;gap:8px}
-.pend{cursor:pointer;text-decoration:underline;color:var(--te700);margin-left:8px;font-size:11px;background:none;border:none;padding:0;font-weight:600}
+/* modal：<900 底部抽屜；≥900 置中 */
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;z-index:30;overflow:auto}
+.mask.on{display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#fff;width:100%;max-height:88vh;overflow:auto;border-radius:var(--r-sheet) var(--r-sheet) 0 0;box-shadow:0 25px 50px -12px rgba(0,0,0,.25);padding-bottom:var(--safe-b)}
+.modal .mh{position:sticky;top:0;z-index:1;min-height:56px;background:linear-gradient(to right,var(--em600),var(--te700));color:#fff;padding:4px 4px 4px 20px;font-weight:700;font-size:var(--fs-h3);display:flex;align-items:center;gap:10px}
+.modal .mh .icb{margin-left:auto;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+.modal .mb{padding:20px;font-size:16px;color:var(--s700)}
+.modal .mb>div:last-child{flex-wrap:wrap}
+.modal .mb>svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;overflow:visible}   /* 趨勢圖：寬 560 時軸字約 14px */
+@media (min-width:900px){.mask.on{align-items:center;padding:24px}.modal{max-width:600px;border-radius:var(--r-sheet);max-height:calc(100vh - 48px)}}
 
-/* modal */
-.mask{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;z-index:20;overflow:auto;padding:30px 16px}
-.mask.on{display:block}
-.modal{background:#fff;border-radius:16px;max-width:440px;margin:12vh auto 0;box-shadow:0 25px 50px -12px rgba(0,0,0,.25);overflow:hidden}
-.modal .mh{background:linear-gradient(to right,var(--em600),var(--te700));color:#fff;padding:14px 20px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
-.modal .mb{padding:20px;font-size:12.5px;color:var(--s600)}
-
-/* 院方格式紙本 */
 .paper{background:var(--s100);border-radius:12px;padding:20px;border:1px solid var(--s200)}
-.form{border:1.5px solid #333;font-family:"Noto Serif TC","PMingLiU",serif;font-size:14px;color:#111;background:#fff;max-width:820px;margin:0 auto;box-shadow:0 10px 15px -3px rgba(0,0,0,.08)}
-.form .title{text-align:center;font-weight:700;font-size:17px;padding:6px;border-bottom:1.5px solid #333;letter-spacing:.08em}
-.form .hdr{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1.5px solid #333}
-.form .hdr div{padding:4px 8px;border-right:1px solid #333}.form .hdr div:last-child{border-right:none}
-.form .body{padding:8px 12px 10px}
-.form .s{display:grid;grid-template-columns:34px 1fr;margin-bottom:4px}.form .s>.k{font-weight:700}
-.form .meal{padding-left:2.2em}
-.form .labs{display:flex;flex-wrap:wrap;gap:2px 22px}
-.form .sign{display:grid;grid-template-columns:1fr 1fr;border-top:1.5px solid #333}
-.form .sign div{padding:10px 8px}.form .sign div+div{border-left:1px solid #333}
-.form .foot{font-size:12px;padding:4px 8px;border-top:1px solid #333}
-.stamp{display:inline-block;border:2px solid #c22a2a;color:#c22a2a;padding:0 8px;border-radius:4px;font-family:var(--font-sans);font-size:12px;transform:rotate(-4deg)}
-.signbox{display:flex;align-items:center;gap:12px;margin-top:20px;padding:16px;border-radius:12px;border:1px solid var(--s200);background:#fff}
-.signbox.ok{border-color:var(--em200);background:var(--em50)}
-.signbox .t{flex:1;font-size:12px;color:var(--s600)}
-.signbox .t b{display:block;font-size:13px;color:var(--s800)}
-
-.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--s900);color:#fff;padding:8px 18px;border-radius:8px;opacity:0;transition:.25s;z-index:30;pointer-events:none;font-size:12px}
+.toast{position:fixed;bottom:calc(var(--h-act) + var(--safe-b) + 16px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--s900);color:#fff;padding:12px 20px;border-radius:10px;opacity:0;transition:.25s;z-index:31;pointer-events:none;font-size:15px;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translateX(-50%)}
-.spin{display:inline-block;width:11px;height:11px;border:2px solid var(--te200);border-top-color:var(--te700);border-radius:50%;animation:sp .7s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-.locked textarea,.locked input,.locked select{pointer-events:none;background:var(--s100)!important;color:var(--s500)}
+.locked textarea,.locked input,.locked select{pointer-events:none;background-color:var(--s100)!important;color:var(--s600)}
+.locked label{pointer-events:none}
 
 /* ---------- 流程與輸入對照 ---------- */
-.st-wait{background:var(--am50);color:var(--am700);border:1px solid var(--am200)}
-.prog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-.prog li{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--s400);padding:6px 0;position:relative}
-.prog li span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--s100);color:var(--s400);flex:none;font-family:var(--font-mono)}
+.prog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.prog li{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;color:var(--s600)}
+.prog li span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--s100);color:var(--s600);flex:none;font-family:var(--font-mono)}
 .prog li.done{color:var(--s700)}.prog li.done span{background:var(--em600);color:#fff}
 .prog li.now{color:var(--te800);font-weight:700}.prog li.now span{background:var(--te50);color:var(--te700);box-shadow:0 0 0 2px var(--te600)}
 
-.chip-src{font-size:10px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap;margin-right:4px;border:1px solid}
+.chip-src{display:inline-flex;align-items:center;min-height:24px;font-size:13px;font-weight:700;padding:0 10px;border-radius:12px;white-space:nowrap;margin-right:4px;border:1px solid}
 .chip-src.dx{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
 .chip-src.nr{background:#fdf2f8;color:#be185d;border-color:#fbcfe8}
 .chip-src.lb{background:var(--sk50);color:var(--sk700);border-color:#bae6fd}
 .chip-src.dt{background:var(--em50);color:var(--em700);border-color:var(--em200)}
-.mt{font-size:10px;font-weight:700;padding:1px 8px;border-radius:6px;white-space:nowrap}
+.mt{display:inline-flex;align-items:center;min-height:24px;font-size:13px;font-weight:700;padding:0 10px;border-radius:6px;white-space:nowrap}
 .m-ok{background:var(--em100);color:var(--em800)}.m-part{background:var(--am100);color:var(--am800)}
-.m-alt{background:#fce7f3;color:#9d174d}.m-none{background:var(--s100);color:var(--s500)}
-.maptbl{border:1px solid var(--s200);border-radius:12px;overflow:hidden;margin-bottom:20px}
-.maptbl table{width:100%;border-collapse:collapse;font-size:12px}
-.maptbl th{background:var(--s50);color:var(--s500);font-size:10.5px;font-weight:600;text-align:left;padding:8px 12px;border-bottom:1px solid var(--s200)}
-.maptbl td{padding:8px 12px;border-bottom:1px solid var(--s100);color:var(--s700);vertical-align:top}
-.maptbl td small{display:block;color:var(--s400);font-size:10.5px;margin-top:2px}
-.maptbl .use{padding:10px 12px;background:var(--te50);font-size:11px;color:var(--te800);font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:4px 0}
-.inblk{border:1px solid var(--s200);border-radius:12px;padding:14px 16px;margin-bottom:16px;background:#fff}
-.ih{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.ih b{font-size:13px;color:var(--s800)}
-.ihn{font-size:10.5px;color:var(--s400)}
-.dxrow{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;font-size:12px;color:var(--s700)}
-.dxrow small{display:block;font-size:10px;color:var(--s400);font-weight:600;margin-bottom:2px}
-.lvrow{display:flex;flex-wrap:wrap;gap:8px}
-.lv{border:1px solid var(--s200);border-radius:8px;padding:4px 10px;background:var(--s50);min-width:76px;font:inherit;text-align:left;cursor:pointer}
-button.lv:hover{border-color:var(--te700)}
-.labbigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
-.labbig{border:1px solid var(--s200);border-radius:12px;padding:10px 14px;background:#fff;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
-.labbig:hover{border-color:var(--te700);box-shadow:0 2px 8px rgba(15,118,110,.12)}
-.labbig small{font-size:11px;color:var(--s500);font-weight:700}
-.labbig b{font-family:var(--font-mono);font-size:24px;color:var(--s800);line-height:1.2}
-.labbig i{font-style:normal;font-size:10px;color:var(--s400);font-family:var(--font-mono)}
-.labrest summary{cursor:pointer;font-size:11.5px;color:var(--s500);font-weight:600;margin:4px 0 8px}
-.labtbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
-.labtbl td,.labtbl th{border-bottom:1px solid var(--s100);padding:4px 8px;text-align:left}
-.labscroll{max-height:200px;overflow:auto}
-.suppbox{margin:10px 0;padding:10px 12px;border:1px dashed var(--s300);border-radius:10px;background:var(--s50)}
-.sbh{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:12px}
+.m-alt{background:#fce7f3;color:#9d174d}.m-none{background:var(--s100);color:var(--s600)}
+.maptbl{border:1px solid var(--s200);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
+.maptbl table{width:100%;border-collapse:collapse;font-size:15px}
+.maptbl th{background:var(--s50);color:var(--s600);font-size:13px;font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--s200)}
+.maptbl td{padding:10px 12px;border-bottom:1px solid var(--s100);color:var(--s700);vertical-align:top}
+.maptbl td small{display:block;color:var(--s500);font-size:13px;margin-top:2px}
+.maptbl .use{padding:12px;background:var(--te50);font-size:15px;color:var(--te800);font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
+.inblk{border:1px solid var(--s200);border-radius:var(--r);padding:var(--pad-card);margin-bottom:var(--gap-card);background:#fff}
+.ih{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.ih b{font-size:var(--fs-h3);color:var(--s800)}
+.ihn{font-size:15px;color:var(--s600);line-height:1.5}
+.ih .ihn{font-size:13px;color:var(--s500)}
+.dxrow{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;font-size:16px;color:var(--s700)}
+.dxrow small{display:block;font-size:13px;color:var(--s500);font-weight:600;margin-bottom:2px}
+@media (min-width:900px){.dxrow{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)}}
+.lvrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.lv{min-height:56px;min-width:120px;border:1px solid var(--s200);border-radius:10px;padding:6px 12px;background:var(--s50);font:inherit;text-align:left;color:var(--s800)}
+.lv small{display:block;font-size:13px;color:var(--s600);font-weight:600}
+.lv b{font-family:var(--font-mono);font-size:var(--fs-input);color:var(--s800)}
+.lv i{font-style:normal;font-size:13px;color:var(--s500);margin-left:6px;font-family:var(--font-mono)}
+.lv.na{opacity:.6;background:transparent;border-style:dashed}
+.lv.sample,span.labbig,span.lv{cursor:default}
+@media (hover:hover){button.lv:hover{border-color:var(--te700)}}
+.labbigs{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px}
+@media (min-width:600px){.labbigs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px){.labbigs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.labbig{min-height:88px;border:1px solid var(--s200);border-radius:var(--r);padding:12px 16px;background:#fff;font:inherit;text-align:left;display:flex;flex-direction:column;gap:2px;color:var(--s800)}
+.labbig small{font-size:13px;color:var(--s600);font-weight:700}
+.labbig b{font-family:var(--font-mono);font-size:28px;color:var(--s800);line-height:1.2}
+.labbig i{font-style:normal;font-size:13px;color:var(--s500);font-family:var(--font-mono)}
+@media (hover:hover){button.labbig:hover{border-color:var(--te700);box-shadow:0 2px 8px rgba(15,118,110,.12)}}
+.labrest{margin-top:8px}
+.labrest>summary{margin:0 0 4px}
+.labtbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.labtbl td,.labtbl th{border-bottom:1px solid var(--s100);padding:8px 10px;text-align:left}
+.labscroll{max-height:240px;overflow:auto}
+.suppbox{margin:12px 0;padding:14px 16px;border:1px dashed var(--s300);border-radius:var(--r);background:var(--s50)}
+.sbh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:16px}
 .sbh .btn{margin-left:auto}
-.supprow{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
-.supprow input.t{width:70px}
-.supprow .u,.supprow .ro2{font-size:11.5px;color:var(--s500)}
+.supprow{display:flex;gap:8px 12px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.supprow select{flex:1 1 260px;width:auto;min-width:0}
+.supprow .stepper{width:200px}
+.supprow .u,.supprow .ro2{font-size:15px;color:var(--s600)}
 .supprow .ro2{font-family:var(--font-mono)}
 
-.lv.na{cursor:default;opacity:.55;background:transparent;border-style:dashed}
-.lv.sample,span.labbig,span.lv{cursor:default}
-.lv small{display:block;font-size:9.5px;color:var(--s400);font-weight:600}
-.lv b{font-family:var(--font-mono);font-size:13px;color:var(--s800)}
-.lv i{font-style:normal;font-size:9.5px;color:var(--s400);margin-left:4px;font-family:var(--font-mono)}
-
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:20px}
-.flow.f5{grid-template-columns:repeat(5,minmax(0,1fr))}
-.mergebox{border:1px solid var(--te200);background:#f7fefd;border-radius:12px;padding:16px;margin:0 0 16px}
-.mergebox .stale{font-size:11px;color:#b45309;font-weight:600}
-.mergebox .chk{margin:8px 0 0;padding:8px 10px 8px 28px;font-size:11.5px;line-height:1.7;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px}
-.mergebox .chk.ok{padding-left:10px;color:var(--em700);background:#f0fdf4;border-color:var(--em200)}
-.mergebox .chk b{display:block;margin-left:-18px}
-.mergebox details{margin-top:8px;font-size:11.5px;color:var(--s500)}
-.mergebox details pre{white-space:pre-wrap;font:11.5px/1.7 var(--font-sans);margin:6px 0 0;padding:8px 10px;background:#fff;border:1px solid var(--s200);border-radius:8px}
+.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:20px}
+@media (min-width:900px){.flow{grid-template-columns:repeat(4,minmax(0,1fr))}.flow.f5{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.mergebox{border:1px solid var(--te200);background:#f7fefd;border-radius:var(--r);padding:var(--pad-card);margin:0 0 16px}
+.mergebox .stale{font-size:13px;color:#b45309;font-weight:600}
+.mergebox .chk{margin:8px 0 0;padding:10px 12px 10px 32px;font-size:15px;line-height:1.7;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px}
+.mergebox .chk.ok{padding-left:12px;color:var(--em700);background:#f0fdf4;border-color:var(--em200)}
+.mergebox .chk b{display:flex;align-items:center;gap:6px;margin-left:-20px}
+.mergebox details{margin-top:10px;font-size:15px;color:var(--s600)}
+.mergebox details pre{white-space:pre-wrap;font:15px/1.7 var(--font-sans);margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid var(--s200);border-radius:8px}
 .fs{display:flex;gap:8px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid var(--s200);background:#fff}
-.fs>span{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--s100);color:var(--s400);font-family:var(--font-mono)}
-.fs b{display:block;font-size:11.5px;color:var(--s600);line-height:1.35}
-.fs small{font-size:10px;color:var(--s400);font-family:var(--font-mono)}
+.fs>span{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--s100);color:var(--s600);font-family:var(--font-mono)}
+.fs b{display:block;font-size:15px;color:var(--s700);line-height:1.35}
+.fs small{font-size:13px;color:var(--s500);font-family:var(--font-mono)}
 .fs.done{background:var(--em50);border-color:var(--em200)}.fs.done>span{background:var(--em600);color:#fff}.fs.done b{color:var(--em800)}
 .fs.now{background:var(--te50);border-color:var(--te600);box-shadow:0 0 0 1px var(--te600)}.fs.now>span{background:var(--te600);color:#fff}.fs.now b{color:var(--te800)}
-.basis{display:inline-flex;align-items:center;gap:2px;font-size:10px;color:var(--s400);font-weight:500;margin-left:6px}
-.hintx{font-size:10px;color:var(--em700);font-weight:600}
-.visitbox{border:1px dashed var(--te200);background:#fbfefe;border-radius:12px;padding:16px;margin:4px 0 16px}
-.vbh{display:flex;align-items:center;gap:8px;margin-bottom:14px;color:var(--te800)}
-.vbh b{font-size:13px}
+.basis{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:13px;color:var(--s500);font-weight:500;margin-left:6px}
+.hintx{font-size:13px;color:var(--em700);font-weight:600}
+.visitbox{border:1px dashed var(--te200);background:#fbfefe;border-radius:var(--r);padding:var(--pad-card);margin:4px 0 16px}
+.vbh{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;color:var(--te800)}
+.vbh b{font-size:var(--fs-h3)}
 .vbh .pend{margin-left:auto}
-.totrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--s50);border:1px solid var(--s200);font-size:11px;color:var(--s500)}
+.totrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--s50);border:1px solid var(--s200);font-size:15px;color:var(--s600)}
 .totrow .tl{font-weight:700;color:var(--s700)}
-.totrow b{font-family:var(--font-mono);font-size:14px;color:var(--s800);margin:0 3px}
-.totrow .note{margin-left:auto;font-size:10px;color:var(--s400)}
-.hisprev{border:1px solid var(--s200);border-radius:12px;overflow:hidden;margin-bottom:4px}
-.hp-h{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--s900);color:var(--em300);font-size:11px;font-weight:700;font-family:var(--font-mono)}
-.hisprev pre{margin:0;padding:12px 14px;white-space:pre-wrap;font:12px/1.7 var(--font-sans);color:var(--s700);background:#fff}
+.totrow b{font-family:var(--font-mono);font-size:var(--fs-input);color:var(--s800);margin:0 3px}
+.totrow .note{margin-left:auto;font-size:13px;color:var(--s500)}
+.hisprev{border:1px solid var(--s200);border-radius:var(--r);overflow:hidden;margin-bottom:4px}
+.hp-h{display:flex;align-items:center;gap:6px;padding:10px 14px;background:var(--s900);color:var(--em300);font-size:13px;font-weight:700;font-family:var(--font-mono)}
+.hisprev pre{margin:0;padding:12px 14px;white-space:pre-wrap;font:15px/1.7 var(--font-sans);color:var(--s700);background:#fff}
 
-.gate{display:flex;align-items:center;gap:14px;padding:22px;border-radius:12px;border:1px dashed var(--s300);background:var(--s50);color:var(--s500);font-size:12px;line-height:1.7}
+.gate{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:22px;border-radius:var(--r);border:1px dashed var(--s300);background:var(--s50);color:var(--s600);font-size:16px;line-height:1.7}
 .gate>svg{width:28px;height:28px;color:var(--s400)}
-.gate>div{flex:1}.gate b{display:block;font-size:13px;color:var(--s800)}
+.gate>div{flex:1 1 280px}.gate b{display:block;font-size:var(--fs-h3);color:var(--s800)}
 .gate.go{border-color:var(--te200);background:var(--te50)}.gate.go>svg{color:var(--te600)}
-.goalbox{border:1px solid var(--s200);border-radius:12px;padding:12px 14px;margin-bottom:12px}
-.goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.goals label{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:5px 8px;border:1px solid var(--s200);border-radius:8px;cursor:pointer;background:#fff}
-.goals label.on{border-color:var(--em300);background:var(--em50)}
-.goals input{accent-color:var(--em600)}
-.edhint{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--s500);margin:0 0 10px}
+.goalbox{border:1px solid var(--s200);border-radius:var(--r);padding:var(--pad-card);margin-bottom:12px}
+.edhint{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--s600);margin:0 0 12px}
 
-/* ---------- 衛教單張（病人版） ---------- */
+/* ---------- 衛教單張（病人版）：成品版式與字級維持不變（列印、QR 頁） ---------- */
 .flyer{background:#fff;max-width:760px;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:0 10px 25px -5px rgba(15,23,42,.12);font-size:14px;color:var(--s800)}
 .fh{display:flex;align-items:center;gap:16px;padding:18px 22px;background:linear-gradient(to right,var(--em700),var(--te700));color:#fff}
 .fh img{height:46px;background:#fff;border-radius:8px;padding:4px}
@@ -377,8 +479,8 @@ button.lv:hover{border-color:var(--te700)}
 .fi{width:28px;height:28px;border-radius:8px;background:var(--te50);color:var(--te700);display:grid;place-items:center}
 .fi svg{width:16px;height:16px}
 .fhide{position:absolute;top:12px;right:14px;border:1px solid var(--s200);background:#fff;border-radius:6px;width:24px;height:24px;display:grid;place-items:center;cursor:pointer;color:var(--s400)}
-.fhide:hover{color:var(--ro600);border-color:var(--ro100)}
-.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (hover:hover){.fhide:hover{color:var(--ro600);border-color:var(--ro100)}}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pc{border:1px solid var(--s200);border-radius:12px;padding:10px 12px;text-align:center;background:linear-gradient(#fff,#fbfdfc)}
 .pic{width:44px;height:44px;margin:0 auto 4px;border-radius:50%;background:var(--em50);color:var(--em700);display:grid;place-items:center}
 .pic svg{width:26px;height:26px;stroke-width:1.6}
@@ -390,7 +492,7 @@ button.lv:hover{border-color:var(--te700)}
 .fl{margin:0;padding-left:20px;line-height:1.8}
 .fl li::marker{color:var(--em600)}
 [contenteditable]{border-radius:4px;outline:none;padding:0 2px;transition:.15s}
-[contenteditable]:hover{background:var(--am50);box-shadow:0 0 0 1px var(--am200)}
+@media (hover:hover){[contenteditable]:hover{background:var(--am50);box-shadow:0 0 0 1px var(--am200)}}
 [contenteditable]:focus{background:#fff;box-shadow:0 0 0 2px var(--em400)}
 .menu{width:100%;border-collapse:collapse;font-size:13px}
 .menu th{width:56px;text-align:left;color:var(--te700);padding:6px 0;vertical-align:top;font-size:12.5px}
@@ -414,193 +516,187 @@ button.lv:hover{border-color:var(--te700)}
 .ff small{font-size:10.5px;color:var(--s400)}
 body.flyer-only{background:var(--s100);padding:16px}
 body.flyer-only .paper{background:none;border:none;padding:0}
-.demo-foot{text-align:center;font-size:11px;color:var(--s400);margin:12px 0}
-@media (max-width:760px){
-  .flow,.goals,.dxrow{grid-template-columns:1fr 1fr}.pgrid{grid-template-columns:1fr 1fr}
-  .fsec{padding:12px 14px}.fh,.fhero,.ff{padding-left:14px;padding-right:14px}
-}
+.flyer{line-height:1.55}   /* body 改 16/1.6 後，單張維持原本繼承的行高 */
+.flyer [contenteditable]{border-bottom:1.5px dashed var(--s400);background:#fffdf5}   /* 可編輯不再只靠 hover 提示；列印時拿掉 */
+.fsec{padding:12px 14px}.fh,.fhero,.ff{padding-left:14px;padding-right:14px}
+@media (min-width:600px){.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.fsec{padding:14px 22px}.fh,.fhero,.ff{padding-left:22px;padding-right:22px}}
+.demo-foot{text-align:center;font-size:13px;color:var(--s500);margin:12px 0}
 
 /* ---------- AI 判讀動畫 ---------- */
-.aiwork{border:1px solid var(--te200);background:linear-gradient(135deg,#f0fdfa,#ecfdf5 60%,#fff);border-radius:12px;padding:14px 16px;margin-bottom:14px;box-shadow:0 4px 14px -6px rgba(13,148,136,.25);animation:awIn .35s ease both}
+.aiwork{border:1px solid var(--te200);background:linear-gradient(135deg,#f0fdfa,#ecfdf5 60%,#fff);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:0 4px 14px -6px rgba(13,148,136,.25);animation:awIn .35s ease both}
 @keyframes awIn{from{opacity:0;transform:translateY(-6px)}}
-.aw-h{display:flex;align-items:center;gap:10px}
-.aw-h b{display:block;font-size:13px;color:var(--te800)}
-.aw-t{font-size:11px;color:var(--te700)}
-.aw-h .pend{margin-left:auto}
-.aw-orb{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:conic-gradient(from 0deg,var(--te600),var(--em400),#818cf8,var(--te600));animation:spinOrb 1.6s linear infinite;flex:none}
+.aw-h{display:flex;align-items:center;gap:12px}
+.aw-h b{display:block;font-size:16px;color:var(--te800)}
+.aw-t{font-size:13px;color:var(--te700)}
+.aw-h .btn{margin-left:auto}
+.aw-orb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;background:conic-gradient(from 0deg,var(--te600),var(--em400),#818cf8,var(--te600));animation:spinOrb 1.6s linear infinite;flex:none}
 .aw-orb svg{animation:spinOrb 1.6s linear infinite reverse}
 .aiwork.done .aw-orb{animation:none;background:var(--em600)}.aiwork.done .aw-orb svg{animation:none}
 @keyframes spinOrb{to{transform:rotate(360deg)}}
-.aw-bar{height:4px;border-radius:99px;background:var(--te100);margin:12px 0 10px;overflow:hidden}
+.aw-bar{height:6px;border-radius:99px;background:var(--te100);margin:12px 0 10px;overflow:hidden}
 .aw-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--te600),var(--em400),var(--te600));background-size:200% 100%;animation:shimmer 1.2s linear infinite;transition:width .45s ease}
 @keyframes shimmer{to{background-position:-200% 0}}
-.aw-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.aw-steps li{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--s400);opacity:.45;transition:.25s}
+.aw-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.aw-steps li{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--s500);opacity:.55;transition:.25s}
 .aw-steps li.run,.aw-steps li.ok{opacity:1;color:var(--s700)}
 .aw-steps li b{font-weight:600}
-.aw-steps li small{display:block;font-size:11px;color:var(--te700);animation:awIn .3s ease both}
+.aw-steps li small{display:block;font-size:13px;color:var(--te700);animation:awIn .3s ease both}
 .aw-steps li small:empty{display:none}
-.aw-s{width:16px;height:16px;border-radius:50%;border:2px solid var(--s300);flex:none;margin-top:1px;position:relative}
+.aw-s{width:18px;height:18px;border-radius:50%;border:2px solid var(--s300);flex:none;margin-top:3px;position:relative}
 .aw-steps li.run .aw-s{border-color:var(--te200);border-top-color:var(--te600);animation:spinOrb .7s linear infinite}
 .aw-steps li.ok .aw-s{border-color:var(--em600);background:var(--em600)}
-.aw-steps li.ok .aw-s::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.aw-steps li.ok .aw-s::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .fld.dim{opacity:.45;transition:.2s}
-textarea.typing{border-color:var(--te600)!important;box-shadow:0 0 0 3px rgba(13,148,136,.15);caret-color:transparent;background:#fff}
+textarea.typing{border-color:var(--te600)!important;box-shadow:var(--focus-ring);caret-color:transparent;background-color:#fff}
 .flyer.reveal .fh,.flyer.reveal .fhero,.flyer.reveal .fsec,.flyer.reveal .pc,.flyer.reveal .ff{animation:rise .5s cubic-bezier(.2,.7,.3,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
-@media (prefers-reduced-motion:reduce){.aiwork,.aw-orb,.aw-orb svg,.aw-bar i,.flyer.reveal *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.aiwork,.aw-orb,.aw-orb svg,.aw-bar i,.flyer.reveal *{animation:none!important}.mini,.topov,.lcol,.scrim,.bar{transition:none!important}}
 
-/* ---------- 住院／門診切換與門診紀錄 ---------- */
-.mswitch{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--s100);border-radius:10px;padding:4px;margin-bottom:16px}
-.mswitch button{all:unset;cursor:pointer;text-align:center;padding:7px 0;border-radius:8px;font-size:13px;font-weight:700;color:var(--s500);transition:.15s}
-.mswitch button small{display:block;font-size:9.5px;font-weight:500;font-family:var(--font-mono);color:var(--s400)}
-.mswitch button:hover{color:var(--s800)}
+/* ---------- 住院／門診切換（分段選擇 48）與門診紀錄 ---------- */
+.mswitch{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--s200);border-radius:var(--r);padding:4px}
+.mswitch button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--h-seg);border:0;margin:0;padding:0 8px;border-radius:9px;background:none;font-size:16px;font-weight:700;color:var(--s600)}
+.mswitch button small{font-size:13px;font-weight:500;font-family:var(--font-mono);color:var(--s500)}
 .mswitch button.on{background:#fff;color:var(--te800);box-shadow:0 1px 3px rgba(15,23,42,.12)}
 .mswitch button.on small{color:var(--te600)}
-.mswitch button:focus-visible{outline:2px solid var(--te600)}
-.newtag{font-size:9.5px;font-weight:700;padding:0 6px;border-radius:4px;background:#fef9c3;color:#854d0e;border:1px solid #fde68a;white-space:nowrap;margin-left:4px;line-height:16px}
-.hdrow{margin-bottom:16px;padding:12px 14px;border-radius:12px;background:var(--s50);border:1px solid var(--s200)}
-.hdrow .cell select{width:190px}
+@media (hover:hover){.mswitch button:not(.on):hover{color:var(--s800)}}
+.newtag{display:inline-flex;align-items:center;font-size:13px;font-weight:700;padding:0 8px;border-radius:6px;background:#fef9c3;color:#854d0e;border:1px solid #fde68a;white-space:nowrap;margin-left:4px;line-height:22px}
+.hdrow{margin-bottom:16px;padding:16px;border-radius:var(--r);background:var(--s50);border:1px solid var(--s200)}
 .cell>.newtag{align-self:flex-start;margin:0 0 2px}
 .typeblk{border-color:#fde68a;background:#fffdf5}
 .mapfold{margin-bottom:16px}
-.mapfold summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:12px;color:var(--s700);background:var(--s50)}
-.mapfold summary::-webkit-details-marker{display:none}
-.mapfold summary::after{content:"展開";margin-left:auto;font-size:10.5px;color:var(--te700);font-weight:600}
-.mapfold[open] summary::after{content:"收合"}
-.mapfold[open] summary{border-bottom:1px solid var(--s200)}
-.dsel select{width:auto;padding:3px 8px;font-size:11.5px;font-family:var(--font-mono)}
-.rad{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--s100)}
-.rad:last-child{border-bottom:none}
-.rad>span{width:84px;font-size:12px;font-weight:700;color:var(--s700)}
-.rad label{display:flex;align-items:center;gap:5px;font-size:11.5px;padding:4px 10px;border:1px solid var(--s200);border-radius:99px;cursor:pointer;background:#fff}
-.rad label.on{border-color:var(--em300);background:var(--em50);color:var(--em800);font-weight:600}
-.rad input{accent-color:var(--em600);margin:0}
-.ncp{border:1px solid var(--s100);border-radius:10px;padding:10px 12px;background:var(--s50)}
-.ncp+.ncp{margin-top:10px}
-.ncph{font-size:11.5px;font-weight:700;color:var(--te800);margin-bottom:6px;display:flex;gap:8px;align-items:center}
-.ncpg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:8px}
-.ncpg .cell{display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--s500);font-weight:600}
-.ncpg select{background:#fff}
-.goals label .newtag{margin-left:auto}
-.pg{display:flex;flex-direction:column;gap:8px}
-.pgb{position:relative;border:1px solid var(--s200);border-radius:10px;padding:10px 64px 10px 12px;background:#fff}
-.pgb>b{display:block;font-size:12px;color:var(--s700);margin-bottom:6px}
-.pgb>i{position:absolute;top:10px;right:12px;font-style:normal;font-family:var(--font-mono);font-weight:700;color:var(--te700);font-size:12px}
-.pgb select{width:auto;max-width:100%}
-.ck{display:flex;align-items:center;gap:6px;font-size:11.5px;align-self:flex-end;padding-bottom:6px}
-.pgt{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--te50);border:1px solid var(--te200);font-size:12px;color:var(--te800);font-weight:700}
-.pgt b{font-family:var(--font-mono);font-size:20px}
+.mapfold>summary{border-radius:0;background:var(--s50);font-size:15px;flex-wrap:wrap;padding:8px 16px}
+.mapfold>summary b{font-size:16px}
+.mapfold>summary::after{content:"展開";margin-left:auto;font-size:13px;color:var(--te700);font-weight:600}
+.mapfold[open]>summary::after{content:"收合"}
+.mapfold[open]>summary{border-bottom:1px solid var(--s200)}
+.dsel select{width:auto;min-width:200px;font-family:var(--font-mono)}
+/* 學習狀況評估：每題一組分段選擇（48 高，選中白底＋勾） */
+.rad{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid var(--s100)}
+.rad:last-child{border-bottom:none;padding-bottom:0}
+.rad>span{font-size:var(--fs-sec);font-weight:700;color:var(--s700)}
+.rad .segs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:var(--r);background:var(--s200)}
+@media (min-width:600px){.rad .segs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rad label{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--h-seg);padding:4px 8px;border-radius:9px;font-size:15px;font-weight:700;color:var(--s600);text-align:center;line-height:1.3;cursor:pointer}
+.rad label.on{background:#fff;color:var(--em800);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.rad label.on::before{content:"✓"}
+.rad input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.rad label:has(input:focus-visible){outline:3px solid var(--te600);outline-offset:1px}
+/* 營養診斷：整欄寬原生 select，P→E→S 上下排 */
+.ncp{border:1px solid var(--s200);border-radius:var(--r);padding:16px;background:var(--s50)}
+.ncp+.ncp{margin-top:12px}
+.ncph{font-size:var(--fs-sec);font-weight:700;color:var(--te800);margin-bottom:10px;display:flex;gap:8px;align-items:center;min-height:44px}
+.ncph .btn{margin-left:auto}
+.ncpf{display:flex;flex-direction:column;gap:6px}
+.ncpf+.ncpf{margin-top:14px}
+.ncpf>span{font-size:15px;font-weight:600;color:var(--s700)}
+.pg{display:flex;flex-direction:column;gap:12px}
+.pgb{position:relative;border:1px solid var(--s200);border-radius:var(--r);padding:14px 72px 14px 16px;background:#fff}
+.pgb>b{display:block;font-size:var(--fs-sec);color:var(--s700);margin-bottom:8px}
+.pgb>i{position:absolute;top:14px;right:16px;font-style:normal;font-family:var(--font-mono);font-weight:700;color:var(--te700);font-size:var(--fs-sec)}
+.pgb .row{align-items:end}
+.pgt{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;border-radius:var(--r);background:var(--te50);border:1px solid var(--te200);font-size:16px;color:var(--te800);font-weight:700}
+.pgt b{font-family:var(--font-mono);font-size:24px}
 .pgt span{font-weight:500}
-.locked label{pointer-events:none}
-.sigwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.sigwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media (min-width:900px){.sigwrap{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.sigside{position:sticky;top:72px}}
 .sigdoc{max-height:620px;overflow:auto;border-radius:12px}
 .sigdoc .paper{padding:12px}
 .sigdoc .flyer{font-size:12.5px}
-.sigside{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px}
-.sigstmt{font-size:13px;line-height:1.75;color:var(--s700);background:var(--s50);border:1px solid var(--s200);border-radius:12px;padding:12px 14px}
-.sigstmt small{color:var(--s400);font-family:var(--font-mono);font-size:11px}
-.sigpad{position:relative;height:200px;border:2px dashed var(--te200);border-radius:12px;background:#fff}
+.sigside{display:flex;flex-direction:column;gap:12px}
+.sigstmt{font-size:16px;line-height:1.75;color:var(--s700);background:var(--s50);border:1px solid var(--s200);border-radius:12px;padding:14px 16px}
+.sigstmt small{color:var(--s500);font-family:var(--font-mono);font-size:13px}
+.sigpad{position:relative;height:220px;border:2px dashed var(--te200);border-radius:12px;background:#fff}
 .sigpad canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;border-radius:10px}
-.sig-ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--s300);font-size:15px;pointer-events:none}
+.sig-ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--s400);font-size:16px;pointer-events:none}
 .sigpad::after{content:"";position:absolute;left:24px;right:24px;bottom:44px;border-bottom:1px solid var(--s200);pointer-events:none}
-.sigbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.sigbtns{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
 .sigdone{border:1px solid var(--em200);background:#fff;border-radius:12px;padding:10px;text-align:center}
 .sigdone img{max-width:100%;height:150px;object-fit:contain;display:block;margin:0 auto}
-.sigdone small{font-size:11px;color:var(--em700)}
-.fsig{margin-left:auto;text-align:center;flex:none}
-.fsig small{display:block;font-size:10px;color:var(--s400)}
-.fsig img{height:56px;width:auto;max-width:150px;display:block;border-bottom:1px solid var(--s300)}
-@media (max-width:900px){.sigwrap{grid-template-columns:1fr}.sigside{position:static}.ncpg{grid-template-columns:1fr 1fr}}
+.sigdone small{font-size:13px;color:var(--em700)}
 
 /* ---------- 歷史紀錄查詢 ---------- */
-.hwrap{max-width:1280px;margin:0 auto;padding:24px 24px 60px}
-.hbar{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-.hbar h2{margin:0;font-size:16px;font-weight:700;color:var(--s800);display:flex;align-items:center;gap:8px}
-.hbar h2 .ic{color:var(--em600)}
+.hwrap{max-width:calc(1280px + 2*var(--gut));margin:0 auto;padding:24px var(--gut) 60px}
+.hbar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.hbar h2{margin:0;font-size:var(--fs-h2);font-weight:700;color:var(--s800);display:flex;align-items:center;gap:8px}
+.hbar h2 .ic{color:var(--em600);width:22px;height:22px}
 .hbar .sp{margin-left:auto}
-.hmode{display:inline-flex;background:var(--s100);border-radius:10px;padding:3px}
-.hmode button{all:unset;cursor:pointer;padding:5px 14px;border-radius:8px;font-size:12px;font-weight:700;color:var(--s500)}
+.hmode{display:inline-flex;background:var(--s200);border-radius:var(--r);padding:4px;gap:4px}
+.hmode button{min-height:var(--h-seg);padding:0 20px;border:0;margin:0;border-radius:9px;background:none;font-size:16px;font-weight:700;color:var(--s600)}
 .hmode button.on{background:#fff;color:var(--te800);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.hfilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:14px;margin-bottom:14px}
-.hfilters label{display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:600;color:var(--s500)}
-.hfilters input,.hfilters select{border:1px solid var(--s200);border-radius:8px;padding:6px 8px;background:#fff;font-size:12px;color:var(--s800)}
+.hfilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding:var(--pad-card);margin-bottom:16px}
+.hfilters label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600;color:var(--s700)}
 .htblw{overflow-x:auto}
-.htbl{width:100%;border-collapse:collapse;font-size:12px}
-.htbl th{background:var(--s50);color:var(--s500);font-size:10.5px;text-align:left;padding:9px 12px;border-bottom:1px solid var(--s200);white-space:nowrap}
-.htbl td{padding:10px 12px;border-bottom:1px solid var(--s100);vertical-align:middle;white-space:nowrap}
+.htbl{width:100%;border-collapse:collapse;font-size:15px}
+.htbl th{background:var(--s50);color:var(--s600);font-size:13px;text-align:left;padding:10px 14px;border-bottom:1px solid var(--s200);white-space:nowrap}
+.htbl td{padding:12px 14px;border-bottom:1px solid var(--s100);vertical-align:middle;white-space:nowrap;height:var(--h-row)}
 .htbl tbody tr{cursor:pointer}
-.htbl tbody tr:hover{background:var(--te50)}
-.dbd{font-size:10px;font-weight:700;padding:1px 8px;border-radius:99px;display:inline-block}
+@media (hover:hover){.htbl tbody tr:hover{background:var(--te50)}}
+.dbd{display:inline-flex;align-items:center;min-height:24px;font-size:13px;font-weight:700;padding:0 10px;border-radius:12px}
 .dbd.ok{background:var(--em100);color:var(--em800)}
-.dbd.no{background:var(--s100);color:var(--s400)}
-.hempty{padding:40px;text-align:center;color:var(--s400);font-size:12.5px}
-.hsrc{font-size:10.5px;color:var(--s500)}
-.hnote{border:1px solid var(--am200);background:var(--am50);color:var(--am800);border-radius:10px;padding:10px 14px;font-size:12px;margin-bottom:14px}
-.hhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--s100)}
-.hhead .ti{font-size:14px;font-weight:700;color:var(--s800)}
-.hhead .ac{margin-left:auto;display:flex;gap:8px}
-.hbody{padding:20px 24px}
+.dbd.no{background:var(--s100);color:var(--s500)}
+.hempty{padding:40px;text-align:center;color:var(--s500);font-size:16px}
+.hsrc{font-size:13px;color:var(--s600)}
+.hnote{border:1px solid var(--am200);background:var(--am50);color:var(--am800);border-radius:10px;padding:12px 16px;font-size:15px;margin-bottom:16px}
+.hhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--s100)}
+.hhead .ti{font-size:var(--fs-h3);font-weight:700;color:var(--s800)}
+.hhead .ac{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap}
+.hbody{padding:var(--pad-card)}
 .hbody .inblk{margin-bottom:14px}
-.hline{display:flex;flex-wrap:wrap;gap:18px;font-size:12px;color:var(--s700)}
-.hline small{display:block;font-size:10px;color:var(--s400);font-weight:600}
-/* 住院訪視前資料（版型 B：上排重點＋雙欄） */
-.ipdh{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;border:1px solid var(--s200);border-radius:12px;padding:10px 16px;margin-bottom:12px;background:#fff;font-size:12px;color:var(--s700)}
-.ipdh b.big{font-size:14px;color:var(--s800)}
-.ipdh small{font-size:10.5px;color:var(--s500);font-weight:600;margin-right:4px}
-.api{font:600 10px/1.6 var(--font-mono);color:var(--s600);background:var(--s100);border-radius:99px;padding:1px 8px;white-space:nowrap}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:16px}
-.kpi{border:1px solid var(--s200);border-radius:12px;padding:10px 12px;background:#fff;min-width:0}
-.kpi small{display:block;font-size:10.5px;color:var(--s500);font-weight:600}
-.kpi b{display:block;font-size:17px;color:var(--s800);line-height:1.35;margin:2px 0}
+.hline{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:16px;color:var(--s700)}
+.hline small{display:block;font-size:13px;color:var(--s500);font-weight:600}
+.recnote{white-space:pre-wrap;font-size:16px}
+/* 住院訪視前資料（版型 B：上排重點＋雙欄；P2 改 D2） */
+.ipdh{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;border:1px solid var(--s200);border-radius:var(--r);padding:12px 16px;margin-bottom:12px;background:#fff;font-size:15px;color:var(--s700)}
+.ipdh b.big{font-size:var(--fs-h3);color:var(--s800)}
+.ipdh small{font-size:13px;color:var(--s500);font-weight:600;margin-right:4px}
+.api{font:600 13px/1.6 var(--font-mono);color:var(--s600);background:var(--s100);border-radius:12px;padding:1px 10px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{border:1px solid var(--s200);border-radius:var(--r);padding:12px 14px;background:#fff;min-width:0}
+.kpi small{display:block;font-size:13px;color:var(--s500);font-weight:600}
+.kpi b{display:block;font-size:var(--fs-kpi);color:var(--s800);line-height:1.25;margin:4px 0 2px}
 .kpi b.warn{color:var(--ro700)}
-.kpi span{font-size:10.5px;color:var(--s500)}
+.kpi span{font-size:13px;color:var(--s500)}
 .kpi em{font-style:normal;font-weight:700}
-.ov2{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:start}
-.ov2 > div{min-width:0}
-.colh{font-size:11px;font-weight:700;color:var(--te700);letter-spacing:.04em;margin:0 0 8px}
-.dt{display:grid;gap:1px;background:var(--s200);border:1px solid var(--s200);border-radius:8px;overflow:hidden;font-size:11.5px;color:var(--s700)}
-.dt > div{background:#fff;padding:5px 8px;min-width:0}
-.dt .th{background:var(--s50);color:var(--s500);font-weight:600;font-size:10.5px}
+.ov2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.ov2>div{min-width:0}
+@media (min-width:900px){.ov2{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}}
+.colh{font-size:13px;font-weight:700;color:var(--te700);letter-spacing:.04em;margin:0 0 8px}
+.dt{display:grid;gap:1px;background:var(--s200);border:1px solid var(--s200);border-radius:8px;overflow:hidden;font-size:15px;color:var(--s700)}
+.dt>div{background:#fff;padding:8px 10px;min-width:0}
+.dt .th{background:var(--s50);color:var(--s600);font-weight:600;font-size:13px}
 .dtwrap{overflow-x:auto}
 .lab-h{color:var(--ro700)!important}.lab-l{color:#1d4ed8!important}
-.labsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
-.labsel label{display:flex;align-items:center;gap:6px;border:1px solid var(--s200);border-radius:8px;padding:4px 8px;font-size:11.5px;cursor:pointer;background:#fff;min-height:32px;box-sizing:border-box}
-.labsel label.off{background:var(--s50);color:var(--s500)}
-.labsel label > span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lvb{all:unset;cursor:pointer;font-family:var(--font-mono);font-weight:700;padding:2px 4px;border-radius:4px;color:var(--s800)}
-.lvb:hover{background:var(--s100)}.lvb:focus-visible{outline:2px solid var(--te600)}
-.dart{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--s700)}
-.dart > div,.medl > div,.prev > div{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.dart .t,.prev .t{font-family:var(--font-mono);font-size:10.5px;color:var(--s500)}
+.labsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(150px,calc((100% - 8px)/2)),1fr));gap:8px}
+@media (min-width:900px){.labsel{grid-template-columns:repeat(auto-fill,minmax(max(150px,calc((100% - 16px)/3)),1fr))}}
+.labsel label{display:flex;align-items:center;gap:8px;border:1px solid var(--s200);border-radius:var(--r-input);padding:4px 4px 4px 12px;font-size:15px;cursor:pointer;background:#fff;min-height:var(--h-row)}
+.labsel label.off{background:var(--s50);color:var(--s600)}
+.labsel label>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvb{min-height:44px;min-width:56px;border:0;margin:0;background:none;font-family:var(--font-mono);font-size:var(--fs-input);font-weight:700;padding:0 8px;border-radius:8px;color:var(--s800)}
+@media (hover:hover){.lvb:hover{background:var(--s100)}}
+.dart{display:flex;flex-direction:column;gap:8px;font-size:15px;color:var(--s700)}
+.dart>div,.medl>div,.prev>div{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.dart .t,.prev .t{font-family:var(--font-mono);font-size:13px;color:var(--s500)}
 .dart .tx,.medl .tx{flex:1 1 220px;min-width:0}
-.dsum{background:var(--te50);border:1px solid var(--te200);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:var(--s700)}
-.dsum > b{color:var(--te800)}
-.dsum small{display:inline-block;min-width:72px;font-size:10.5px;color:var(--s500);font-weight:600}
-.medl{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--s700)}
-.medl .tg{min-width:40px;text-align:center}
-.hiw{color:var(--ro700);font-size:10.5px;font-weight:700}
-.dxl{font-size:12px;color:var(--s700);margin-bottom:4px}
-.tgs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.prev{border:1px solid var(--s200);border-radius:8px;padding:8px 12px;margin-top:6px;font-size:12px;color:var(--s700)}
+.dsum{background:var(--te50);border:1px solid var(--te200);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:15px;color:var(--s700)}
+.dsum>b{color:var(--te800)}
+.dsum small{display:inline-block;min-width:80px;font-size:13px;color:var(--s500);font-weight:600}
+.medl{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--s700)}
+.medl .tg{min-width:44px;justify-content:center}
+.hiw{color:var(--ro700);font-size:13px;font-weight:700}
+.dxl{font-size:15px;color:var(--s700);margin-bottom:6px}
+.tgs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.prev{border:1px solid var(--s200);border-radius:8px;padding:10px 14px;margin-top:6px;font-size:15px;color:var(--s700)}
 .prev p{margin:4px 0}
-@media (max-width:1100px){.ov2{grid-template-columns:1fr}}
-@media (max-width:1100px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:1024px){.wrap{grid-template-columns:1fr}}
-@media (max-width:760px){
-  .navbar{flex-wrap:wrap;padding:10px 16px}.brand p,.nav-user,.his{display:none}
-  .seg{order:3;width:100%;justify-content:space-between}
-  .wrap{padding:16px 16px 140px}.demo-note{padding:0 16px}
-  .charts,.edu,.vgrid{grid-template-columns:1fr}.sel4{grid-template-columns:1fr 1fr}
-  .tbody{padding:16px}.tabs{padding:0 16px;gap:16px}
-  .bar .in{flex-wrap:wrap;padding:10px 16px}
-  .cta{flex-direction:column;align-items:stretch}
-}
+.cta{margin-top:24px;background:linear-gradient(to right,var(--te50),var(--em50));border:1px solid var(--te100);border-radius:var(--r);padding:16px 18px}
+.cta .t{font-size:15px;color:var(--s600);line-height:1.6}
+.cta .t b{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--te800);margin-bottom:2px}
 @media print{
   body *{visibility:hidden}
   #print-area,#print-area *{visibility:visible}
   #print-area{position:absolute;left:0;top:0;width:100%}
   .paper{background:none;border:none;padding:0}.flyer{box-shadow:none}.fhide,.restore{display:none}
+  .mini,.topov,.bar,.pop,.scrim,.toast{display:none!important}
+  [contenteditable]{border-bottom:0!important;background:none!important}
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -614,21 +710,26 @@ textarea.typing{border-color:var(--te600)!important;box-shadow:0 0 0 3px rgba(13
     <a class="on" id="nv-care" href="#" data-act="view" data-v="care" title="營養照護紀錄"><svg class="ic sm" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>營養照護紀錄<span class="new">NEW</span></a>
   </div>
   <div class="nav-r">
-    <div class="nav-user"><svg class="ic" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input id="rd" value="示範 臨床營養師" aria-label="營養師姓名"></div>
+    <button type="button" class="demo-mark" id="demo-mark" data-act="demo-mark" hidden aria-label="示範環境（開啟說明）"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>示範環境</button>
+    <button type="button" class="nav-hist" id="nv-hist" data-act="view" data-v="history" aria-pressed="false" aria-label="歷史紀錄查詢"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg><span>歷史紀錄</span></button>
+    <div class="nav-user"><svg class="ic" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input id="rd" value="示範 臨床營養師" aria-label="營養師姓名" autocomplete="off"></div>
     <div class="his">● HIS Simulated</div>
   </div>
 </nav>
-<div class="demo-note"><div><svg class="ic sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>示範環境：門診流程使用院方提供的 3 位真實個案資料，已去識別化（以個案 A/B/C 代稱）；住院流程使用虛構的 ICU 管灌個案 D（院方尚未提供住院資料）。未連上院內模型時，AI 文字為模擬內容；熱量、蛋白質係數為暫定值。左側可切換住院／門診流程。</div></div>
+<div class="demo-note" id="demo-note" role="note"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="t"><b>示範環境</b>：資料為虛構或已去識別，AI 文字為模擬內容</span><button type="button" data-act="demo-detail" id="demo-detail" aria-expanded="false" aria-haspopup="dialog">詳情</button><button type="button" class="x" data-act="demo-close" aria-label="關閉示範提示"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
 
-<div class="subtabs"><div class="in" id="subtabs">
-  <button class="on" id="vt-care" data-act="view" data-v="care">照護紀錄</button>
-  <button id="vt-hist" data-act="view" data-v="history">歷史紀錄查詢</button>
-</div></div>
 <main class="wrap">
-  <aside class="lcol" id="lcol"></aside>
-  <section class="card rcol" id="rcol"></section>
+  <aside class="lcol" id="lcol" aria-label="病人名單"></aside>
+  <section class="rcol" id="rcol">
+    <div class="head" id="head"><div class="ctx" id="ctx"></div><div class="steps" id="steps" role="tablist" aria-label="照護步驟"></div></div>
+    <div class="tbody" id="tbody"></div>
+  </section>
 </main>
 <main class="hwrap" id="hview" style="display:none"></main>
+<div class="mini" id="mini" aria-hidden="true" inert></div>
+<div class="topov" id="topov" aria-hidden="true" inert></div>
+<div class="scrim" id="scrim" data-act="drawer-close"></div>
+<div class="pop" id="pop" hidden></div>
 <div class="bar" id="bar"></div>
 <div class="mask" id="mask"></div>
 <div class="toast" id="toast"></div>
@@ -1130,6 +1231,9 @@ const IC = {clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
   plus:'<path d="M5 12h14M12 5v14"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>',
+  expand:'<path d="m7 6 5 5 5-5M7 13l5 5 5-5"/>',
   // 衛教單張圖示
   bowl:'<path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M7 20h10"/><path d="M8 7c0-1 1-1.5 1-2.5M12 7c0-1 1-1.5 1-2.5M16 7c0-1 1-1.5 1-2.5"/>',
   salad:'<path d="M7 21h10"/><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"/><path d="m13 12 4-4"/><path d="M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2"/>',
@@ -1148,7 +1252,7 @@ const ic = (n,cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24">${IC[n]}</s
 /* ---------- 小元件 ---------- */
 function niceStep(x){ const p=Math.pow(10,Math.floor(Math.log10(x))), n=x/p; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p; }
 function chart(rows, {color, ref, refLabel, refColor='#f43f5e'}){
-  if(!rows.length) return '<div style="height:150px;display:grid;place-items:center;color:var(--s400);font-size:11px">無資料</div>';
+  if(!rows.length) return '<div style="height:150px;display:grid;place-items:center;color:var(--s500);font-size:15px">無資料</div>';
   const W=360,H=150,L=34,R=8,T=10,B=22;
   const ts=rows.map(r=>toDate(r.date).getTime()), t0=Math.min(...ts), t1=Math.max(...ts), tr=(t1-t0)||1;
   const vs=rows.map(r=>r.value).concat(ref!=null?[ref]:[]);
@@ -1169,12 +1273,18 @@ function chart(rows, {color, ref, refLabel, refColor='#f43f5e'}){
     ${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===pts.length-1?4:3}" fill="${i===pts.length-1?color:'#fff'}" stroke="${color}" stroke-width="2"><title>${roc(rows[i].date)}：${rows[i].value}</title></circle>`).join('')}
   </svg>`;
 }
+/* 步進器（住院門診共用）：步距 熱量 50、蛋白質 1 g、營養品份數 0.5；中間的數值可直接點來打字（type=text＋inputmode，不用 type=number）。
+   attrs 是給 input 的 data-*（沿用原本的 change 處理）；按 ± 會改值並送出 change 事件 */
+function stepper({attrs, value, step, min=0, label, int=false, lk=false}){
+  const im=int?'inputmode="numeric" pattern="[0-9]*"':'inputmode="decimal"', dis=lk?' disabled':'';
+  return `<div class="stepper" data-step="${step}" data-min="${min}"><button type="button" data-act="step" data-d="-1" aria-label="${esc(label)}減 ${step}"${dis}>−</button><input type="text" ${im} enterkeyhint="done" autocomplete="off" ${attrs} value="${esc(value)}" aria-label="${esc(label)}"${lk?' tabindex="-1"':''}><button type="button" data-act="step" data-d="1" aria-label="${esc(label)}加 ${step}"${dis}>＋</button></div>`;
+}
 function gridTable(kind, meals, showLow, locked){
   const gs=GROUPS.filter(g=>g!=='lowN'||showLow);
   const t=totals(meals);
-  return `<div class="gridwrap"><table class="grid"><thead><tr><th style="width:62px">餐次</th>${gs.map(g=>`<th>${GHEAD[g]}</th>`).join('')}</tr></thead><tbody>
+  return `<div class="gridwrap"><table class="grid"><thead><tr><th style="width:72px">餐次</th>${gs.map(g=>`<th>${GHEAD[g]}</th>`).join('')}</tr></thead><tbody>
   ${MEALS.map(m=>`<tr><td class="m">${m}</td>${gs.map(g=>{const v=meals[m][g]||'';
-     return `<td><input type="number" min="0" step="0.5" inputmode="decimal" data-kind="${kind}" data-meal="${m}" data-g="${g}" value="${v}" class="${v?'nz':''}" aria-label="${m}${GNAME[g]}"${locked?' tabindex="-1"':''}></td>`}).join('')}</tr>`).join('')}
+     return `<td><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-kind="${kind}" data-meal="${m}" data-g="${g}" value="${v}" class="${v?'nz':''}" aria-label="${m}${GNAME[g]}"${locked?' tabindex="-1"':''}></td>`}).join('')}</tr>`).join('')}
   <tr class="tot"><td class="m">合計</td>${gs.map(g=>`<td>${t[g]||'–'}</td>`).join('')}</tr></tbody></table></div>`;
 }
 
@@ -1183,9 +1293,9 @@ function suppBox(kind, st, lk){
   const list=st.supps[kind], sm=suppSum(list);
   const rows=list.map((r,i)=>{ const o=suppOf(r.id);
     return `<div class="supprow"><select data-kind="supp" data-k="${kind}" data-i="${i}" data-p="id" aria-label="營養品品項">${SUPPS.map(q=>`<option value="${q.id}" ${q.id===r.id?'selected':''}>${esc(q.name)}</option>`).join('')}</select>
-      <input class="t" type="number" min="0" step="0.5" data-kind="supp" data-k="${kind}" data-i="${i}" data-p="n" value="${r.n}" aria-label="份數"><span class="u">${esc(o.unit)}</span>
+      ${stepper({attrs:`data-kind="supp" data-k="${kind}" data-i="${i}" data-p="n"`, value:r.n, step:0.5, label:'份數', lk})}<span class="u">${esc(o.unit)}</span>
       <span class="ro2">${r1(o.kcal*r.n)} 大卡 · 蛋白質 ${r1(o.P*r.n)} g</span>
-      ${lk?'':`<button class="pend" data-act="supp-del" data-k="${kind}" data-i="${i}">移除</button>`}</div>`; }).join('');
+      ${lk?'':`<button class="btn sm gh" data-act="supp-del" data-k="${kind}" data-i="${i}">移除</button>`}</div>`; }).join('');
   return `<div class="suppbox"><div class="sbh"><b>營養品</b>${newTag}<span class="ihn">下拉選品項，自動計算熱量與蛋白質；成分為示意，待院方提供清單</span>
       ${lk?'':`<button class="btn sm" data-act="supp-add" data-k="${kind}">${ic('plus','sm')}新增營養品</button>`}</div>
     ${rows||'<span class="ihn">未使用營養品</span>'}
@@ -1195,12 +1305,12 @@ function planBlock(c, st, x, lk, showLow, note){
   const pl=x.plan, cls=(v,t,tol)=>Math.abs(v-t)<=t*tol?'ok':'warn';
   return `<div class="fld"><div class="lbl">建議攝取量 <span class="src">${note}</span>
       <span class="aux"><button class="btn sm" data-act="replan">${ic('refresh','sm')}依目標重新分配</button></span></div>
-    <div class="row" style="margin-bottom:10px">
+    <div class="row" style="margin-bottom:12px">
       <div class="cell">體重基準 ${newTag}<select data-kind="basis" aria-label="體重基準">${WB.map(([v,t])=>`<option value="${v}" ${st.wBasis===v?'selected':''}>${t}</option>`).join('')}</select><span class="hint">${x.basisLabel} ${x.refW} kg${st.wBasis==='ADJ'?'（示意公式，待院方確認）':''}</span></div>
-      <div class="cell">建議熱量 kcal<input class="t" type="number" step="50" data-kind="num" data-f="kcal" value="${st.kcal}"><span class="hint">建議 ${x.sugKcal}（${x.basisLabel} ${x.refW} × ${RULES.kcalFactor}）</span></div>
-      <div class="cell">蛋白質 g<input class="t" type="number" step="1" data-kind="num" data-f="protein" value="${st.protein}"><span class="hint">建議 ${x.sugProtein}（${x.band.label}，${x.band.gkg.toFixed(1)} g/kg）</span></div>
-      <div class="cell">餐次<select data-kind="num" data-f="meals">${[3,4,5,6].map(n=>`<option ${n===st.meals?'selected':''}>${n}</option>`).join('')}</select></div>
-      <div class="cell">奶製品 ${newTag}<label class="ck"><input type="checkbox" data-kind="milk" ${st.useMilk!==false?'checked':''}>含奶製品</label></div>
+      <div class="cell">建議熱量 kcal${stepper({attrs:'data-kind="num" data-f="kcal"', value:st.kcal, step:50, int:true, label:'建議熱量 kcal', lk})}<span class="hint">建議 ${x.sugKcal}（${x.basisLabel} ${x.refW} × ${RULES.kcalFactor}）</span></div>
+      <div class="cell">蛋白質 g${stepper({attrs:'data-kind="num" data-f="protein"', value:st.protein, step:1, int:true, label:'蛋白質 g', lk})}<span class="hint">建議 ${x.sugProtein}（${x.band.label}，${x.band.gkg.toFixed(1)} g/kg）</span></div>
+      <div class="cell">餐次<select data-kind="num" data-f="meals" aria-label="餐次">${[3,4,5,6].map(n=>`<option ${n===st.meals?'selected':''}>${n}</option>`).join('')}</select></div>
+      <div class="cell">奶製品 ${newTag}<label class="ck ${st.useMilk!==false?'on':''}"><input type="checkbox" data-kind="milk" ${st.useMilk!==false?'checked':''}>含奶製品</label></div>
     </div>
     ${gridTable('plan',st.plan,showLow,lk)}
     ${suppBox('plan',st,lk)}
@@ -1211,12 +1321,14 @@ function planBlock(c, st, x, lk, showLow, note){
       <div class="b ${pl.pct.fat<=35?'ok':'warn'}">脂肪<b>${pl.pct.fat}%</b></div>
     </div></div>`;
 }
+/* 營養診斷（住院門診共用）：整欄寬原生 select，類別 → P → E → S 上下排（裁決細項 7） */
 function ncpBlock(c, st, x, lk, note){
-  const ncp=st.ncp.map((n,i)=>`<div class="ncp"><div class="ncph">主診斷 ${i+1}${i&&!lk?` <button class="pend" data-act="ncp-del" data-i="${i}">移除</button>`:''}</div>
-      <div class="ncpg"><div class="cell">類別${fSel(st,`ncp.${i}.cat`,[['','請選擇'],...Object.entries(NCP_CAT)])}</div>
-      <div class="cell">P（診斷）${fSel(st,`ncp.${i}.P`,[['','請選擇'],...(NCP_P[n.cat]||[])])}</div>
-      <div class="cell">E（病因）${fSel(st,`ncp.${i}.E`,[['','請選擇'],...NCP_E])}</div>
-      <div class="cell">S（病徵）${fSel(st,`ncp.${i}.S`,[['','請選擇'],...new Set([...ncpS(c,st,x),...(n.S?[n.S]:[])])])}</div></div></div>`).join('');
+  const f=(i,k,lab,opts)=>`<div class="ncpf"><span>${lab}</span>${fSel(st,`ncp.${i}.${k}`,opts,`主診斷 ${i+1} ${lab}`)}</div>`;
+  const ncp=st.ncp.map((n,i)=>`<div class="ncp"><div class="ncph">主診斷 ${i+1}${i&&!lk?` <button class="btn sm gh" data-act="ncp-del" data-i="${i}">移除</button>`:''}</div>
+      ${f(i,'cat','類別',[['','請選擇'],...Object.entries(NCP_CAT)])}
+      ${f(i,'P','P（診斷）',[['','請選擇'],...(NCP_P[n.cat]||[])])}
+      ${f(i,'E','E（病因）',[['','請選擇'],...NCP_E])}
+      ${f(i,'S','S（病徵）',[['','請選擇'],...new Set([...ncpS(c,st,x),...(n.S?[n.S]:[])])])}</div>`).join('');
   return `<div class="inblk"><div class="ih"><b>營養診斷（NCP）</b><span class="src">${note}</span>
       ${st.ncp.length<2&&!lk?`<button class="btn sm" data-act="ncp-add" style="margin-left:auto">${ic('plus','sm')}新增主診斷 2</button>`:''}</div>${ncp}</div>`;
 }
@@ -1269,47 +1381,66 @@ function statusOf(st){
   if(st.f1==='done') return ['衛教單張待審','st-draft'];
   return ['訪視紀錄待補充','st-wait'];
 }
-function renderLeft(c, st, x){
-  const sh=c.sheet, opd=mode==='opd';
+/* ---------- 框架 D1-A：名單抽屜（≥1280 常駐側欄）、病人列、步驟頁籤 ---------- */
+/* 名單抽屜／側欄：住院／門診切換、今日名單、本次進度、病人摘要（原左欄的病人卡改放這裡，不常駐在內容上方） */
+function renderDrawer(c, st, x){
+  const sh=c.sheet, opd=mode==='opd', n=DATA.filter(q=>inMode(q)).length;
   const list=DATA.map((p,i)=>{ if(!inMode(p)) return ''; const s=p.sheet, ps=ST[mode][p.code], [lb,cl]=statusOf(ps);
     const tags=opd?[[ps.clinic.replace(/（.*/,''),'blu'],...(ps.dmMode?[[ps.dmMode,'amb']]:[]),...(ps.stashAt&&ps.f2!=='saved'?[['暫存','amb']]:[]),...(s.stage_label?[[`${s.stage_label}（醫令）`,'']]:[]),...TAGS[p.code]]:TAGS[p.code];
-    return `<button class="pitem ${i===cur?'on':''}" data-act="pick" data-i="${i}">
+    return `<button class="pitem ${i===cur?'on':''}" data-act="pick" data-i="${i}" ${i===cur?'aria-current="true"':''}>
       <div class="r1"><span class="nm">個案 ${p.code}</span><span class="sub">${s.sex==='M'?'男':'女'} · ${s.age} 歲</span>
         <span class="st ${cl}">${lb}</span></div>
       <div class="id">DEMO-${p.code} · ${roc(s.date)} · ${opd?'收案醫師（去識別）':p.ipd?`${p.ipd.header.bed} · ${s.dept}`:s.dept}</div>
       <div class="tags">${tags.map(([t,k])=>`<span class="tg ${k}">${t}</span>`).join('')}</div></button>`}).join('');
   return `
-  <div class="card pad">
-    <div class="mswitch" role="tablist">${[['ipd','住院','DIET 51'],['opd','門診','DIET 49']].map(([m,t,s])=>`<button class="${mode===m?'on':''}" data-act="mode" data-m="${m}" role="tab" aria-selected="${mode===m}">${t}<small>${s}</small></button>`).join('')}</div>
-    <h2>${ic('users')}<span>${opd?'今日營養門診名單 (HIS)':'今日營養照護名單 (HIS)'}</span><small>${DATA.filter(q=>inMode(q)).length} 位</small></h2>
-    ${list}
-    <div class="tip">💡 <b>流程：</b>${opd
+  <div class="dh"><b>${opd?'今日營養門診名單':'今日營養照護名單'}</b><small>HIS · ${n} 位</small><button class="icb" data-act="drawer-close" aria-label="關閉名單">${ic('x')}</button></div>
+  <div class="mswitch" role="tablist" aria-label="住院／門診">${[['ipd','住院','DIET 51'],['opd','門診','DIET 49']].map(([m,t,s])=>`<button class="${mode===m?'on':''}" data-act="mode" data-m="${m}" role="tab" aria-selected="${mode===m}">${t}<small>${s}</small></button>`).join('')}</div>
+  <div class="plist">${list}</div>
+  <section class="dcard"><h3>${ic('check')}個案 ${c.code} 本次進度<small>${progCount(st).join('/')}</small></h3>${progress(st)}</section>
+  <section class="dcard"><h3>${ic('users')}病人摘要<small>HIS</small></h3>
+    <div class="stat3"><div><small>身高</small><b>${st.ht} cm</b></div><div><small>體重</small><b>${st.wt} kg</b></div><div><small>BMI</small><b class="g">${x.bmi}</b></div></div>
+    <div class="kv"><small>診斷</small><div>${x.dg.main}${x.egfr?`（eGFR ${Math.round(x.egfr)}）`:''}<br><span style="color:var(--s500)">共病：</span>${x.dg.dx.join('、')||'—'}</div></div>
+    ${opd?`<div class="kv"><small>門診種類／LDM（醫令帶入）</small><div>${st.clinic}${st.dmMode?`（${st.dmMode}）`:''} · ${sh.stage_label||'本次無 LDM 醫令'}${st.stashAt&&st.f2!=='saved'?`<br><span style="color:var(--s500)">已暫存 ${st.stashAt}</span>`:''}</div></div>`:''}
+    <div class="kv"><small>${c.ipd?'用藥（住院生效中）':'用藥（衛教中心紀錄）'}</small><div>${x.dg.drugs.join('、')}</div></div></section>
+  <details class="dflow"><summary>流程說明</summary><div class="tip">💡 <b>流程：</b>${opd
       ?'系統帶入診斷、檢驗、用藥 → 營養師完成門診營養紀錄（飲食紀錄、營養診斷） → AI 依診斷、飲食紀錄、檢驗數值產生衛教單張 → 營養師審視／修改 → 病人簽名 → 回寫 HIS 存檔為病歷。'
-      :'AI 於訪視前依診斷、護理紀錄、檢驗數值產生訪視紀錄並回寫 HIS → 營養師訪視後修改／補充 → AI 再產生衛教單張 → 營養師審視後回寫 HIS 存檔為病歷。'}</div>
-  </div>
-  <div class="card pcard">
-    <div class="dk"><p><i></i>HIS ACTIVE PATIENT</p><span>彰秀醫院病案庫</span></div>
-    <div class="bd">
-      <div class="who"><div class="av">${c.code}</div><div>
-        <div class="nm">個案 ${c.code}<span>${sh.sex==='M'?'男':'女'} · ${sh.age} 歲</span></div>
-        <div class="id">病歷編碼：DEMO-${c.code}</div></div></div>
-      <div class="stat3"><div><small>身高</small><b>${st.ht} cm</b></div><div><small>體重</small><b>${st.wt} kg</b></div><div><small>身體質量指數</small><b class="g">BMI ${x.bmi}</b></div></div>
-      <div class="kv"><small>診斷：</small><div>${x.dg.main}${x.egfr?`（eGFR ${Math.round(x.egfr)}）`:''}<br><span style="color:var(--s500)">共病：</span>${x.dg.dx.join('、')||'—'}</div></div>
-      ${opd?`<div class="kv"><small>門診種類／LDM（醫令帶入）：</small><div>${st.clinic}${st.dmMode?`（${st.dmMode}）`:''} · ${sh.stage_label||'本次無 LDM 醫令'}${st.stashAt&&st.f2!=='saved'?`<br><span style="color:var(--s500)">已暫存 ${st.stashAt}</span>`:''}</div></div>`:''}
-      <div class="kv"><small>${c.ipd?'用藥（住院生效中）':'用藥（衛教中心紀錄）'}：</small><div>${x.dg.drugs.join('、')}</div></div>
-    </div>
-  </div>
-  <div class="card pad">
-    <h2>${ic('check')}<span>本次進度</span></h2>
-    ${progress(st)}
-  </div>`;
+      :'AI 於訪視前依診斷、護理紀錄、檢驗數值產生訪視紀錄並回寫 HIS → 營養師訪視後修改／補充 → AI 再產生衛教單張 → 營養師審視後回寫 HIS 存檔為病歷。'}</div></details>`;
 }
-function progress(st){
-  const steps=mode==='opd'
+function progSteps(st){
+  return mode==='opd'
     ?[['系統帶入診斷、檢驗、用藥',true],['營養師完成門診營養紀錄',st.f1==='done'],['AI 產生衛教單張',st.f2!=='none'],['營養師審視／修改',st.f2==='review'||st.f2==='saved'],['病人簽名並回寫 HIS 存檔',st.f2==='saved']]
     :[['AI 產生訪視紀錄並回寫 HIS',true],['營養師訪視後修改／補充',st.f1==='done'],['AI 產生衛教單張',st.f2!=='none'],['營養師審視並回寫 HIS 存檔',st.f2==='saved']];
-  const curI=steps.findIndex(s=>!s[1]);
+}
+const progCount = st => { const s=progSteps(st); return [s.filter(q=>q[1]).length, s.length]; };   // 已完成幾步／共幾步
+function progress(st){
+  const steps=progSteps(st), curI=steps.findIndex(s=>!s[1]);
   return `<ol class="prog">${steps.map(([t,d],i)=>`<li class="${d?'done':i===curI?'now':''}"><span>${d?'✓':i+1}</span>${t}</li>`).join('')}</ol>`;
+}
+/* 步驟頁籤：短標籤＋狀態標籤（26 高，不可點） */
+const STEPS = {ipd:[['input','訪視前資料'],['visit','營養師訪視'],['flyer','衛教單張']], opd:[['orec','門診營養紀錄'],['flyer','衛教單張'],['sign','病人簽名']]};
+const CIRC = ['①','②','③','④'];
+function stepBadge(k, st){
+  if(mode==='opd') return k==='orec'?(st.f1==='done'?['已完成','g']:['待完成','amb'])
+    :k==='flyer'?(st.f2==='review'||st.f2==='saved'?['已審視','g']:st.f2==='draft'?['待審','amb']:null)
+    :(st.f2==='saved'?['已簽名','g']:st.f2==='review'?['待簽名','amb']:null);
+  return k==='visit'?(st.f1==='done'?['已確認','g']:['待補充','amb'])
+    :k==='flyer'?(st.f2==='saved'?['已存檔','g']:st.f2==='draft'?['待審','amb']:null):null;
+}
+function renderSteps(st){
+  return STEPS[mode].map(([k,t],i)=>{ const b=stepBadge(k,st);
+    return `<button class="tab ${tab===k?'on':''}" data-act="tab" data-t="${k}" role="tab" aria-selected="${tab===k}"><span class="n">${i+1}</span>${t}${b?`<span class="tg ${b[1]}">${b[0]}</span>`:''}</button>`; }).join('');
+}
+/* 病人列：名單鈕（<1280）、姓名、床號或門診種類、過敏、進度（<900 是下拉鈕；≥900 寫在第二行） */
+function renderCtx(c, st, x){
+  const sh=c.sheet, h=c.ipd?.header, n=DATA.filter(q=>inMode(q)).length, [d,N]=progCount(st), open=document.body.classList.contains('drawer-open');
+  const meta=c.ipd?[esc(h.bed),`住院第 ${h.day} 天`,c.ipd.route==='管灌'?'NG 灌食':esc(c.ipd.route)]:[esc(st.clinic),`看診 ${roc(sh.date)}`];
+  const alg=h?.allergy?`過敏 ${esc(h.allergy)}`:'';
+  return `<button class="btn sm listbtn" data-act="drawer" aria-controls="lcol" aria-expanded="${open}" aria-label="開啟病人名單（${n} 位）">${ic('menu')}<span class="lt">名單</span><span class="lc">${n}</span></button>
+    <div class="av">${c.code}</div>
+    <div class="who"><div class="w1"><b>個案 ${c.code}</b><span>${sh.sex==='M'?'男':'女'} · ${sh.age} 歲</span></div>
+      <div class="m">${meta.join(' · ')}${alg?`<span class="alg"> · ${alg}</span>`:''}<span class="pgt2"> · 進度 ${d}/${N}</span></div></div>
+    ${alg?`<div class="ctx-tags"><span class="tg red">${alg}</span></div>`:''}
+    <button class="btn sm progbtn" data-act="prog" aria-haspopup="dialog" aria-expanded="false">進度 ${d}/${N}${ic('chev')}</button>`;
 }
 
 /* ---------- 步驟 1：住院訪視前資料（版型 B：上排重點＋雙欄） ----------
@@ -1409,16 +1540,15 @@ function renderInput(c, st, x){
     </div>
   </div>
 
-  <div class="cta"><div class="t"><b>${ic('sparkles','sm')}AI 已於訪視前產生營養訪視紀錄，並回寫 HIS 備註欄</b>依據營養處方、TPR、護理記錄、入院診斷與病史、用藥、勾選的檢驗。營養師訪視後，請到「營養師訪視紀錄」補充並確認。</div>
-    <button class="btn te lg" data-act="tab" data-t="visit">${ic('arrow','sm')}前往營養師訪視紀錄</button></div>`;
+  <div class="cta"><div class="t"><b>${ic('sparkles','sm')}AI 已於訪視前產生營養訪視紀錄，並回寫 HIS 備註欄</b>依據營養處方、TPR、護理記錄、入院診斷與病史、用藥、勾選的檢驗。營養師訪視後，請按下方「前往營養師訪視紀錄」補充並確認。</div></div>`;
 }
 /* 管灌個案的建議目標：不分配六大類份數，改看 kcal/kg、g/kg 與每餐灌食量 */
 function tubeTarget(c, st, x){
-  const m=c.ipd.meal, w=st.wt, cls=(v,t)=>t&&Math.abs(v-t)<=t*0.1?'ok':'warn';
+  const m=c.ipd.meal, w=st.wt, lk=st.f1==='done', cls=(v,t)=>t&&Math.abs(v-t)<=t*0.1?'ok':'warn';
   return `<div class="fld"><div class="lbl">建議目標 <span class="src">營養師依評估調整；kcal/kg、g/kg 以目前體重 ${w} kg 計算</span></div>
-    <div class="row" style="margin-bottom:10px">
-      <div class="cell">建議熱量 kcal<input class="t" type="number" step="50" data-kind="num" data-f="kcal" value="${st.kcal}"><span class="hint">${r1(st.kcal/w)} kcal/kg · 目前處方 ${m.kcal}（${r1(m.kcal/w)} kcal/kg）</span></div>
-      <div class="cell">蛋白質 g<input class="t" type="number" step="1" data-kind="num" data-f="protein" value="${st.protein}"><span class="hint">${r1(st.protein/w)} g/kg · 目前處方 ${m.protein}（${r1(m.protein/w)} g/kg）</span></div>
+    <div class="row" style="margin-bottom:12px">
+      <div class="cell">建議熱量 kcal${stepper({attrs:'data-kind="num" data-f="kcal"', value:st.kcal, step:50, int:true, label:'建議熱量 kcal', lk})}<span class="hint">${r1(st.kcal/w)} kcal/kg · 目前處方 ${m.kcal}（${r1(m.kcal/w)} kcal/kg）</span></div>
+      <div class="cell">蛋白質 g${stepper({attrs:'data-kind="num" data-f="protein"', value:st.protein, step:1, int:true, label:'蛋白質 g', lk})}<span class="hint">${r1(st.protein/w)} g/kg · 目前處方 ${m.protein}（${r1(m.protein/w)} g/kg）</span></div>
       <div class="cell">餐次<select data-kind="num" data-f="meals" aria-label="餐次">${[3,4,5,6].map(n=>`<option ${n===st.meals?'selected':''}>${n}</option>`).join('')}</select><span class="hint">每餐約 ${Math.round(st.kcal/st.meals)} mL（1 kcal/mL）</span></div>
     </div>
     <div class="sum">
@@ -1472,7 +1602,8 @@ function renderVisit(c, st, x){
       <div class="fld" style="margin:0"><div class="lbl">② 整合後訪視紀錄
         ${st.note2?(st.note2Edited?'<span class="aitag edited">營養師已修改</span>':`<span class="aitag">✦ AI 整合${srcTag(st.note2Src)}</span>`):''}
         ${stale?'<span class="stale">草稿或補充內容已變更，請重新整合</span>':''}
-        <span class="aux">${lk?'':`<button class="btn ai sm" data-act="merge1" ${st.seen.trim()?'':'disabled title="請先填寫訪視所見"'}>${ic('sparkles','sm')}${st.note2?'重新整合':'整合成紀錄'}</button>`}</span></div>
+        <span class="aux">${lk?'':`<button class="btn ai sm" data-act="merge1" data-jump="訪視所見" aria-disabled="${!st.seen.trim()}" aria-describedby="merge1-why">${ic('sparkles','sm')}${st.note2?'重新整合':'整合成紀錄'}</button>`}</span></div>
+        ${lk?'':`<div class="why" id="merge1-why" ${st.seen.trim()?'hidden':''} style="text-align:right;margin:-2px 0 6px">請先填寫訪視所見</div>`}
         <textarea class="ai" data-kind="text" data-f="note2" rows="6" placeholder="填寫訪視所見後，按「整合成紀錄」，AI 會把訪視補充寫成紀錄文句，接在訪視前草稿後面（草稿原文不變）">${esc(st.note2)}</textarea>
         <div class="chkhost">${noteChecks(c,st,x)}</div>
         ${st.note2?`<details><summary>對照訪視前草稿</summary><pre>${esc(st.note1)}</pre></details>`:''}</div>
@@ -1481,11 +1612,9 @@ function renderVisit(c, st, x){
     <div class="hisprev"><div class="hp-h">${ic('upload','sm')}回寫 HIS 備註欄的內容預覽</div>
       <pre>${esc(hisNote(c,st,x))}</pre></div>
 
-    <div class="signbox ${lk?'ok':''}">
-      <div class="t">${lk?`<b>✓ 訪視紀錄已確認 ${st.f1At}</b>已更新 HIS 備註欄；可產生衛教單張。`:x.pending.length?`<b>尚有 ${x.pending.length} 項待填寫</b>${x.pending.join('、')}`:'<b>可以確認</b>確認後更新 HIS 備註欄，並作為衛教單張的輸入。'}</div>
-      ${lk?`<button class="btn" data-act="unconfirm1">重新編輯</button><button class="btn te" data-act="tab" data-t="flyer">${ic('arrow','sm')}前往衛教單張</button>`
-          :`<button class="btn pri lg" data-act="confirm1" ${x.pending.length?'disabled':''}>${ic('upload','sm')}確認並更新 HIS</button>`}
-    </div>
+    ${statusLine(lk, lk?`<b>✓ 訪視紀錄已確認 ${st.f1At}</b>已更新 HIS 備註欄；可產生衛教單張。`
+        :x.pending.length?`<b>尚有 ${x.pending.length} 項待填寫：</b>${pendLinks(x.pending)}`:'<b>可以確認</b>請按下方「確認並更新 HIS」，確認後更新 HIS 備註欄，並作為衛教單張的輸入。',
+      lk?'<button class="btn" data-act="unconfirm1">重新編輯</button>':'')}
   </div>`;
 }
 function hisNote(c,st,x){
@@ -1506,17 +1635,16 @@ function renderFlyerTab(c, st, x){
   const head=`<div class="sech"><div><h3>${ic('file')}<span>${opd?'2':'3'}. 衛教單張</span><span class="pill ai">✦ AI 生成</span><span class="pill gray">對應 HIS「營養介入 › 營養教育及諮詢處置」${opd?'P8':'P12'}</span></h3>
       <p>${opd?'AI 由病人診斷、飲食紀錄、檢驗數值產出衛教單張（圖示），由營養師審視／修改，病人簽名後回寫 HIS 存檔為病歷；單張附 QR Code'
         :'AI 由病人診斷、護理紀錄、檢驗數值及營養師飲食紀錄產出衛教單張（圖示），由營養師審視／修改再回寫 HIS 存檔為病歷；單張附 QR Code'}</p></div>
-      <div class="rt">${st.f2!=='none'?`<button class="btn" data-act="print">${ic('printer','sm')}列印</button>`:''}</div></div>`;
+      <div class="rt"><div class="acts">${opd&&st.f2!=='saved'?`<button class="btn" data-act="stash">${ic('upload','sm')}暫存</button>`:''}${st.f2!=='none'?`<button class="btn" data-act="print">${ic('printer','sm')}列印</button>`:''}</div></div></div>`;
   if(st.generating) return head+'<div id="aihost"></div>';
   if(st.f1!=='done') return head+(opd
-    ?`<div class="gate">${ic('lock')}<div><b>需先完成門診營養照護紀錄</b>衛教單張要使用本次門診的飲食紀錄作為輸入。</div><button class="btn te" data-act="tab" data-t="orec">前往門診營養照護紀錄</button></div>`
-    :`<div class="gate">${ic('lock')}<div><b>需先確認營養師訪視紀錄</b>衛教單張要使用營養師訪視後的飲食紀錄（P9 產出）作為輸入。</div><button class="btn te" data-act="tab" data-t="visit">前往營養師訪視紀錄</button></div>`);
-  if(st.f2==='none') return head+`<div class="gate go">${ic('sparkles')}<div><b>輸入已備妥</b>${inChips}<br>建議 ${st.kcal} 大卡、蛋白質 ${st.protein} g；目前攝取 ${x.intake.kcal} 大卡。</div><button class="btn te lg" data-act="gen2">${ic('sparkles','sm')}AI 產生衛教單張</button></div>`;
+    ?`<div class="gate">${ic('lock')}<div><b>需先完成門診營養照護紀錄</b>衛教單張要使用本次門診的飲食紀錄作為輸入。</div><button class="btn" data-act="tab" data-t="orec">前往門診營養照護紀錄</button></div>`
+    :`<div class="gate">${ic('lock')}<div><b>需先確認營養師訪視紀錄</b>衛教單張要使用營養師訪視後的飲食紀錄（P9 產出）作為輸入。</div><button class="btn" data-act="tab" data-t="visit">前往營養師訪視紀錄</button></div>`);
+  if(st.f2==='none') return head+`<div class="gate go">${ic('sparkles')}<div><b>輸入已備妥</b>${inChips}<br>建議 ${st.kcal} 大卡、蛋白質 ${st.protein} g；目前攝取 ${x.intake.kcal} 大卡。請按下方「AI 產生衛教單張」。</div></div>`;
   const f=st.flyer, saved=st.f2==='saved', lockF=saved||st.f2==='review';
-  const box=saved?`<div class="t"><b>✓ ${opd?'病人已簽名，':''}已回寫 HIS 存檔為病歷 ${st.savedAt}</b>病人可掃描 QR Code 在手機上查看本單張。</div>${opd?'':'<button class="btn" data-act="unsave">撤回</button>'}`
-    :st.f2==='review'?`<div class="t"><b>✓ 營養師已審視，待病人簽名</b>請病人簽名後回寫 HIS 存檔。</div><button class="btn" data-act="back-edit">返回修改</button><button class="btn te lg" data-act="tab" data-t="sign">${ic('sign','sm')}前往病人簽名</button>`
-    :`<div class="t"><b>請審視單張內容</b>${opd?'審視完成後請病人簽名，再回寫 HIS 存檔為本次門診紀錄的一部分。':'確認後回寫 HIS，存檔為本次營養照護紀錄的一部分。'}</div><button class="btn ai" data-act="gen2">${ic('refresh','sm')}重新產生</button>`
-      +(opd?`<button class="btn pri lg" data-act="save2">${ic('sign','sm')}審視完成，請病人簽名</button>`:`<button class="btn pri lg" data-act="save2">${ic('upload','sm')}審視完成，回寫 HIS 存檔</button>`);
+  const box=saved?statusLine(true,`<b>✓ ${opd?'病人已簽名，':''}已回寫 HIS 存檔為病歷 ${st.savedAt}</b>病人可掃描 QR Code 在手機上查看本單張。`,opd?'':'<button class="btn" data-act="unsave">撤回</button>')
+    :st.f2==='review'?statusLine(false,'<b>✓ 營養師已審視，待病人簽名</b>請按下方「前往病人簽名」，病人簽名後回寫 HIS 存檔。','<button class="btn" data-act="back-edit">返回修改</button>')
+    :statusLine(false,`<b>請審視單張內容</b>${opd?'審視完成請按下方「審視完成，請病人簽名」，病人簽名後再回寫 HIS 存檔。':'審視完成請按下方「審視完成，回寫 HIS 存檔」，存檔為本次營養照護紀錄的一部分。'}`,`<button class="btn ai" data-act="gen2">${ic('refresh','sm')}重新產生</button>`);
   return head+`
     <div class="${lockF?'locked':''}">
     <div class="goalbox"><div class="lbl">營養教育目標 <span class="aitag">✦ AI 建議</span><span class="src">營養師勾選</span></div>
@@ -1524,7 +1652,7 @@ function renderFlyerTab(c, st, x){
     <div class="edhint">${ic('sign','sm')}${lockF?(saved?'已存檔，內容已鎖定。':'已審視，內容已鎖定；需修改請按「返回修改」。'):`單張內容可直接點選文字修改；每個區塊右上角可隱藏。份量來自${opd?'門診紀錄':'營養師訪視紀錄'}的建議攝取量。`}</div>
     <div class="paper" id="print-area">${flyerHTML(c,st,x,!lockF)}</div>
     </div>
-    <div class="signbox ${saved?'ok':''}">${box}</div>`;
+    ${box}`;
 }
 
 function flyerHTML(c, st, x, editable){
@@ -1621,11 +1749,11 @@ function historyHTML(){
   if(hist.sel) return histDetail();
   const rows=histFiltered(), opd=hist.mode==='opd';
   return `
-  <div class="hbar"><h2>${ic('clock')}歷史紀錄查詢</h2>
+  <div class="hbar"><button class="btn sm" data-act="view" data-v="care">${ic('arrow','sm')}返回照護紀錄</button><h2>${ic('clock')}歷史紀錄查詢</h2>
     <div class="hmode">${[['opd','門診'],['ipd','住院']].map(([m,t])=>`<button class="${hist.mode===m?'on':''}" data-act="hmode" data-m="${m}">${t}</button>`).join('')}</div>
     <span class="sp ihn">一次就診一筆；點選一筆可看營養紀錄與衛教單張。資料為示範用，HIS 查詢介面待與院方確認</span></div>
   <div class="card hfilters">
-    <label>個案／病歷編碼<input type="text" data-kind="hf" data-f="q" value="${esc(hist.q)}" placeholder="例：A 或 DEMO-B"></label>
+    <label>個案／病歷編碼<input type="text" data-kind="hf" data-f="q" value="${esc(hist.q)}" placeholder="例：A 或 DEMO-B" autocapitalize="characters" autocomplete="off" enterkeyhint="search"></label>
     <label>看診日期（起）<input type="date" data-kind="hf" data-f="from" value="${hist.from}"></label>
     <label>看診日期（迄）<input type="date" data-kind="hf" data-f="to" value="${hist.to}"></label>
     ${opd?hsel('clinic',[['','全部'],...CLINICS.map(k=>[k,k])],'門診種類'):''}
@@ -1642,7 +1770,7 @@ function historyHTML(){
       <td><span class="st ${r.status==='暫存'?'st-wait':'st-signed'}" style="margin:0">${r.status}</span></td>
       <td class="hsrc">${r.srcLabel}${r.savedAt?`<br><span class="mono">${r.savedAt}</span>`:''}</td></tr>`).join('')}
     </tbody></table></div>
-    ${rows.length?`<div class="ihn" style="padding:10px 14px">共 ${rows.length} 筆</div>`:`<div class="hempty">${!opd&&!HIST_LIVE.size?'示範資料沒有住院個案的歷史紀錄。到「營養照護紀錄」的住院模式完成並存檔一筆，就會出現在這裡。':'沒有符合條件的紀錄'}</div>`}
+    ${rows.length?`<div class="ihn" style="padding:12px 14px">共 ${rows.length} 筆</div>`:`<div class="hempty">${!opd&&!HIST_LIVE.size?'示範資料沒有住院個案的歷史紀錄。到「營養照護紀錄」的住院模式完成並存檔一筆，就會出現在這裡。':'沒有符合條件的紀錄'}</div>`}
   </div>`;
 }
 function recView(c, st, x, kind){
@@ -1655,9 +1783,9 @@ function recView(c, st, x, kind){
     <div class="inblk"><div class="ih"><b>病人診斷與用藥</b></div><div class="dxrow"><div><small>主診斷</small><b>${x.dg.main}</b></div><div><small>共病</small>${x.dg.dx.join('、')||'—'}</div><div><small>用藥</small>${x.dg.drugs.join('、')}${st.selfPay?`、自費：${esc(st.selfPay)}`:''}</div></div></div>
     <div class="inblk"><div class="ih"><b>生化檢驗</b><span class="src">當次最近一筆</span></div><div class="lvrow">${labs}</div></div>
     ${opd&&L?`<div class="inblk"><div class="ih"><b>生活習慣</b></div><div class="hline"><div><small>抽菸</small>${L.抽菸||'—'}</div><div><small>喝酒</small>${L.喝酒||'—'}</div><div><small>檳榔</small>${L.檳榔||'—'}</div><div><small>運動</small>${L.運動.freq?`${L.運動.freq} 次/週・${L.運動.dur||''}${L.運動.types?.length?'・'+L.運動.types.join('、'):''}${L.運動.other?'・'+esc(L.運動.other):''}`:'無運動習慣'}</div></div></div>`:''}
-    ${opd?'':`<div class="inblk"><div class="ih"><b>訪視紀錄${st.note2?'（AI 整合）':'（AI 草稿）'}</b></div><div style="white-space:pre-wrap;font-size:12px">${esc(st.note2||st.note1||'—')}</div></div>`}
+    ${opd?'':`<div class="inblk"><div class="ih"><b>訪視紀錄${st.note2?'（AI 整合）':'（AI 草稿）'}</b></div><div class="recnote">${esc(st.note2||st.note1||'—')}</div></div>`}
     <div class="inblk"><div class="ih"><b>飲食攝取評估</b></div>
-      ${opd?`<div style="font-size:12px;margin-bottom:10px"><small style="color:var(--s400)">24 小時飲食紀錄</small><br>${esc(st.dietText||'—')}</div>`:''}
+      ${opd?`<div style="font-size:16px;margin-bottom:12px"><small style="color:var(--s500);font-size:13px">24 小時飲食紀錄</small><br>${esc(st.dietText||'—')}</div>`:''}
       ${isTube(c)?'':gridTable('recall',st.recall,showLow,true)}${suppBox('recall',st,true)}${totrow(ib,'實際攝取量')}</div>
     <div class="inblk"><div class="ih"><b>建議攝取量</b></div>
       <div class="hline" style="margin-bottom:10px"><div><small>體重基準</small>${x.basisLabel} ${x.refW} kg</div><div><small>建議熱量</small>${st.kcal} kcal</div><div><small>蛋白質</small>${st.protein} g</div><div><small>餐次</small>${st.meals} 餐</div><div><small>奶製品</small>${st.useMilk!==false?'含':'不含'}</div></div>
@@ -1680,7 +1808,7 @@ function histDetail(){
     return head+`</div><div class="hbody"><div class="hnote">示範資料不完整：這筆是衛教中心個管紀錄，沒有營養門診的飲食紀錄、營養診斷與衛教單張，只能顯示下列內容。</div>
       <div class="inblk"><div class="ih"><b>衛教項目</b></div><div class="tags">${v.edu_items.map(e=>`<span class="tg">${esc(e)}</span>`).join('')||'—'}</div></div>
       <div class="inblk"><div class="ih"><b>當次數值</b></div><div class="hline">${[['血壓',v.sbp?`${v.sbp}/${v.dbp}`:''],['體重',v.wt?`${v.wt} kg`:''],['HbA1c',v.HbA1C],['AC',v.AC],['Cr',v.Cr],['eGFR',v.eGFR]].filter(a=>a[1]).map(([k,t])=>`<div><small>${k}</small>${t}</div>`).join('')||'—'}</div></div>
-      ${v.note?`<div class="inblk"><div class="ih"><b>備註</b></div><div style="font-size:12px">${esc(v.note)}</div></div>`:''}</div></div>`; }
+      ${v.note?`<div class="inblk"><div class="ih"><b>備註</b></div><div class="recnote">${esc(v.note)}</div></div>`:''}</div></div>`; }
   // 示範暫存範例
   if(r.id==='seed-stash') return head+`</div><div class="hbody"><div class="hnote">示範暫存範例：預做的紀錄，只保存到建立資料階段，尚未填寫營養紀錄與衛教單張。</div>
     <div class="hline"><div><small>門診種類</small>${r.clinic}</div><div><small>補做／預做</small>${r.dmMode}</div><div><small>已完成項目</small>無</div></div></div></div>`;
@@ -1688,7 +1816,7 @@ function histDetail(){
   return withMode(r.kind,()=>{
     const x=derive(c,snap), hasF=!!snap.flyer&&snap.f2!=='none';
     const stashBtn=r.status==='暫存'?`<button class="btn te" data-act="hcontinue" data-id="${r.id}">${ic('arrow','sm')}繼續編輯</button>`:'';
-    const carryBtn=`<button class="btn pri" data-act="hcarry" data-id="${r.id}">${ic('plus','sm')}以此為基礎新增本次紀錄</button>`;
+    const carryBtn=`<button class="btn ${stashBtn?'':'pri'}" data-act="hcarry" data-id="${r.id}">${ic('plus','sm')}以此為基礎新增本次紀錄</button>`;
     const tabs=`<div class="tabs">${[['rec',opd?'營養紀錄':'訪視紀錄','clip'],['flyer','衛教單張','file']].map(([k,t,i])=>`<button class="tab ${hist.tab===k?'on':''}" data-act="htab" data-t="${k}">${ic(i)}<span>${t}</span>${k==='flyer'?(hasF?'<span class="ok">已產生</span>':'<span class="cnt">未產生</span>'):''}</button>`).join('')}</div>`;
     const body=hist.tab==='flyer'
       ?(hasF?`<div class="edhint">${ic('sign','sm')}${snap.sig?'已簽名存檔，內容鎖定。':'內容鎖定。'}</div><div class="paper" id="print-area">${flyerHTML(c,snap,x,false)}</div>`:`<div class="hempty">此筆尚未產生衛教單張</div>`)
@@ -1743,14 +1871,14 @@ function renderClinicExtra(c, st){
   if(k==='自費門診'||k==='高檢') return head(`${k}專屬欄位（P9）`)+blank+'</div>';
   if(k==='血液透析'){ const pre=parseFloat(e.pre), post=parseFloat(e.post);
     return head('血液透析專屬欄位（P10）')+`<div class="row">
-      <div class="cell">透析前體重 kg<input class="t" type="number" step="0.1" data-kind="set" data-f="extra.pre" value="${e.pre}"></div>
-      <div class="cell">透析後體重 kg<input class="t" type="number" step="0.1" data-kind="set" data-f="extra.post" value="${e.post}"></div>
+      <div class="cell">透析前體重 kg<input class="t" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-kind="set" data-f="extra.pre" value="${e.pre}"></div>
+      <div class="cell">透析後體重 kg<input class="t" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-kind="set" data-f="extra.post" value="${e.post}"></div>
       <div class="cell">預脫水重量<span class="ro">${pre&&post?r1(pre-post)+' kg':'—'}</span><span class="hint">自動計算：透析前體重 − 透析後體重（比照 HIS）</span></div></div></div>`; }
   if(k==='腹膜透析'){ const sm=pdSum(st);
     const rows=e.pdRows.map((r,i)=>`<div class="row pdrow"><div class="cell">藥水 ${i+1}${fSel(st,`extra.pdRows.${i}.type`,PD_TYPES,'透析藥水')}</div>
-        <div class="cell">每日用量 mL<input class="t" type="number" step="100" data-kind="set" data-f="extra.pdRows.${i}.vol" value="${esc(r.vol)}"></div>
+        <div class="cell">每日用量 mL<input class="t" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" data-kind="set" data-f="extra.pdRows.${i}.vol" value="${esc(r.vol)}"></div>
         <div class="cell">吸收熱量<span class="ro">${/Extraneal/.test(r.type)?'待院方提供換算':pdRowKcal(r)?pdRowKcal(r)+' 大卡':'—'}</span></div>
-        ${e.pdRows.length>1?`<div class="cell"><button class="pend" data-act="pd-del" data-i="${i}">移除</button></div>`:''}</div>`).join('');
+        ${e.pdRows.length>1?`<div class="cell"><button class="btn sm gh" data-act="pd-del" data-i="${i}" style="align-self:flex-start">移除藥水 ${i+1}</button></div>`:''}</div>`).join('');
     return head('腹膜透析專屬欄位（P11）')+rows+`<div class="row"><div class="cell"><button class="btn sm" data-act="pd-add">${ic('plus','sm')}新增藥水（可同時使用 2 種以上）</button></div></div>
       <div class="row"><div class="cell">透析液每日總容量<span class="ro">${sm.vol?sm.vol+' mL':'—'}</span></div>
         <div class="cell">平均葡萄糖濃度<span class="ro">${sm.avg?sm.avg+' %':'—'}</span></div>
@@ -1763,8 +1891,8 @@ function renderClinicExtra(c, st){
         ${e.ref.includes('其他')?`<input class="t" type="text" style="margin-top:8px;width:100%" data-kind="text" data-f="extra.refOther" value="${esc(e.refOther)}" placeholder="其他轉介原因（自行輸入）">`:''}</div>
       <div class="fld"><div class="lbl">整體營養狀況評估（Scored PG-SGA）<span class="src">示範：病人自填部分 Box 1–4，完整量表格式待院方提供</span></div>
         <div class="pg">
-          <div class="pgb"><b>1. 體重</b><div class="row"><div class="cell">目前 kg<span class="ro">${st.wt}</span></div><div class="cell">1 個月前 kg<input class="t" type="number" step="0.1" data-kind="set" data-f="extra.pg.wt0" value="${p.wt0}"></div>
-            <label class="ck"><input type="checkbox" data-kind="bool" data-f="extra.pg.wDown" ${p.wDown?'checked':''}>過去兩週體重下降（+1）</label></div><i>${s.b1} 分</i></div>
+          <div class="pgb"><b>1. 體重</b><div class="row"><div class="cell">目前 kg<span class="ro">${st.wt}</span></div><div class="cell">1 個月前 kg<input class="t" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-kind="set" data-f="extra.pg.wt0" value="${p.wt0}"></div>
+            <label class="ck ${p.wDown?'on':''}"><input type="checkbox" data-kind="bool" data-f="extra.pg.wDown" ${p.wDown?'checked':''}>過去兩週體重下降（+1）</label></div><i>${s.b1} 分</i></div>
           <div class="pgb"><b>2. 飲食攝取（與平常相比）</b>${fSel(st,'extra.pg.intake',PG_INTAKE.map(([t,n],i)=>[i,`${t}（${n} 分）`]),'飲食攝取')}<i>${s.b2} 分</i></div>
           <div class="pgb"><b>3. 過去兩週影響進食的症狀（可複選）</b>${fChk(st,'extra.pg.sym',PG_SYM.map(y=>y[0]))}<i>${s.b3} 分</i></div>
           <div class="pgb"><b>4. 活動與身體功能</b>${fSel(st,'extra.pg.act',PG_ACT.map(([t,n],i)=>[i,`${t}（${n} 分）`]),'活動與身體功能')}<i>${s.b4} 分</i></div>
@@ -1788,21 +1916,21 @@ function renderOrec(c, st, x){
     ['門診用藥','系統帶入最近一筆門診用藥（P6）','衛教中心「藥物史」勾選','part','只有藥物類別，無處方明細'],
     ['抽菸／喝酒／檳榔／運動','新增欄位（P4–P12）',`衛教中心個管紀錄（${roc(lastVisit(c).date)}）`,'ok',''],
   ];
-  const learn=LEARN.map(([k,opts])=>`<div class="rad"><span>${k}</span>${opts.map(o=>`<label class="${st.learn[k]===o?'on':''}"><input type="radio" name="learn-${k}" value="${o}" data-kind="set" data-f="learn.${k}" ${st.learn[k]===o?'checked':''}>${o}</label>`).join('')}</div>`).join('');
+  const learn=LEARN.map(([k,opts])=>`<div class="rad"><span id="lr-${k}">${k}</span><div class="segs" role="radiogroup" aria-labelledby="lr-${k}">${opts.map(o=>`<label class="${st.learn[k]===o?'on':''}"><input type="radio" name="learn-${k}" value="${o}" data-kind="set" data-f="learn.${k}" ${st.learn[k]===o?'checked':''}>${o}</label>`).join('')}</div></div>`).join('');
   const L=st.life;
   return `
   <div class="${lk?'locked':''}">
     <div class="sech"><div><h3>${ic('clip')}<span>1. 門診營養照護紀錄</span><span class="pill">依「營養門診照護紀錄流程」P3–P8</span></h3>
       <p>系統自動帶入診斷、檢驗、用藥；營養師填寫飲食紀錄、營養診斷與衛教評估。本頁不由 AI 生成，AI 只負責下一步的衛教單張。</p></div>
       <div class="rt"><small>個案病歷號 DEMO-${c.code}：</small><b>個案 ${c.code}</b>
-        ${lk||st.f2==='saved'?'':`<div style="margin-top:6px"><button class="btn sm" data-act="carry">${ic('refresh','sm')}帶入上次紀錄</button></div>`}</div></div>
+        ${lk||st.f2==='saved'?'':`<div class="acts"><button class="btn sm" data-act="carry">${ic('refresh','sm')}帶入上次紀錄</button></div>`}</div></div>
     ${st.carried&&!lk?`<div class="edhint">${ic('sign','sm')}已帶入上次（${roc(lastVisit(c).date)}）衛教中心紀錄的生活習慣與介入措施，可再修改。</div>`:''}
 
     <div class="row hdrow">
       <div class="cell">門診種類 ${newTag}${fSel(st,'clinic',CLINICS,'門診種類')}</div>
       <div class="cell">看診日期<span class="ro">${roc(sh.date)}</span></div>
       <div class="cell">收案醫師<span class="ro">（去識別）</span></div>
-      ${st.clinic==='糖尿病門診'?`<div class="cell">補做／預做 ${newTag}<div class="goals" style="margin-top:4px">${['補做','預做'].map(o=>`<label class="${st.dmMode===o?'on':''}"><input type="checkbox" data-kind="dm" data-v="${o}" ${st.dmMode===o?'checked':''}>${o}</label>`).join('')}</div></div>`:''}
+      ${st.clinic==='糖尿病門診'?`<div class="cell">補做／預做 ${newTag}<div class="goals">${['補做','預做'].map(o=>`<label class="${st.dmMode===o?'on':''}"><input type="checkbox" data-kind="dm" data-v="${o}" ${st.dmMode===o?'checked':''}>${o}</label>`).join('')}</div></div>`:''}
       ${st.clinic.startsWith('糖尿病')?`<div class="cell">LDM（醫令帶入）<span class="ro">${sh.stage_label||'—'}</span>${sh.stage_label?'':'<span class="hint">本次無 LDM 醫令</span>'}</div>`:''}
     </div>
     ${renderClinicExtra(c,st)}
@@ -1814,8 +1942,8 @@ function renderOrec(c, st, x){
 
     <div class="inblk"><div class="ih">${srcChip('診斷','dx')}<b>病人診斷與用藥</b><span class="src">系統帶入</span></div>
       <div class="dxrow"><div><small>主診斷</small><b>${x.dg.main}</b></div><div><small>共病</small>${x.dg.dx.join('、')||'—'}</div><div><small>最近一筆門診用藥</small>${x.dg.drugs.join('、')}</div></div>
-      <div class="fld" style="margin-top:10px"><div class="lbl">病人自費藥品／鈣片（自行輸入，可從下拉選擇）${newTag}</div>
-        <input class="t" type="text" style="width:100%" list="selfpay-list" data-kind="text" data-f="selfPay" value="${esc(st.selfPay)}" placeholder="例：碳酸鈣 1 顆／日，或點選建議項目">
+      <div class="fld" style="margin-top:16px"><div class="lbl">病人自費藥品／鈣片（自行輸入，可從下拉選擇）${newTag}</div>
+        <input class="t" type="text" list="selfpay-list" data-kind="text" data-f="selfPay" value="${esc(st.selfPay)}" placeholder="例：碳酸鈣 1 顆／日，或點選建議項目" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="病人自費藥品／鈣片">
         <datalist id="selfpay-list">${SELFPAY.map(o=>`<option value="${o}">`).join('')}</datalist></div></div>
 
     <div class="inblk"><div class="ih">${srcChip('檢驗','lb')}<b>生化檢驗</b><span class="src">系統帶入最近一筆</span>
@@ -1827,15 +1955,15 @@ function renderOrec(c, st, x){
         <div class="cell">抽菸${fSel(st,'life.抽菸',['無','有','被動吸菸'],'抽菸')}</div>
         <div class="cell">喝酒${fSel(st,'life.喝酒',['無','有','已戒酒'],'喝酒')}</div>
         <div class="cell">檳榔${fSel(st,'life.檳榔',['無','有','已戒檳榔'],'檳榔')}</div>
-        <div class="cell">運動 次/週<input class="t" type="number" min="0" max="14" data-kind="set" data-num data-f="life.運動.freq" value="${L.運動.freq??''}"></div>
+        <div class="cell">運動 次/週<input class="t" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" data-kind="set" data-num data-f="life.運動.freq" value="${L.運動.freq??''}"></div>
         <div class="cell">每次${fSel(st,'life.運動.dur',['無運動','15分以下','15-30分','30-45分','45分以上'],'每次運動時間')}</div>
       </div>
-      <div style="margin-top:8px">${fChk(st,'life.運動.types',['有氧運動','無氧運動','伸展運動'])}</div>
-      <div class="fld" style="margin-top:8px"><div class="lbl">運動種類（自行輸入）${newTag}</div><input class="t" type="text" style="width:100%" data-kind="text" data-f="life.運動.other" value="${esc(L.運動.other||'')}" placeholder="例：快走、游泳、太極拳…"></div></div>
+      <div style="margin-top:16px">${fChk(st,'life.運動.types',['有氧運動','無氧運動','伸展運動'])}</div>
+      <div class="fld" style="margin-top:16px"><div class="lbl">運動種類（自行輸入）${newTag}</div><input class="t" type="text" data-kind="text" data-f="life.運動.other" value="${esc(L.運動.other||'')}" placeholder="例：快走、游泳、太極拳…" enterkeyhint="done" autocomplete="off" aria-label="運動種類"></div></div>
 
     <div class="inblk"><div class="ih">${srcChip('飲食紀錄','dt')}<b>飲食攝取評估</b><span class="src">營養師</span><span class="hintx">→ 衛教單張的輸入</span>
         ${lk?'':'<button class="pend" data-act="fill" style="margin-left:auto">帶入示範門診資料</button>'}</div>
-      <div class="row" style="margin-bottom:14px">
+      <div class="row" style="margin-bottom:16px">
         <div class="cell">身高<span class="ro">${st.ht} cm</span></div><div class="cell">現在體重<span class="ro">${st.wt} kg</span></div>
         <div class="cell">理想體重<span class="ro">${x.ibw} kg</span></div><div class="cell">% of IBW<span class="ro">${Math.round(st.wt/x.ibw*100)}%</span></div>
         <div class="cell">BMI<span class="ro">${x.bmi}</span><span class="hint">${x.bmiClass}</span></div></div>
@@ -1856,11 +1984,10 @@ function renderOrec(c, st, x){
 
     <div class="inblk"><div class="ih"><b>營養教育及諮詢 · 介入措施</b><span class="src">營養師勾選</span></div>${fChk(st,'interv',INTERV,INTERV_NEW)}</div>
 
-    <div class="signbox ${lk?'ok':''}">
-      <div class="t">${lk?`<b>✓ 門診營養紀錄已完成 ${st.f1At}</b>可產生衛教單張。`:x.pending.length?`<b>尚有 ${x.pending.length} 項待填寫</b>${x.pending.join('、')}`:'<b>可以完成</b>完成後作為 AI 產生衛教單張的輸入。'}</div>
-      ${lk?(st.f2==='saved'?'<span class="ihn">病人已簽名，紀錄已鎖定，不可修改</span>':`<button class="btn" data-act="unconfirm1">重新編輯</button><button class="btn te" data-act="tab" data-t="flyer">${ic('arrow','sm')}前往衛教單張</button>`)
-          :`<button class="btn" data-act="stash">${ic('upload','sm')}暫存</button><button class="btn pri lg" data-act="confirm1" ${x.pending.length?'disabled':''}>${ic('check','sm')}完成門診紀錄</button>`}
-    </div>
+    ${statusLine(lk, lk?`<b>✓ 門診營養紀錄已完成 ${st.f1At}</b>${st.f2==='saved'?'病人已簽名，紀錄已鎖定，不可修改。':'可產生衛教單張。'}`
+        :x.pending.length?`<b>尚有 ${x.pending.length} 項待填寫：</b>${pendLinks(x.pending)}`:'<b>可以完成</b>請按下方「完成門診紀錄」，完成後作為 AI 產生衛教單張的輸入。',
+      lk?(st.f2==='saved'?'':'<button class="btn" data-act="unconfirm1">重新編輯</button>')
+        :`<button class="btn" data-act="stash">${ic('upload','sm')}暫存</button>`)}
   </div>`;
 }
 
@@ -1879,9 +2006,8 @@ function renderSign(c, st, x){
             <div class="sigbtns"><button class="btn" data-act="sig-clear">${ic('refresh','sm')}清除</button><button class="btn pri lg" data-act="sig-save" ${st.sigDraft?'':'disabled'}>${ic('upload','sm')}確認簽名並回寫 HIS</button></div>`}
       </div>
     </div>
-    <div class="signbox ${saved?'ok':''}">
-      <div class="t">${saved?`<b>✓ 已簽名並回寫 HIS 存檔為病歷 ${st.savedAt}</b>衛教單張、QR Code 與病人簽名已存入本次門診紀錄；簽名後不可修改。`:'<b>待病人簽名</b>可將平板交給病人簽名，或用滑鼠示範。'}</div>
-      ${saved?'':`<button class="btn" data-act="back-edit">返回修改單張</button><button class="btn" data-act="stash">${ic('upload','sm')}暫存（病人稍後簽名）</button>`}</div>`;
+    ${statusLine(saved, saved?`<b>✓ 已簽名並回寫 HIS 存檔為病歷 ${st.savedAt}</b>衛教單張、QR Code 與病人簽名已存入本次門診紀錄；簽名後不可修改。`:'<b>待病人簽名</b>可將平板交給病人簽名，或用滑鼠示範。',
+      saved?'':`<button class="btn" data-act="back-edit">返回修改單張</button><button class="btn" data-act="stash">${ic('upload','sm')}暫存（病人稍後簽名）</button>`)}`;
 }
 function initSig(st){
   const cv=$('#sigpad'); if(!cv) return;
@@ -1896,68 +2022,173 @@ function initSig(st){
     const b=$('[data-act=sig-save]'); if(b) b.disabled=false; $('.sig-ph')?.remove(); };
 }
 
-/* ---------- 右欄 ---------- */
-function renderRight(c, st, x){
-  if(mode==='opd'){
-    const T=[['orec','clip','1. 門診營養照護紀錄',st.f1==='done'?'<span class="ok">已完成</span>':'<span class="cnt">待完成</span>'],
-             ['flyer','file','2. 衛教單張',st.f2==='review'||st.f2==='saved'?'<span class="ok">已審視</span>':st.f2==='draft'?'<span class="cnt">待審</span>':''],
-             ['sign','sign','3. 病人簽名',st.f2==='saved'?'<span class="ok">已簽名</span>':st.f2==='review'?'<span class="cnt">待簽名</span>':'']];
-    const body=tab==='orec'?renderOrec(c,st,x):tab==='flyer'?renderFlyerTab(c,st,x):renderSign(c,st,x);
-    return `<div class="tabs">${T.map(([k,i,t,b])=>`<button class="tab ${tab===k?'on':''}" data-act="tab" data-t="${k}">${ic(i)}<span>${t}</span>${b}</button>`).join('')}</div>
-      <div class="tbody">${body}</div>`;
-  }
-  const T=[['input','db','1. 住院營養照護紀錄',''],
-           ['visit','stetho','2. 營養師訪視紀錄',st.f1==='done'?'<span class="ok">已確認</span>':`<span class="cnt">待補充</span>`],
-           ['flyer','file','3. 衛教單張',st.f2==='saved'?'<span class="ok">已存檔</span>':st.f2==='draft'?'<span class="cnt">待審</span>':'']];
-  const body=tab==='input'?renderInput(c,st,x):tab==='visit'?renderVisit(c,st,x):renderFlyerTab(c,st,x);
-  return `<div class="tabs">${T.map(([k,i,t,b])=>`<button class="tab ${tab===k?'on':''}" data-act="tab" data-t="${k}">${ic(i)}<span>${t}</span>${b}</button>`).join('')}</div>
-    <div class="tbody">${body}</div>`;
+/* ---------- 內容區 ---------- */
+function renderBody(c, st, x){
+  if(mode==='opd') return tab==='orec'?renderOrec(c,st,x):tab==='flyer'?renderFlyerTab(c,st,x):renderSign(c,st,x);
+  return tab==='input'?renderInput(c,st,x):tab==='visit'?renderVisit(c,st,x):renderFlyerTab(c,st,x);
 }
+/* 頁內狀態列：取代頁內重複的主按鈕（主按鈕只在底欄）。html 是一行狀態，acts 只放次要按鈕 */
+function statusLine(ok, html, acts=''){ return `<div class="statusline ${ok?'ok':''}"><div class="t">${html}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`; }
+/* 待填清單：每項可點，跳到該欄位（必要時先切到對應步驟） */
+const pendLinks = list => list.map(l=>`<button type="button" class="plink" data-act="jump" data-jump="${esc(l)}">${esc(l)}</button>`).join('');
+const PEND_AT = {'24 小時飲食紀錄':'[data-f=dietText]', '六大類實際攝取':'input[data-kind=recall]', '24 小時飲食回顧':'input[data-kind=recall]',
+  '實際灌食量':'.suppbox [data-k=recall]', '訪視所見':'[data-f=seen]', 'AI 整合訪視紀錄':'[data-act=merge1]', '重新整合（內容已變更）':'[data-act=merge1]'};
+function jumpTo(label){
+  const want=mode==='opd'?'orec':'visit'; if(tab!==want) goTab(want);
+  const st=S(DATA[cur]), q=s=>document.querySelector(`#tbody ${s}`);
+  const el=label==='學習狀況評估'?[...document.querySelectorAll('#tbody .rad')].find(r=>!r.querySelector('input:checked'))?.querySelector('input')
+    :label==='營養診斷'?q(st.ncp[0].cat?'[data-f="ncp.0.P"]':'[data-f="ncp.0.cat"]')
+    :PEND_AT[label]?q(PEND_AT[label]):null;
+  if(!el) return;
+  (el.closest('.fld,.ncp,.rad,.suppbox')||el).scrollIntoView({block:'center'});
+  el.focus({preventScroll:true});
+}
+/* 固定底欄：一行狀態（待填清單可點）＋一顆主動作。停用時用 aria-disabled，原因寫在按鈕下方；點了跳到第一個待填欄位 */
 function renderBar(c, st, x){
-  let msg, acts='';
-  if(mode==='opd'){
-    if(st.f1!=='done'){ const n=x.pending.length;
-      msg=n?`個案 ${c.code}：門診紀錄尚有 <b>${n} 項</b>待填寫：${x.pending.join('、')}<button class="pend" data-act="fill">帶入示範門診資料</button>`:`個案 ${c.code}：<b style="color:var(--em700)">門診紀錄已填妥</b>，請按完成`;
-      acts=`<button class="btn pri" data-act="confirm1" ${n?'disabled':''}>${ic('check','sm')}完成門診紀錄</button>`;
-    } else if(st.f2==='none'){ msg=`個案 ${c.code}：<b style="color:var(--em700)">✓ 門診紀錄已完成</b>，可產生衛教單張`;
-      acts=`<button class="btn te" data-act="gen2">${ic('sparkles','sm')}AI 產生衛教單張</button>`;
-    } else if(st.f2==='draft'){ msg=`個案 ${c.code}：衛教單張 <b>待營養師審視</b>`;
-      acts=`<button class="btn" data-act="print">${ic('printer','sm')}列印</button><button class="btn pri" data-act="save2">${ic('sign','sm')}審視完成，請病人簽名</button>`;
-    } else if(st.f2==='review'){ msg=`個案 ${c.code}：衛教單張 <b>待病人簽名</b>`;
-      acts=tab==='sign'?'':`<button class="btn te" data-act="tab" data-t="sign">${ic('sign','sm')}前往病人簽名</button>`;
-    } else { msg=`<span class="ok"><b>✓ 已完成</b></span>　個案 ${c.code} · 病人已簽名，衛教單張已存檔為病歷 ${st.savedAt}`;
-      acts=`<button class="btn" data-act="print">${ic('printer','sm')}列印</button>`; }
-    if(st.f2!=='saved'){ if(st.stashAt) msg+=`　<span style="color:var(--s500)">（已暫存 ${st.stashAt}）</span>`; acts=`<button class="btn" data-act="stash">${ic('upload','sm')}暫存</button>`+acts; }
-    $('#bar').innerHTML=`<div class="in"><span class="msg">${msg}</span><div class="acts">${acts}</div></div>`;
-    return;
-  }
-  if(st.f1!=='done'){
-    const n=x.pending.length;
-    msg=n?`個案 ${c.code}：訪視紀錄尚有 <b>${n} 項</b>待營養師補充：${x.pending.join('、')}<button class="pend" data-act="fill">帶入示範訪視資料</button>`:`個案 ${c.code}：<b style="color:var(--em700)">訪視資料已補齊</b>，請確認訪視紀錄`;
-    acts=`<button class="btn pri" data-act="confirm1" ${n?'disabled':''}>${ic('upload','sm')}確認並更新 HIS</button>`;
-  } else if(st.f2==='none'){
-    msg=`個案 ${c.code}：<b style="color:var(--em700)">✓ 訪視紀錄已確認</b>，可產生衛教單張`;
-    acts=`<button class="btn te" data-act="gen2">${ic('sparkles','sm')}AI 產生衛教單張</button>`;
-  } else if(st.f2==='draft'){
-    msg=`個案 ${c.code}：衛教單張 <b>待營養師審視</b>`;
-    acts=`<button class="btn" data-act="print">${ic('printer','sm')}列印</button><button class="btn pri" data-act="save2">${ic('upload','sm')}審視完成，回寫 HIS 存檔</button>`;
+  const n=x.pending.length, opd=mode==='opd';
+  const btn=(act,cls,icon,label,extra='')=>`<button class="btn ${cls}" data-act="${act}" ${extra}>${ic(icon,'sm')}${label}</button>`;
+  const off=n?`aria-disabled="true" data-jump="${esc(x.pending[0])}" aria-describedby="bar-why"`:'';
+  const pend=`<b>尚有 ${n} 項待填：</b>${pendLinks(x.pending)}`;
+  let msg='', main='', why=n?`還有 ${n} 項未填`:'';
+  if(opd){
+    if(st.f1!=='done'){ msg=n?`門診紀錄${pend}`:'<span class="ok"><b>門診紀錄已填妥</b></span>，請按「完成門診紀錄」'; main=btn('confirm1','pri','check','完成門診紀錄',off); }
+    else if(st.f2==='none'){ msg='<span class="ok"><b>✓ 門診紀錄已完成</b></span>，可產生衛教單張'; main=btn('gen2','te','sparkles','AI 產生衛教單張'); why=''; }
+    else if(st.f2==='draft'){ msg='衛教單張 <b>待營養師審視</b>'; main=btn('save2','pri','sign','審視完成，請病人簽名'); why=''; }
+    else if(st.f2==='review'){ msg='衛教單張 <b>待病人簽名</b>'; main=tab==='sign'?'':btn('tab','te','sign','前往病人簽名','data-t="sign"'); why=''; }
+    else { msg=`<span class="ok"><b>✓ 已完成</b></span>　病人已簽名，衛教單張已存檔為病歷 ${st.savedAt}`; why=''; }
+    if(st.f2!=='saved'&&st.stashAt) msg+=`<span class="dim">（已暫存 ${st.stashAt}）</span>`;
   } else {
-    msg=`<span class="ok"><b>✓ 已完成</b></span>　個案 ${c.code} · 衛教單張已存檔為病歷 ${st.savedAt}`;
-    acts=`<button class="btn" data-act="print">${ic('printer','sm')}列印</button>`;
+    if(st.f1!=='done'&&tab==='input'){ msg=n?`下一步：營養師訪視 · ${pend}`:'下一步：營養師訪視 · <span class="ok"><b>資料已補齊</b></span>'; main=btn('tab','pri','arrow','前往營養師訪視紀錄','data-t="visit"'); why=''; }
+    else if(st.f1!=='done'){ msg=n?`訪視紀錄${pend}`:'<span class="ok"><b>訪視資料已補齊</b></span>，請確認訪視紀錄'; main=btn('confirm1','pri','upload','確認並更新 HIS',off); }
+    else if(st.f2==='none'){ msg='<span class="ok"><b>✓ 訪視紀錄已確認</b></span>，可產生衛教單張'; main=btn('gen2','te','sparkles','AI 產生衛教單張'); why=''; }
+    else if(st.f2==='draft'){ msg='衛教單張 <b>待營養師審視</b>'; main=btn('save2','pri','upload','審視完成，回寫 HIS 存檔'); why=''; }
+    else { msg=`<span class="ok"><b>✓ 已完成</b></span>　衛教單張已存檔為病歷 ${st.savedAt}`; why=''; }
   }
-  $('#bar').innerHTML=`<div class="in"><span class="msg">${msg}</span><div class="acts">${acts}</div></div>`;
+  $('#bar').innerHTML=`<div class="in"><div class="msg">${msg}</div>${main?`<div class="acts">${main}${why?`<span class="why" id="bar-why">${why}</span>`:''}</div>`:''}</div>`;
 }
 
+/* ---------- S3 精簡列（IntersectionObserver：病人列完全離開畫面才出現，重新露出一半以上才收；0%／50% 兩條門檻即遲滯） ---------- */
+/* 插槽：各步驟放自己的內容，回傳 HTML（P2：D2 的三個小頁籤放 MINI_SLOT.input、D3 的「已自動暫存」放 MINI_SLOT.visit）。
+   內容改變但不需整頁重繪時呼叫 refreshMini() */
+const MINI_SLOT = {};
+/* 「展開」覆蓋頂端時接在步驟頁籤下方的內容（P2：D2 頁籤） */
+const TOP_SLOT = {};
+let miniOn=false, topovOn=false, topovY=0;
+function renderMini(c, st, x){
+  const i=Math.max(0,STEPS[mode].findIndex(([k])=>k===tab)), h=c.ipd?.header;
+  $('#mini').innerHTML=`<span class="mn">個案 ${c.code}<span class="mono">${h?esc(h.bed):`DEMO-${c.code}`}</span>${h?.allergy?`<span class="tg red">過敏 ${esc(h.allergy)}</span>`:''}</span>
+    <button class="mchip" data-act="stepmenu" aria-haspopup="menu" aria-expanded="false">${CIRC[i]} ${STEPS[mode][i][1]}${ic('chev')}</button>
+    <div class="mini-slot" id="mini-slot">${MINI_SLOT[tab]?.(c,st,x)||''}</div><span class="sp"></span>
+    <button class="mexp" data-act="topov" aria-expanded="${topovOn}" aria-label="展開頂端">${ic('expand')}<span>展開</span></button>`;
+}
+function refreshMini(){ if(view!=='care') return; const c=DATA[cur], st=S(c); renderMini(c,st,derive(c,st)); }
+function setMini(on){
+  if(on===miniOn) return; miniOn=on; const m=$('#mini');
+  m.classList.toggle('on',on); m.inert=!on; m.setAttribute('aria-hidden',String(!on));
+  if(!on){ closeTopov(); if(popFor&&m.contains(popFor)) closePop(); }
+}
+const miniIO='IntersectionObserver' in window?new IntersectionObserver(es=>{ const e=es[es.length-1];
+  if(view!=='care'||document.body.classList.contains('chrome-off')){ setMini(false); return; }
+  if(!e.isIntersecting&&e.boundingClientRect.top<0) setMini(true);
+  else if(e.intersectionRatio>=0.5) setMini(false); },{threshold:[0,0.5]}):null;
+miniIO?.observe($('#ctx'));
+function openTopov(){
+  const c=DATA[cur], st=S(c), x=derive(c,st), o=$('#topov');
+  o.innerHTML=`<div class="head"><div class="ctx">${renderCtx(c,st,x)}</div><div class="steps" role="tablist" aria-label="照護步驟">${renderSteps(st)}</div></div>${TOP_SLOT[tab]?.(c,st,x)||''}`;
+  o.classList.add('on'); o.inert=false; o.setAttribute('aria-hidden','false'); topovOn=true; topovY=window.scrollY;
+  $('#mini .mexp')?.setAttribute('aria-expanded','true');
+}
+function closeTopov(){
+  if(!topovOn) return; topovOn=false; const o=$('#topov');
+  o.classList.remove('on'); o.inert=true; o.setAttribute('aria-hidden','true');
+  $('#mini .mexp')?.setAttribute('aria-expanded','false');
+}
+
+/* ---------- 浮動面板（示範詳情、進度、步驟選單）：疊在內容上，點外面、捲動或 Esc 關閉 ---------- */
+let popFor=null;
+function openPop(anchor, html, cls=''){
+  closePop(); const p=$('#pop'); p.className=`pop ${cls}`; p.innerHTML=html; p.hidden=false;
+  const r=anchor.getBoundingClientRect(), w=p.offsetWidth, h=p.offsetHeight;
+  const left=Math.max(8,Math.min(/\bal\b/.test(cls)?r.left:r.right-w, innerWidth-w-8));
+  let top=r.bottom+8; if(top+h>innerHeight-8) top=Math.max(8,r.top-h-8);
+  p.style.left=`${left}px`; p.style.top=`${top}px`; popFor=anchor; anchor.setAttribute('aria-expanded','true');
+}
+function closePop(){ const p=$('#pop'); if(!p||p.hidden) return; p.hidden=true; p.innerHTML=''; popFor?.setAttribute('aria-expanded','false'); popFor=null; }
+const togglePop = (a, html, cls) => popFor===a ? closePop() : openPop(a,html,cls);
+const stepMenu = st => `<div role="menu">${STEPS[mode].map(([k,t],i)=>{ const b=stepBadge(k,st);
+  return `<button class="mi ${tab===k?'on':''}" role="menuitem" data-act="tab" data-t="${k}"><span class="n">${i+1}</span>${t}${b?`<span class="tg ${b[1]}">${b[0]}</span>`:''}</button>`; }).join('')}</div>`;
+
+/* ---------- 名單抽屜（<1280）；≥1280 是常駐側欄，不開關 ---------- */
+const XL=matchMedia('(min-width:1280px)');
+function openDrawer(){
+  if(XL.matches) return; document.body.classList.add('drawer-open'); $('#ctx .listbtn')?.setAttribute('aria-expanded','true');
+  setTimeout(()=>($('#lcol .pitem.on')||$('#lcol button'))?.focus({preventScroll:true}),60);
+}
+function closeDrawer(focusBack){
+  if(!document.body.classList.contains('drawer-open')) return;
+  document.body.classList.remove('drawer-open'); $('#ctx .listbtn')?.setAttribute('aria-expanded','false');
+  if(focusBack) $('#ctx .listbtn')?.focus({preventScroll:true});
+}
+XL.addEventListener?.('change',()=>closeDrawer());
+
+/* ---------- 框架模式：隱藏名單與導覽 ----------
+   P3 病人簽名模式用 setChrome(false)：藏導覽列、示範提示與標記、名單抽屜／側欄、病人列的名單鈕與進度鈕、步驟頁籤、精簡列；
+   病人列（姓名）與底欄保留，底欄內容照 renderBar。setChrome(true) 恢復 */
+function setChrome(on){
+  document.body.classList.toggle('chrome-off',!on); closeDrawer(); closeTopov(); closePop(); setMini(false);
+  if(on&&miniIO){ const el=$('#ctx'); miniIO.unobserve(el); miniIO.observe(el); }   // 重新判斷病人列在不在畫面上
+}
+
+/* ---------- 示範提示列 ---------- */
+const DEMO_FULL='門診流程使用院方提供的 3 位真實個案資料，已去識別化（以個案 A/B/C 代稱）；住院流程使用虛構的 ICU 管灌個案 D（院方尚未提供住院資料）。未連上院內模型時，AI 文字為模擬內容；熱量、蛋白質係數為暫定值。在名單（病人列的「名單」鈕；桌機在左側）可切換住院／門診流程。';
+const demoPop = () => `<span class="pt">示範環境說明</span>${DEMO_FULL}`;
+function setDemoNote(closed){
+  $('#demo-note').hidden=closed; $('#demo-mark').hidden=!closed;
+  try{ if(closed) sessionStorage.setItem('demoNoteClosed','1'); else sessionStorage.removeItem('demoNoteClosed'); }catch(_){}
+}
+
+/* ---------- 虛擬鍵盤：可視高度比視窗少 150px 以上就判定開啟 → 藏底欄、聚焦欄位捲到中間 ---------- */
+const VV=window.visualViewport;
+function kbSync(){
+  if(!VV) return; const open=window.innerHeight-VV.height*VV.scale>150;
+  if(open===document.body.classList.contains('kb-open')) return;
+  document.body.classList.toggle('kb-open',open);
+  if(open){ const a=document.activeElement; if(a&&a.matches('input,textarea,select,[contenteditable]')) setTimeout(()=>a.scrollIntoView({block:'center'}),60); }
+}
+VV?.addEventListener('resize',kbSync);
+/* textarea 最小 120，隨內容長高到 320（之後內部捲動） */
+function autosize(t){ t.style.height='auto'; t.style.height=`${Math.min(320,Math.max(120,t.scrollHeight+3))}px`; }
+
+/* ---------- 切步驟的捲動：第一次進入停在該步驟內容頂端；回到看過的步驟恢復上次位置；換病人或換住院／門診時清掉 ---------- */
+const tabPos={};
+const posKey = t => `${mode}:${cur}:${t}`;
+function clearTabPos(){ for(const k of Object.keys(tabPos)) delete tabPos[k]; }
+/* 內容頂端扣掉精簡列 56＋12（同 scroll-padding-top 68） */
+function contentTop(){ const b=$('#tbody'); return b?Math.max(0,Math.round(b.getBoundingClientRect().top+window.scrollY-68)):0; }
+function goTab(t, {restore=true}={}){
+  if(view!=='care') return;
+  tabPos[posKey(tab)]=window.scrollY;
+  const k=posKey(t), back=restore&&t!==tab&&(k in tabPos);
+  tab=t; render();
+  if(back) window.scrollTo(0,tabPos[k]);
+  else { const top=contentTop(); if(window.scrollY>top) window.scrollTo(0,top); }   // 已在內容頂端之上（看得到頁籤）就不動
+}
+
+let careY=0;   // 進歷史紀錄前的捲動位置，回來時還原
 function render(){
-  const hv=$('#hview'), wr=document.querySelector('main.wrap'), h=view==='history';
-  $('#vt-care').classList.toggle('on',!h); $('#vt-hist').classList.toggle('on',h);
+  closePop(); closeTopov();
+  const hv=$('#hview'), wr=$('main.wrap'), h=view==='history', nh=$('#nv-hist');
+  nh.classList.toggle('on',h); nh.setAttribute('aria-pressed',String(h));
   wr.style.display=h?'none':''; hv.style.display=h?'block':'none'; $('#bar').style.display=h?'none':'';
-  if(h){ const y=window.scrollY; hv.innerHTML=historyHTML(); drawQR(); window.scrollTo(0,y); return; }
+  if(h){ setMini(false); closeDrawer(); const y=window.scrollY; hv.innerHTML=historyHTML(); drawQR(); window.scrollTo(0,y); return; }
   fixCur(); const c=DATA[cur], st=S(c), x=derive(c,st);
   const y=window.scrollY;
-  $('#lcol').innerHTML=renderLeft(c,st,x);
-  $('#rcol').innerHTML=renderRight(c,st,x);
-  renderBar(c,st,x);
+  $('#lcol').innerHTML=renderDrawer(c,st,x);
+  $('#ctx').innerHTML=renderCtx(c,st,x);
+  $('#steps').innerHTML=renderSteps(st);
+  $('#tbody').innerHTML=renderBody(c,st,x);
+  renderBar(c,st,x); renderMini(c,st,x);
+  $('#tbody').querySelectorAll('textarea').forEach(autosize);
   drawQR(); initSig(st);
   window.scrollTo(0,y);
   if(mode==='ipd' && tab==='visit' && !st.ai1Played && st.f1!=='done' && !busy){ st.ai1Played=true; runVisitGen(c,st,'AI 於訪視前產生營養師訪視紀錄草稿'); }
@@ -1969,7 +2200,7 @@ function render(){
 let busy=false, skipAnim=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,skipAnim?0:ms));
 async function aiWork(host, title, steps){
-  host.innerHTML=`<div class="aiwork"><div class="aw-h"><span class="aw-orb">${ic('sparkles')}</span><div><b>${title}</b><small class="aw-t">模型判讀中…</small></div><button class="pend" data-act="skip">略過動畫</button></div>
+  host.innerHTML=`<div class="aiwork"><div class="aw-h"><span class="aw-orb">${ic('sparkles')}</span><div><b>${title}</b><small class="aw-t">模型判讀中…</small></div><button class="btn" data-act="skip">略過動畫</button></div>
     <div class="aw-bar"><i></i></div><ol class="aw-steps">${steps.map(([l])=>`<li><span class="aw-s"></span><div><b>${l}</b><small></small></div></li>`).join('')}</ol></div>`;
   const lis=host.querySelectorAll('.aw-steps li'), bar=host.querySelector('.aw-bar i');
   for(let i=0;i<steps.length;i++){
@@ -2060,7 +2291,7 @@ async function runMerge(c, st){
   if(DATA[cur]===c && mode==='ipd' && tab==='visit'){ render(); toast(src==='llm'||DEMO?'已整合成訪視紀錄，請確認':fallbackMsg(src)); }
 }
 async function runFlyerGen(c, st){
-  busy=true; skipAnim=false; st.generating=true; tab='flyer'; render(); window.scrollTo({top:0,behavior:'smooth'});
+  busy=true; skipAnim=false; st.generating=true; goTab('flyer',{restore:false});
   await aiWork($('#aihost'),'AI 產生衛教單張',flyerSteps(c,st,derive(c,st)));
   $('#aihost .aw-t').textContent='完成'; $('#aihost .aiwork').classList.add('done');
   await sleep(500);
@@ -2069,31 +2300,52 @@ async function runFlyerGen(c, st){
 }
 
 const rdName=()=>($('#rd')?.value||'營養師').trim();
-function openModal(html){ const m=$('#mask'); m.innerHTML=`<div class="modal">${html}</div>`; m.classList.add('on'); }
-function closeModal(){ $('#mask').classList.remove('on'); $('#mask').innerHTML=''; }
+function openModal(html){ const m=$('#mask'); m.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  m.querySelector('.mh')?.insertAdjacentHTML('beforeend',`<button class="icb" data-act="close" aria-label="關閉">${ic('x')}</button>`); m.classList.add('on'); }
+function closeModal(){ const m=$('#mask'); if(!m) return; m.classList.remove('on'); m.innerHTML=''; }
 /* AI 重新產生會整段取代營養師手改過的文字 → 先確認 */
 function confirmOverwrite(go, what, verb){
   openModal(`<div class="mh">${ic('alert')}${what}已手動修改過</div><div class="mb">
     <p style="margin-top:0">${verb}會用 AI 新產生的內容取代目前的文字，你的修改將會消失，無法復原。</p>
-    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="${go}">${ic('refresh','sm')}仍要${verb}</button></div></div>`); }
+    <div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn" data-act="close">取消</button><button class="btn pri" data-act="${go}">${ic('refresh','sm')}仍要${verb}</button></div></div>`); }
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),1800); }
-function goTab(t){ tab=t; render(); window.scrollTo({top:0,behavior:'smooth'}); }
 
 /* ---------- 事件 ---------- */
 /* 文字框打完字直接點按鈕時：按下滑鼠 → 文字框 change → render() 換掉按鈕 → 這一下 click 落空（要點第二次）。
    按在按鈕上時先不 render，等 click 處理完再補（click 已自行重繪或開始 AI 產生時就不補） */
 let actDown=false, textRenderPending=false;
+const FRAME_ACTS=['drawer','drawer-close','prog','stepmenu','topov','demo-detail','demo-close','demo-mark'];
 document.addEventListener('pointerdown', e=>{ actDown=!!e.target.closest('[data-act]'); }, true);
 document.addEventListener('pointerup', ()=>{ setTimeout(()=>{ actDown=false;
   if(textRenderPending){ textRenderPending=false; if(!busy) render(); } }, 0); }, true);
 document.addEventListener('click', e=>{
-  const b=e.target.closest('[data-act]'); if(!b) { if(e.target===$('#mask')) closeModal(); return; }
+  const b=e.target.closest('[data-act]');
+  if(popFor && !e.target.closest('#pop') && b!==popFor) closePop();
+  if(topovOn && !e.target.closest('#topov') && !e.target.closest('#pop') && !e.target.closest('.mexp')) closeTopov();
+  if(!b) { if(e.target===$('#mask')) closeModal(); return; }
   const c=DATA[cur], st=S(c), act=b.dataset.act, opd=mode==='opd';
   if(act==='skip'){ skipAnim=true; return; }
-  if(act==='view'){ e.preventDefault(); view=b.dataset.v; hist.sel=null; render(); window.scrollTo(0,0); return; }
+  if(act==='view'){ e.preventDefault(); let v=b.dataset.v; if(b.id==='nv-hist'&&view==='history') v='care';   // 再點一次「歷史紀錄」回照護紀錄
+    if(v==='history'&&view!=='history') careY=window.scrollY;
+    const back=v==='care'&&view==='history'; view=v; hist.sel=null; render(); window.scrollTo(0,back?careY:0); return; }
+  // 框架動作（不重繪內容，AI 產生中也能用）。剛改完文字框時先補上延後的重繪，免得 pointerup 後的重繪把剛開的面板關掉
+  if(FRAME_ACTS.includes(act)&&textRenderPending&&!busy){ textRenderPending=false; render(); }
+  const anchor=b.isConnected?b:act==='prog'?$('#ctx .progbtn'):act==='stepmenu'?$('#mini .mchip'):b;
+  if(act==='drawer'){ document.body.classList.contains('drawer-open')?closeDrawer(true):openDrawer(); return; }
+  if(act==='drawer-close'){ closeDrawer(true); return; }
+  if(act==='prog'){ togglePop(anchor,`<span class="pt" style="color:var(--s700)">個案 ${c.code} 本次進度</span>${progress(st)}`); return; }
+  if(act==='stepmenu'){ togglePop(anchor,stepMenu(st),'al'); return; }
+  if(act==='topov'){ topovOn?closeTopov():openTopov(); return; }
+  if(act==='demo-detail'){ togglePop(b,demoPop(),'demo'); return; }
+  if(act==='demo-close'){ closePop(); setDemoNote(true); return; }
+  if(act==='demo-mark'){ setDemoNote(false); openPop($('#demo-detail'),demoPop(),'demo'); return; }
   if(busy) return;
-  if(act==='pick'){ cur=+b.dataset.i; render(); window.scrollTo(0,0); }
-  else if(act==='mode'){ if(mode!==b.dataset.m){ mode=b.dataset.m; tab=TAB0[mode];
+  if(b.getAttribute('aria-disabled')==='true'){ if(b.dataset.jump) jumpTo(b.dataset.jump); return; }   // 停用的按鈕：跳到第一個待填欄位
+  if(act==='jump'){ closePop(); jumpTo(b.dataset.jump); return; }
+  if(act==='step'){ const w=b.closest('.stepper'), inp=w.querySelector('input'), s=+w.dataset.step, mn=+w.dataset.min;
+    inp.value=String(r1(Math.max(mn,(parseFloat(inp.value)||0)+(+b.dataset.d)*s))); inp.dispatchEvent(new Event('change',{bubbles:true})); return; }
+  if(act==='pick'){ closeDrawer(); if(cur!==+b.dataset.i){ cur=+b.dataset.i; clearTabPos(); render(); window.scrollTo(0,0); } }
+  else if(act==='mode'){ if(mode!==b.dataset.m){ mode=b.dataset.m; tab=TAB0[mode]; clearTabPos();
       try{ const u=new URL(location.href); if(mode==='opd') u.searchParams.set('mode','opd'); else u.searchParams.delete('mode'); u.searchParams.delete('tab'); history.replaceState(null,'',u); }catch(_){}
       render(); window.scrollTo(0,0); } }
   else if(act==='tab'){ goTab(b.dataset.t); }
@@ -2112,8 +2364,8 @@ document.addEventListener('click', e=>{
       tab='orec'; }
     else { const d=c.ipd.demo; if(isTube(c)&&!st.supps.recall.length) st.supps.recall=clone(c.ipd.intakeDemo);
       if(!st.seen.trim()) st.seen=d.seen; if(!st.advice.trim()) st.advice=d.advice; st.kcal=d.kcal; st.protein=d.protein;
-      const ss=ncpS(c,st,derive(c,st)); st.ncp=d.ncp.map(([cat,P,E,si])=>({cat,P,E,S:ss[si]})); if(tab==='input') tab='visit'; }
-    render(); }
+      const ss=ncpS(c,st,derive(c,st)); st.ncp=d.ncp.map(([cat,P,E,si])=>({cat,P,E,S:ss[si]})); }
+    if(!opd&&tab==='input') goTab('visit'); else render(); }
   else if(act==='replan'){ replanNow(c,st); render(); toast(st.supps.plan.length?'已先扣除營養品，再依目標重新分配':'已依目標熱量與蛋白質重新分配'); }
   else if(act==='supp-add'){ const k=b.dataset.k; st.supps[k].push({id:SUPPS[0].id,n:1}); if(k==='plan') replanNow(c,st); render(); if(k==='plan') toast('已扣除營養品熱量與蛋白質，重新分配六大類份數'); }
   else if(act==='supp-del'){ const k=b.dataset.k; st.supps[k].splice(+b.dataset.i,1); if(k==='plan') replanNow(c,st); render(); }
@@ -2121,12 +2373,12 @@ document.addEventListener('click', e=>{
     openModal(`<div class="mh">${ic('db')}${LABN[k]||k} · 歷史報告（${rs.length} 筆）</div><div class="mb">${chart(rs,{color:'#0f766e'})}
       <div class="labscroll"><table class="labtbl"><thead><tr><th>檢驗日期</th><th>數值</th></tr></thead><tbody>${asc.map(r=>`<tr><td>${roc(r.date)}</td><td><b>${r.value}</b></td></tr>`).join('')}</tbody></table></div>
       <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" data-act="close">關閉</button></div></div>`); }
-  else if(act==='confirm1'){ st.f1='done'; st.f1At=nowRoc(); tab=opd?'orec':'visit'; render(); toast(opd?'門診營養紀錄已完成':'訪視紀錄已確認並更新 HIS'); }
+  else if(act==='confirm1'){ st.f1='done'; st.f1At=nowRoc(); const t1=opd?'orec':'visit'; if(tab!==t1) goTab(t1); else render(); toast(opd?'門診營養紀錄已完成':'訪視紀錄已確認並更新 HIS'); }
   else if(act==='unconfirm1'){ if(opd&&st.f2==='saved') return; if(!opd) HIST_LIVE.delete(`live-ipd-${c.code}`); st.f1=opd?'todo':'his'; if(st.f2==='saved'||st.f2==='review'){ st.f2='draft'; st.savedAt=null; st.sig=null; st.sigDraft=null; } render(); }
   else if(act==='gen2'){ runFlyerGen(c,st); }
   else if(act==='hide'){ st.flyer.on[b.dataset.f]=false; render(); }
   else if(act==='show'){ st.flyer.on[b.dataset.f]=true; render(); }
-  else if(act==='stash'){ st.stashAt=nowRoc(); upsertHist(c,st,'暫存','opd'); render(); toast('已暫存，可從左側名單查詢目前狀態（未寫回 HIS）'); }
+  else if(act==='stash'){ st.stashAt=nowRoc(); upsertHist(c,st,'暫存','opd'); render(); toast('已暫存，可從名單查詢目前狀態（未寫回 HIS）'); }
   else if(act==='carry'){ const lv=lastVisit(c); st.life=clone(lv.life);
     const EDU2INT={'飲食衛教':'飲食原則指導','認識糖尿病':'糖尿病','低血糖護理衛教':'低血糖處理'}; const m=[...new Set(lv.edu_items.map(e=>EDU2INT[e]).filter(Boolean))]; st.interv=[...new Set([...st.interv,...m])]; st.carried=true;
     render(); toast(`已帶入 ${roc(lv.date)} 衛教中心紀錄：生活習慣、介入措施 ${m.length} 項`); }
@@ -2136,13 +2388,13 @@ document.addEventListener('click', e=>{
   else if(act==='hback'){ hist.sel=null; render(); }
   else if(act==='htab'){ hist.tab=b.dataset.t; render(); }
   else if(act==='hcontinue'){ const r=HIST_LIVE.get(b.dataset.id); if(!r) return; cur=DATA.findIndex(q=>q.code===r.code); mode=r.kind;
-    const s2=S(DATA[cur]); tab=s2.f2==='review'?'sign':s2.f2!=='none'?'flyer':'orec'; view='care'; render(); window.scrollTo(0,0); }
+    const s2=S(DATA[cur]); tab=s2.f2==='review'?'sign':s2.f2!=='none'?'flyer':'orec'; view='care'; clearTabPos(); render(); window.scrollTo(0,0); }
   else if(act==='hcarry'){ const r=histRows().find(q=>q.id===b.dataset.id); if(!r) return; const cc=DATA.find(q=>q.code===r.code);
     const src=r.src==='live'?r.snap:seedFull(cc); mode=r.kind; cur=DATA.indexOf(cc); const t=S(cc);
     if(t.f2==='saved'){ toast('本次紀錄已存檔，無法覆蓋；請先選其他個案'); return; }
     Object.assign(t,{ncp:clone(src.ncp),kcal:src.kcal,protein:src.protein,meals:src.meals,plan:clone(src.plan),wBasis:src.wBasis,useMilk:src.useMilk,supps:{recall:t.supps.recall,plan:clone(src.supps.plan)}});
     if(r.kind==='opd'){ t.life=clone(src.life); t.interv=[...src.interv]; t.carried=true; }
-    view='care'; tab=r.kind==='opd'?'orec':'input'; render(); window.scrollTo(0,0); toast('已帶入該次紀錄的建議攝取量、營養診斷與介入措施，可再修改'); }
+    view='care'; tab=r.kind==='opd'?'orec':'input'; clearTabPos(); render(); window.scrollTo(0,0); toast('已帶入該次紀錄的建議攝取量、營養診斷與介入措施，可再修改'); }
   else if(act==='pd-add'){ st.extra.pdRows.push({type:PD_TYPES[0],vol:''}); render(); }
   else if(act==='pd-del'){ st.extra.pdRows.splice(+b.dataset.i,1); render(); }
   else if(act==='ncp-add'){ st.ncp.push({cat:'',P:'',E:'',S:''}); render(); }
@@ -2165,7 +2417,7 @@ document.addEventListener('change', e=>{
   if(k==='hf'){ hist[el.dataset.f]=el.value; render(); return; }
   const c=DATA[cur], st=S(c);
   if(k==='set'){ const f=el.dataset.f; let v=el.value;
-    if('num' in el.dataset || /^extra\.pg\.(intake|act)$/.test(f)) v=v===''?null:+v;
+    if('num' in el.dataset || /^extra\.pg\.(intake|act)$/.test(f)) v=v.trim()===''||isNaN(+v)?null:+v;
     setPath(st,f,v);
     if(/^ncp\.\d+\.cat$/.test(f)) setPath(st,f.replace(/cat$/,'P'),'');
     if(f==='clinic'&&v!=='糖尿病門診') st.dmMode=''; }
@@ -2188,10 +2440,11 @@ document.addEventListener('change', e=>{
 });
 document.addEventListener('input', e=>{
   const el=e.target;
+  if(el.tagName==='TEXTAREA') autosize(el);
   if(el.dataset.kind==='text'){ const st=S(DATA[cur]), f=el.dataset.f; setPath(st,f,el.value);
     if((f==='note1'||f==='note2')&&!st[f+'Edited']){ st[f+'Edited']=true; const tag=el.closest('.fld').querySelector('.aitag'); if(tag){tag.textContent='營養師已修改';tag.classList.add('edited');} }
     if(f==='seen'||'req' in el.dataset) el.classList.toggle('req',!el.value.trim());
-    if(f==='seen'){ const mb=document.querySelector('[data-act=merge1]'); if(mb){ mb.disabled=!el.value.trim(); mb.title=el.value.trim()?'':'請先填寫訪視所見'; } }  // 打字當下就能按，不必等離開欄位
+    if(f==='seen'){ const mb=document.querySelector('[data-act=merge1]'), ok=!!el.value.trim(); if(mb){ mb.setAttribute('aria-disabled',String(!ok)); const w=$('#merge1-why'); if(w) w.hidden=ok; } }  // 打字當下就能按，不必等離開欄位
     const pre=document.querySelector('.hisprev pre'), ch=document.querySelector('.chkhost');
     if(pre||ch){ const c=DATA[cur], x=derive(c,st); if(pre) pre.textContent=hisNote(c,st,x); if(ch) ch.innerHTML=noteChecks(c,st,x); }
     return; }
@@ -2201,7 +2454,9 @@ document.addEventListener('input', e=>{
     else if(id==='out') fl.out[i?'warn':'tip']=v;
     else if(id==='exercise') fl.exercise=v; }
 });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModal(); closePop(); closeTopov(); closeDrawer(true); } });
+/* 精簡列「展開」與浮動面板：一捲動就收回 */
+window.addEventListener('scroll', ()=>{ if(topovOn&&Math.abs(window.scrollY-topovY)>24) closeTopov(); if(popFor) closePop(); }, {passive:true});
 
 /* 病人手機掃描 QR Code 後的單張頁 */
 if(QS.get('view')==='flyer'){
@@ -2213,6 +2468,8 @@ if(QS.get('view')==='flyer'){
   drawQR();
 } else {
   try{ const n=localStorage.getItem('rdName'); if(n) $('#rd').value=n; }catch(_){}
+  let demoClosed=false; try{ demoClosed=sessionStorage.getItem('demoNoteClosed')==='1'; }catch(_){}
+  setDemoNote(demoClosed);
   $('#rd').addEventListener('change',e=>{ try{localStorage.setItem('rdName',e.target.value)}catch(_){} render(); });
   render();
 }
