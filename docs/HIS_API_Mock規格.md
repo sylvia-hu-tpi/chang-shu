@@ -1239,11 +1239,11 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 
 | 目前前端（mock／內嵌） | 之後改接 |
 |---|---|
-| `code/src/data/patientData.ts` 內 `Patient`、`LabRecord`（7 個檢驗：飯前血糖、HbA1c、Cr、eGFR、UACR、總膽固醇、TG） | R1＋R3＋R4＋R5 |
+| `code/src/data/patientData.ts` 內 `Patient`、`LabRecord`（8 個檢驗：飯前血糖、HbA1c、Cr、eGFR、UACR、總膽固醇、TG、UA 尿酸） | R1＋R3＋R4＋R5 |
 | `code/src/lib/educationHistory.ts` 的 `EducationRecord`（目前存 localStorage ＋5 筆種子資料） | W1／W2 與 R6 |
 | `code/src/data/educationTopics.ts`、`assessmentFields.ts` | R14 |
 | `code/src/lib/labReference.ts` 寫死的參考區間 | R3 的 `referenceLow`／`referenceHigh`／`flag` |
-| `code/src/lib/recommendTopics.ts` 規則（HbA1c ≥ 7、eGFR < 90…） | 沿用，輸入改由 R3、R5 提供 |
+| `code/src/lib/aiAnalysis.ts` 的規則模擬（`simulateModel`，HbA1c ≥ 7、eGFR < 90…；取代已刪除的 `recommendTopics.ts`） | 沿用，輸入改由 R3、R5 提供 |
 | `code/demo/nutrition-pipeline/site.template.html` 的 `SUPPS`、`EX`、`LAB_PRI`、`CLINICS`、`PD_TYPES`、`ADM_SAMPLE` | R10、§8.4、R13、§8.1、R12、R16–R23（`ADM_SAMPLE` 的 `pi`／`plan` 已不符院方要求，應改為 R20、R21 的結構） |
 | ⚠️ MVP 腹膜透析、血液透析計算 | 已於 2026-11-20 對齊 HIS：PD 吸收率 65%、平均濃度、總容量 mL；HD 預脫水重量＝透析前 − 透析後（見 W4 `clinicExtra`） |
 | `code/server.ts` 的 `/api/patient/:id`、`/api/session/save` | 轉為呼叫 R1–R5／W1 的後端轉接層（規格書 §6） |
