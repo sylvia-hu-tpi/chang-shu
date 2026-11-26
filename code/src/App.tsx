@@ -43,8 +43,6 @@ const AI_STEP_LABELS = [
   '整理衛教摘要',
 ];
 
-const STATUS_WORD = { high: '偏高', low: '偏低', normal: '正常' } as const;
-
 export default function App() {
   const [patientId, setPatientId] = useState('10010882');
   const [patient, setPatient] = useState<Patient | null>(null);
@@ -59,7 +57,6 @@ export default function App() {
   const lastAutoRef = useRef('');
   const [doneRecord, setDoneRecord] = useState<EducationRecord | null>(null);
   const [completed, setCompleted] = useState(false);
-  const [sessionId, setSessionId] = useState('');
   const [assessments, setAssessments] = useState<Partial<Record<AssessmentFieldId, string>>>({});
   const [nextFocus, setNextFocus] = useState('');
   const [range, setRange] = useState<MonthRange | null>(null); // 已查詢(圖表採用)的區間
@@ -106,7 +103,6 @@ export default function App() {
     setDoneRecord(null);
     lastAutoRef.current = '';
     setRemarks('');
-    setSessionId('');
     setAssessments({});
     setNextFocus('');
     return true;
@@ -289,7 +285,6 @@ export default function App() {
     };
     setSaveWarn(!saveRecord(rec));
     setAllRecords((prev) => [rec, ...prev]);
-    setSessionId(newId);
     setDoneRecord(rec);
     setCompleted(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -309,7 +304,6 @@ export default function App() {
     setPatientSig(null);
     setCompleted(false);
     setDoneRecord(null);
-    setSessionId('');
     setAssessments({});
     setNextFocus('');
     setRemarks('');
