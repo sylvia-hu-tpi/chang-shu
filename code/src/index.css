@@ -96,7 +96,7 @@ body {
   gap: 6px;
   transition: color 0.15s;
 }
-.tab:hover { color: #14532d; }
+@media (hover: hover) { .tab:hover { color: #14532d; } }
 .tab-icon { font-size: 13px; }
 .tab.active {
   color: #14532d;
@@ -131,7 +131,7 @@ body {
   box-shadow: 0 1px 2px rgba(16,24,16,0.03);
   transition: box-shadow 0.15s;
 }
-.chart-card:hover { box-shadow: 0 4px 12px rgba(16,24,16,0.08); }
+@media (hover: hover) { .chart-card:hover { box-shadow: 0 4px 12px rgba(16,24,16,0.08); } }
 .chart-card-header {
   display: flex;
   justify-content: space-between;
@@ -384,7 +384,7 @@ body {
 /* 導覽列：與營養照護紀錄頁一致 */
 .seg { display: flex; align-items: center; background: rgba(2,6,23,.4); border-radius: 12px; padding: 4px; border: 1px solid rgba(4,120,87,.3); box-shadow: inset 0 2px 4px rgba(0,0,0,.05); }
 .seg-item { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; color: #94a3b8; text-decoration: none; transition: .15s; }
-a.seg-item:hover { color: #e2e8f0; }
+@media (hover: hover) { a.seg-item:hover { color: #e2e8f0; } }
 .seg-item.on { background: linear-gradient(to right, #0d9488, #059669); color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
 .seg-ic { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .seg-new { font-size: 9px; font-family: ui-monospace, monospace; background: #34d399; color: #022c22; border-radius: 4px; padding: 0 4px; line-height: 14px; }
@@ -407,7 +407,7 @@ body { font-family: Inter, "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
 .search-row input { padding: 7px 10px; font-size: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
 .search-row input:focus { outline: 2px solid #a7f3d0; border-color: #059669; }
 .search-row button { background: #059669; border-radius: 8px; font-size: 12px; font-weight: 700; padding: 7px 16px; }
-.search-row button:hover { background: #047857; }
+@media (hover: hover) { .search-row button:hover { background: #047857; } }
 .hint { color: #64748b; }
 .imported-banner { color: #047857; background: #ecfdf5; border-color: #a7f3d0; border-radius: 8px; }
 
@@ -428,7 +428,7 @@ body { font-family: Inter, "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
 .content-panel { padding: 0; overflow: hidden; }
 .content-panel .tabs { background: #f8fafc; border-bottom: 1px solid #e2e8f0; margin: 0; padding: 0 24px; gap: 16px; overflow-x: auto; }
 .tab { padding: 14px 4px; font-size: 12px; font-weight: 700; color: #94a3b8; gap: 8px; flex-shrink: 0; border-bottom: 2px solid transparent; }
-.tab:hover { color: #475569; }
+@media (hover: hover) { .tab:hover { color: #475569; } }
 .tab.active { color: #065f46; border-bottom-color: #059669; }
 .tab-ic { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tab-body { padding: 24px; }
@@ -448,7 +448,7 @@ body { font-family: Inter, "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
 .status-normal { background: #ecfdf5; color: #047857; }
 .assessment-field, .signature-pad, .writeback-preview { border-color: #e2e8f0; border-radius: 12px; }
 .primary-btn { background: #059669; border-radius: 8px; font-size: 13px; font-weight: 700; }
-.primary-btn:hover:not(:disabled) { background: #047857; }
+@media (hover: hover) { .primary-btn:hover:not(:disabled) { background: #047857; } }
 .link-btn { color: #047857; }
 .range-controls input, .hist-filters input { border-color: #e2e8f0; border-radius: 8px; background: #f8fafc; }
 .hist-table .row-selected { background: #ecfdf5; }
@@ -459,7 +459,7 @@ body { font-family: Inter, "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
 .subtabs { max-width: 1280px; margin: 12px auto 0; padding: 0 24px; }
 .subtabs-in { display: flex; gap: 16px; border-bottom: 1px solid #e2e8f0; }
 .subtabs-in button { background: none; border: none; cursor: pointer; font-family: inherit; padding: 12px 4px; font-size: 12px; font-weight: 700; color: #94a3b8; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: .15s; }
-.subtabs-in button:hover { color: #64748b; }
+@media (hover: hover) { .subtabs-in button:hover { color: #64748b; } }
 .subtabs-in button.on { color: #065f46; border-bottom-color: #059669; }
 .hist-page { max-width: 1280px; margin: 0 auto; padding: 20px 24px 24px; }
 .hist-panel { padding: 0; }
@@ -768,3 +768,101 @@ body { font-family: Inter, "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
 .hist-table { font-size: 17px; }
 .hist-table th, .hist-table td { padding: 16px 10px; }
 .hist-table .link-btn { font-size: 17px; min-height: 44px; padding: 10px 8px; }
+
+/* =====================================================================
+   平板化小修（2026-11，依 decisions.md「衛教中心小修」與全域元件規格）
+   ===================================================================== */
+
+/* 標題列：任何寬度都單行（縮放順序沿用 D1：先藏產品名 → 使用者名稱縮成頭像） */
+.topbar { flex-wrap: nowrap; }
+.brand-block { min-width: 0; flex: 0 1 auto; }
+.brand-logo-badge { flex: none; }
+.subbrand { font-size: 13px; line-height: 1.35; max-width: 150px; }
+.seg { flex: none; }
+.seg-item { min-height: 44px; padding: 0 16px; font-size: 15px; white-space: nowrap; }
+.seg-new { font-size: 13px; line-height: 18px; }
+.topbar-right { flex: none; }
+.user-badge { display: flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 15px; white-space: nowrap; }
+.user-avatar { display: none; }
+.topbar-status { font-size: 13px; white-space: nowrap; padding: 6px 10px; }
+@media (min-width: 1280px) { .subbrand { max-width: none; } }
+@media (max-width: 1023px) { .subbrand { display: none; } }
+/* 掃碼唯讀頁的標題列只有品牌，維持原樣顯示產品名 */
+.viewer-topbar .subbrand { display: block; max-width: none; font-size: 13px; }
+@media (max-width: 899px) {
+  .brand-logo-badge { height: 44px; min-width: 0; flex: 0 1 auto; }
+  .brand-logo-badge img { min-width: 0; max-width: 100%; height: 100%; object-fit: contain; }
+  .brand-block { flex: 0 1 auto; }
+  .user-badge { width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 50%; justify-content: center; font-size: 16px; }
+  .user-avatar { display: inline; }
+  .user-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+.brand-logo-badge picture { display: block; height: 100%; }
+/* <744：logo 換成院徽圖示、不縮；邊距與間距收緊；真的放不下（手機）時由 HIS SIMULATED 先截斷 */
+@media (max-width: 743px) {
+  .topbar { padding: 12px 16px; gap: 12px; }
+  .brand-logo-badge { flex: none; }
+  .brand-logo-badge img { width: auto; max-width: none; }
+  .seg-item { padding: 0 12px; }
+  .topbar-right { flex: 0 1 auto; min-width: 0; gap: 8px; }
+  .topbar-status { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .user-badge { flex: none; }
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 小字依全域字級（最小 13、次要 15、內文 16） */
+.placeholder { font-size: 16px; }
+.hint { font-size: 15px; }
+.imported-banner { font-size: 15px; }
+.next-focus-preview { font-size: 16px; }
+.lab-table .en, .chart-title .en, .finding-name .en { font-size: 15px; color: #64748b; }
+.chart-delta .delta-range { font-size: 15px; }
+.chart-delta .delta-tag { font-size: 15px; }
+.ai-sim { font-size: 15px; }
+.section-header-right { font-size: 15px; }
+.fab-chip-text b em { font-size: 15px; }
+.fab-chip-text small { font-size: 15px; }
+.fab-vitals span { font-size: 15px; }
+.fab-dx span { font-size: 15px; }
+.rs-id { font-size: 13px; }
+.rs-info span, .rs-dx span { font-size: 15px; }
+.rs-lab-name small { font-size: 13px; color: #64748b; }
+.rs-lab-value small { font-size: 15px; }
+.rs-lab-ref { font-size: 15px; }
+.rs-link-label { font-size: 15px; }
+.rs-topics small { font-size: 15px; }
+
+/* 懸浮查詢：面板依可用高度限高、可捲動 */
+.fab-panel { overflow-y: auto; overscroll-behavior: contain; }
+
+/* 鍵盤開啟時藏起下方固定的操作列，避免遮住正在輸入的欄位 */
+.kb-open .step-actions { display: none; }
+
+/* 臨時網址：完整顯示、可換行；點一下整段選取 */
+.rs-link { height: auto; min-height: 52px; padding: 12px 14px; line-height: 1.5; word-break: break-all; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+
+/* 歷史紀錄：查看鈕不折字 */
+.hist-table .link-btn { white-space: nowrap; }
+.hist-table th { white-space: nowrap; }
+
+/* 歷史紀錄：直向（<900）篩選改兩欄格線、表格改卡片列 */
+@media (max-width: 899px) {
+  .hist-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; align-items: center; }
+  .hist-filters label { min-width: 0; white-space: nowrap; }
+  .hist-filters label input { flex: 1 1 auto; min-width: 0; width: 100%; }
+  .hist-filters .hist-f-id { grid-column: 1 / -1; }
+  .hist-filters .primary-btn { justify-self: stretch; }
+  .hist-filters .link-btn { justify-self: start; min-height: 48px; }
+
+  .hist-table, .hist-table tbody { display: block; width: 100%; }
+  .hist-table thead { display: none; }
+  .hist-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px 16px; align-items: center; padding: 16px 8px; border-bottom: 1px solid #f0f0f0; }
+  .hist-table th, .hist-table td { padding: 0; border-bottom: none; }
+  .hist-table td { min-width: 0; }
+  .hist-table td::before { content: attr(data-label); display: block; font-size: 15px; color: #64748b; margin-bottom: 2px; }
+  .hist-table td.hist-act { grid-column: 4; grid-row: 1 / span 2; }
+  .hist-table td.hist-act::before { content: none; }
+  .hist-table td.hist-act .link-btn { min-height: 48px; padding: 12px 16px; }
+}

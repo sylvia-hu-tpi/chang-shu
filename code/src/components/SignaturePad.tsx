@@ -8,6 +8,9 @@ interface Props {
   onChange: (dataUrl: string | null) => void;
 }
 
+type Pt = { x: number; y: number };
+const MAX_BITMAP_W = 2048; // 位圖寬度上限：高 DPR 裝置也不讓簽名圖過大（紀錄存在 localStorage）
+
 // 簽名卡：點擊後跳出簽名視窗，按「確定」才把簽名圖帶回卡片。
 export default function SignaturePad({ label, value, onChange }: Props) {
   const [open, setOpen] = useState(false);
@@ -52,6 +55,8 @@ function SignatureDialog({
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawing = useRef(false);
+  // 筆跡以 0–1 的比例座標保存：位圖尺寸改變（旋轉、視窗縮放）時可等比重畫，不變形
+  const strokes = useRef<Pt[][]>([]);
   const [hasInk, setHasInk] = useState(false);
 
   useEffect(() => {
@@ -60,34 +65,83 @@ function SignatureDialog({
     return () => window.removeEventListener('keydown', onKey);
   }, [onCancel]);
 
-  function getPos(e: React.PointerEvent<HTMLCanvasElement>) {
+  // 位圖 = 畫布內容框（不含邊框）的 CSS 尺寸 × devicePixelRatio；寬高同一倍率，筆跡與輸出圖不變形
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const fit = () => {
+      const cssW = canvas.clientWidth;
+      const cssH = canvas.clientHeight;
+      if (!cssW || !cssH) return;
+      const scale = Math.min(window.devicePixelRatio || 1, MAX_BITMAP_W / cssW);
+      const w = Math.max(1, Math.round(cssW * scale));
+      const h = Math.max(1, Math.round(cssH * scale));
+      if (canvas.width === w && canvas.height === h) return;
+      canvas.width = w;
+      canvas.height = h;
+      redraw();
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(canvas);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function setupPen(ctx: CanvasRenderingContext2D, w: number) {
+    ctx.strokeStyle = '#14532d';
+    // 筆寬隨位圖寬度等比（原本 1000px 寬用 4px），任何解析度看起來粗細一致
+    ctx.lineWidth = (4 * w) / 1000;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+  }
+
+  function redraw() {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d')!;
+    const { width: w, height: h } = canvas;
+    ctx.clearRect(0, 0, w, h);
+    setupPen(ctx, w);
+    for (const line of strokes.current) {
+      if (line.length < 2) continue; // 只點一下沒移動不算筆跡（與即時繪製一致）
+      ctx.beginPath();
+      ctx.moveTo(line[0].x * w, line[0].y * h);
+      for (let i = 1; i < line.length; i++) ctx.lineTo(line[i].x * w, line[i].y * h);
+      ctx.stroke();
+    }
+  }
+
+  // 指標位置換算成比例座標（以畫布內容框為準，扣掉邊框）
+  function getPos(e: React.PointerEvent<HTMLCanvasElement>): Pt {
     const canvas = canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
     return {
-      x: ((e.clientX - rect.left) * canvas.width) / rect.width,
-      y: ((e.clientY - rect.top) * canvas.height) / rect.height,
+      x: (e.clientX - rect.left - canvas.clientLeft) / canvas.clientWidth,
+      y: (e.clientY - rect.top - canvas.clientTop) / canvas.clientHeight,
     };
   }
 
   function down(e: React.PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current!;
-    const ctx = canvas.getContext('2d')!;
-    const { x, y } = getPos(e);
-    ctx.beginPath();
-    ctx.moveTo(x, y);
+    strokes.current.push([getPos(e)]);
     drawing.current = true;
     canvas.setPointerCapture(e.pointerId);
   }
 
   function move(e: React.PointerEvent<HTMLCanvasElement>) {
     if (!drawing.current) return;
-    const ctx = canvasRef.current!.getContext('2d')!;
-    const { x, y } = getPos(e);
-    ctx.strokeStyle = '#14532d';
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineTo(x, y);
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext('2d')!;
+    const line = strokes.current[strokes.current.length - 1];
+    const prev = line[line.length - 1];
+    const p = getPos(e);
+    line.push(p);
+    const { width: w, height: h } = canvas;
+    setupPen(ctx, w);
+    ctx.beginPath();
+    ctx.moveTo(prev.x * w, prev.y * h);
+    ctx.lineTo(p.x * w, p.y * h);
     ctx.stroke();
     setHasInk(true);
   }
@@ -98,6 +152,7 @@ function SignatureDialog({
 
   function clear() {
     const canvas = canvasRef.current!;
+    strokes.current = [];
     canvas.getContext('2d')!.clearRect(0, 0, canvas.width, canvas.height);
     setHasInk(false);
   }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import logoFull from './assets/logo-full.png';
+import logoMark from './assets/logo.png';
 import { mockPatients } from './data/patientData';
 import { EDUCATION_TOPICS, EducationTopicId } from './data/educationTopics';
 import { evaluateLab } from './lib/labReference';
@@ -14,6 +15,7 @@ import RecordSheet from './components/RecordSheet';
 import { ensureSnapshot } from './lib/recordSnapshot';
 import { buildAutoRemarks, mergeAuto } from './lib/remarks';
 import { Patient } from './types';
+import useKeyboardOpen from './lib/useKeyboardOpen';
 
 function statusLabel(status: 'normal' | 'high' | 'low') {
   if (status === 'high') return { text: '偏高', cls: 'status-high' };
@@ -76,6 +78,7 @@ export default function App() {
   const [saveWarn, setSaveWarn] = useState(false);
   // 病患掃 QR 碼開啟的唯讀衛教紀錄（?view-summary=紀錄編號）
   const viewSummaryId = useMemo(() => new URLSearchParams(window.location.search).get('view-summary'), []);
+  const keyboardOpen = useKeyboardOpen();
 
   function runSearch(id: string): boolean {
     const found = mockPatients.find((p) => p.id === id.trim());
@@ -323,7 +326,7 @@ export default function App() {
     const rec = allRecords.find((r) => r.id === viewSummaryId);
     return (
       <div className="page">
-        <header className="topbar">
+        <header className="topbar viewer-topbar">
           <div className="brand-block">
             <span className="brand-logo-badge">
               <img src={logoFull} alt="彰化秀傳紀念醫院" />
@@ -345,11 +348,15 @@ export default function App() {
   }
 
   return (
-    <div className="page">
+    <div className={keyboardOpen ? 'page kb-open' : 'page'}>
       <header className="topbar">
         <div className="brand-block">
           <span className="brand-logo-badge">
-            <img src={logoFull} alt="彰化秀傳紀念醫院" />
+            {/* 窄於 744 時改用只有院徽的版本，標題列放得下且看得出來 */}
+            <picture>
+              <source media="(max-width: 743px)" srcSet={logoMark} />
+              <img src={logoFull} alt="彰化秀傳紀念醫院" />
+            </picture>
           </span>
           <div className="subbrand">AI 智慧個人化衛教與臨床營養照護平台</div>
         </div>
@@ -371,7 +378,10 @@ export default function App() {
           </a>
         </nav>
         <div className="topbar-right">
-          <div className="user-badge">陳美倫 衛教師</div>
+          <div className="user-badge">
+            <span className="user-avatar" aria-hidden="true">陳</span>
+            <span className="user-name">陳美倫 衛教師</span>
+          </div>
           <div className="topbar-status">
             <span className="status-dot" />
             HIS SIMULATED
@@ -403,9 +413,13 @@ export default function App() {
             <div className="tab-body hist-body">
                 <h2>衛教紀錄查詢</h2>
                 <div className="hist-filters">
-                  <label>
+                  <label className="hist-f-id">
                     病歷號碼
                     <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      enterKeyHint="search"
                       value={hq.patientId}
                       onChange={(e) => setHq({ ...hq, patientId: e.target.value })}
                       onKeyDown={(e) => e.key === 'Enter' && runHistorySearch()}
@@ -446,19 +460,19 @@ export default function App() {
                           <th>衛教師</th>
                           <th>衛教主題</th>
                           <th>簽名</th>
-                          <th></th>
+                          <th><span className="sr-only">操作</span></th>
                         </tr>
                       </thead>
                       <tbody>
                         {hResults.map((r) => (
                           <tr key={r.id} className={hSelected?.id === r.id ? 'row-selected' : ''}>
-                            <td>{r.date} {r.time}</td>
-                            <td>{r.patientId}</td>
-                            <td>{r.patientName}</td>
-                            <td>{r.educator}</td>
-                            <td>{r.topics.length} 項</td>
-                            <td>{r.id.startsWith('sess_seed') || (r.educatorSig && r.patientSig) ? '✓ 雙方已簽' : '—'}</td>
-                            <td>
+                            <td data-label="衛教日期">{r.date} {r.time}</td>
+                            <td data-label="病歷號碼">{r.patientId}</td>
+                            <td data-label="姓名">{r.patientName}</td>
+                            <td data-label="衛教師">{r.educator}</td>
+                            <td data-label="衛教主題">{r.topics.length} 項</td>
+                            <td data-label="簽名">{r.id.startsWith('sess_seed') || (r.educatorSig && r.patientSig) ? '✓ 雙方已簽' : '—'}</td>
+                            <td className="hist-act">
                               <button className="link-btn" onClick={() => setHSelected(r)}>查看</button>
                             </td>
                           </tr>
@@ -500,6 +514,8 @@ export default function App() {
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
               placeholder="輸入病歷號碼"
               inputMode="numeric"
+              pattern="[0-9]*"
+              enterKeyHint="search"
             />
             <button onClick={() => handleSearch()}>查詢病患</button>
           </div>
@@ -862,7 +878,8 @@ export default function App() {
         </section>
       </main>
       )}
-      {view === 'care' && patient && (
+      {/* 完成頁（衛教紀錄單）不顯示懸浮查詢：換下一位改用「完成，開始下一位病患」 */}
+      {view === 'care' && patient && !(tab === 'signoff' && doneRecord) && (
         <FloatingSearch
           patient={patient}
           inputValue={patientId}

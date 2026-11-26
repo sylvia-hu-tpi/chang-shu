@@ -76,7 +76,8 @@ export default function RecordSheet({ record, share }: { record: EducationRecord
           <div className="rs-share-body">
             <div className="rs-share-title">請病患或家屬掃描 QR 碼，在手機查看這份衛教紀錄</div>
             <div className="rs-link-label">臨時網址</div>
-            <input className="rs-link" readOnly value={share.link} onFocus={(e) => e.currentTarget.select()} />
+            {/* 網址完整顯示、可換行（輸入框會截斷）；點一下整段選取，方便複製失敗時手動複製 */}
+            <div className="rs-link">{share.link}</div>
             <div className="rs-share-actions">
               <CopyButton text={share.link} label="複製臨時網址" />
             </div>

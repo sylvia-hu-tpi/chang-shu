@@ -15,37 +15,76 @@ interface Props {
 const POS_KEY = 'csh-search-fab-pos';
 const CHIP_W = 300;
 const CHIP_H = 64;
+const EDGE = 8; // 與視窗邊緣的最小距離
+const PANEL_GAP = 10; // 面板與膠囊的間距（同 CSS .fab-panel 的 calc(100% + 10px)）
 
-function clamp(p: { x: number; y: number }) {
+type Pt = { x: number; y: number };
+type Viewport = { top: number; w: number; h: number };
+
+// 目前看得到的區域（鍵盤開啟時 visualViewport 會變矮）
+function readViewport(): Viewport {
+  const vv = window.visualViewport;
+  if (!vv) return { top: 0, w: window.innerWidth, h: window.innerHeight };
   return {
-    x: Math.min(Math.max(8, p.x), Math.max(8, window.innerWidth - CHIP_W - 8)),
-    y: Math.min(Math.max(8, p.y), Math.max(8, window.innerHeight - CHIP_H - 8)),
+    top: Math.max(0, vv.offsetTop),
+    w: Math.min(window.innerWidth, vv.width),
+    h: Math.min(window.innerHeight, vv.height),
   };
 }
 
-function initialPos() {
+function clamp(p: Pt, vp: Viewport): Pt {
+  return {
+    x: Math.min(Math.max(EDGE, p.x), Math.max(EDGE, vp.w - CHIP_W - EDGE)),
+    y: Math.min(Math.max(vp.top + EDGE, p.y), Math.max(vp.top + EDGE, vp.top + vp.h - CHIP_H - EDGE)),
+  };
+}
+
+const STEP_BAR_H = 89; // 下方固定操作列 .step-actions 的高度（60 按鈕 + 上下內距 28 + 上框線 1）
+
+// 預設位置（使用者沒拖曳過時）：左下角，貼在固定操作列上方 16px（2026-11-26 使用者裁決）。
+// 右下角最常蓋到 radio、略過動畫、簽名框；左下角在流程中多半只有內容文字，操作列左側的「返回」鈕也不會被蓋到。
+// 每次依目前視窗重新計算。
+function defaultPos(vp: Viewport): Pt {
+  return { x: 24, y: vp.top + vp.h - STEP_BAR_H - CHIP_H - 16 };
+}
+
+function loadPref(): Pt | null {
   try {
     const raw = localStorage.getItem(POS_KEY);
-    if (raw) return clamp(JSON.parse(raw));
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    if (typeof p?.x === 'number' && typeof p?.y === 'number') return { x: p.x, y: p.y };
   } catch {
     /* 沒有儲存的位置就用預設 */
   }
-  return clamp({ x: window.innerWidth - CHIP_W - 24, y: window.innerHeight - CHIP_H - 120 });
+  return null;
 }
 
 // 查詢完成後，搜尋改成可拖曳的懸浮元件：點一下展開輸入新的病歷號，拖曳可移動位置。
+// 使用者拖到的位置（pref）另外記住；視窗變矮（鍵盤、分割畫面）時只是暫時夾進可視範圍，
+// 視窗恢復後回到原位，不會被永久推走。
 export default function FloatingSearch({ patient, inputValue, onInputChange, onSearch, error, onClearError }: Props) {
-  const [pos, setPos] = useState(initialPos);
+  const [pref, setPref] = useState<Pt | null>(loadPref);
+  const [vp, setVp] = useState<Viewport>(readViewport);
   const [open, setOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const lastPos = useRef<{ x: number; y: number } | null>(null);
+  const lastPos = useRef<Pt | null>(null);
   const drag = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
+  const pos = clamp(pref ?? defaultPos(vp), vp);
+
   useEffect(() => {
-    const onResize = () => setPos((p) => clamp(p));
+    const onResize = () => setVp(readViewport());
+    const vv = window.visualViewport;
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    vv?.addEventListener('resize', onResize);
+    vv?.addEventListener('scroll', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      vv?.removeEventListener('resize', onResize);
+      vv?.removeEventListener('scroll', onResize);
+    };
   }, []);
 
   useEffect(() => {
@@ -66,9 +105,9 @@ export default function FloatingSearch({ patient, inputValue, onInputChange, onS
       d.moved = true;
       setDragging(true);
     }
-    const next = clamp({ x: d.ox + dx, y: d.oy + dy });
+    const next = clamp({ x: d.ox + dx, y: d.oy + dy }, vp);
     lastPos.current = next;
-    setPos(next);
+    setPref(next);
   }
   function up() {
     const d = drag.current;
@@ -91,8 +130,12 @@ export default function FloatingSearch({ patient, inputValue, onInputChange, onS
     if (onSearch()) setOpen(false);
   }
 
-  const alignRight = pos.x > window.innerWidth / 2;
-  const above = pos.y > window.innerHeight / 2;
+  const alignRight = pos.x + CHIP_W / 2 > vp.w / 2;
+  // 面板往空間大的一側展開，並限制在可視範圍內（橫向＋鍵盤時不再超出視窗頂端）
+  const spaceAbove = pos.y - vp.top - PANEL_GAP - EDGE;
+  const spaceBelow = vp.top + vp.h - (pos.y + CHIP_H) - PANEL_GAP - EDGE;
+  const above = spaceAbove > spaceBelow;
+  const panelMaxH = Math.max(120, above ? spaceAbove : spaceBelow);
 
   return (
     <div className={`fab-search${dragging ? ' dragging' : ''}`} style={{ left: pos.x, top: pos.y }}>
@@ -123,7 +166,10 @@ export default function FloatingSearch({ patient, inputValue, onInputChange, onS
         </svg>
       </button>
       {open && (
-        <div className={`fab-panel${alignRight ? ' right' : ''}${above ? ' above' : ''}`}>
+        <div
+          className={`fab-panel${alignRight ? ' right' : ''}${above ? ' above' : ''}`}
+          style={{ maxHeight: panelMaxH }}
+        >
           <div className="fab-patient">
             <div className="fab-vitals">
               <div><span>身高</span><b>{patient.height} cm</b></div>
@@ -147,6 +193,8 @@ export default function FloatingSearch({ patient, inputValue, onInputChange, onS
               onKeyDown={(e) => e.key === 'Enter' && submit()}
               placeholder="輸入病歷號碼"
               inputMode="numeric"
+              pattern="[0-9]*"
+              enterKeyHint="search"
             />
             <button type="button" onClick={submit}>查詢病患</button>
           </div>

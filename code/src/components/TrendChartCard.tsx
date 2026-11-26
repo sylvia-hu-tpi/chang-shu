@@ -83,17 +83,17 @@ export default function TrendChartCard({ metric, labHistory }: Props) {
             </linearGradient>
           </defs>
           <CartesianGrid stroke="#eef1f0" vertical={false} />
-          <XAxis dataKey="date" tick={{ fontSize: 13 }} stroke="#9ca3af" />
-          <YAxis tick={{ fontSize: 11 }} stroke="#9ca3af" width={50} />
+          <XAxis dataKey="date" tick={{ fontSize: 13, fill: '#64748b' }} stroke="#9ca3af" />
+          <YAxis tick={{ fontSize: 13, fill: '#64748b' }} stroke="#9ca3af" width={50} />
           <Tooltip
             formatter={(value) => [`${value} ${metric.unit}`, metric.labelZh]}
-            contentStyle={{ fontSize: 12, borderRadius: 8 }}
+            contentStyle={{ fontSize: 15, borderRadius: 8 }}
           />
           <ReferenceLine
             y={metric.referenceValue}
             stroke="#dc7c8b"
             strokeDasharray="4 4"
-            label={{ value: metric.referenceLabel, position: 'insideTopLeft', fontSize: 12, fill: '#b3576a' }}
+            label={{ value: metric.referenceLabel, position: 'insideTopLeft', fontSize: 13, fill: '#b3576a' }}
           />
           <Area
             type="monotone"
