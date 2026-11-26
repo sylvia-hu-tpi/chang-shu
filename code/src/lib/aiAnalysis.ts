@@ -228,15 +228,32 @@ function simulateModel(facts: Facts): ModelOutput {
 
   // 高血糖／自我監測
   const sugarHighNow = a1c.latest.value >= 7.0 || fg.latest.value > 130;
-  const sugarHighBefore =
-    a1c.series.some((p) => p.value >= 7.0) || fg.series.some((p) => p.value > 130);
+  const a1cHighBefore = a1c.series.some((p) => p.value >= 7.0);
+  const fgHighBefore = fg.series.some((p) => p.value > 130);
+  const sugarHighBefore = a1cHighBefore || fgHighBefore;
   if (sugarHighNow) {
     add('hyperglycemia', `最新 HbA1c ${a1c.latest.value}% / 飯前血糖 ${fg.latest.value} mg/dL 高於目標值`);
     add('self_monitoring', '血糖控制未達標，需加強自我監測頻率');
     add('self_glucose_adjustment', '血糖控制未達標，需依監測結果調整用藥/飲食');
   } else if (sugarHighBefore) {
-    const peak = a1c.series.reduce((a, b) => (b.value > a.value ? b : a));
-    add('hyperglycemia', `所選區間內 HbA1c 曾達 ${peak.value}%（${peak.date}），目前 ${a1c.latest.value}%，需維持控制`);
+    // 只列實際觸發的指標：HbA1c、飯前血糖，或兩者
+    const peakOf = (series: Point[]) => series.reduce((a, b) => (b.value > a.value ? b : a));
+    const was: string[] = [];
+    if (a1cHighBefore) {
+      const peak = peakOf(a1c.series);
+      was.push(`HbA1c 曾達 ${peak.value}%（${peak.date}）`);
+    }
+    if (fgHighBefore) {
+      const peak = peakOf(fg.series);
+      was.push(`飯前血糖曾達 ${peak.value} mg/dL（${peak.date}）`);
+    }
+    const now =
+      a1cHighBefore && fgHighBefore
+        ? `HbA1c ${a1c.latest.value}%、飯前血糖 ${fg.latest.value} mg/dL`
+        : a1cHighBefore
+          ? `${a1c.latest.value}%`
+          : `${fg.latest.value} mg/dL`;
+    add('hyperglycemia', `所選區間內 ${was.join('、')}，目前 ${now}，需維持控制`);
   }
   if (fg.delta && fg.delta.diff > 0 && (fg.delta.pct ?? 0) >= 10) {
     add('self_monitoring', `區間內飯前血糖由 ${fg.series[0].value} 升至 ${fg.series[fg.series.length - 1].value} mg/dL，建議加強監測`);
@@ -256,7 +273,7 @@ function simulateModel(facts: Facts): ModelOutput {
   }
 
   // 腎臟
-  if (egfr.latest.value < 90 || uacr.latest.value >= 30) {
+  if (egfr.latest.value < 90 || uacr.latest.status === 'high') {
     const trend =
       egfr.delta && egfr.delta.diff < 0
         ? `，區間內 eGFR 由 ${egfr.series[0].value} 降至 ${egfr.series[egfr.series.length - 1].value}`
