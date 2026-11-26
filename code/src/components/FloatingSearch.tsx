@@ -38,6 +38,7 @@ export default function FloatingSearch({ patient, inputValue, onInputChange, onS
   const [pos, setPos] = useState(initialPos);
   const [open, setOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const lastPos = useRef<{ x: number; y: number } | null>(null);
   const drag = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -65,7 +66,9 @@ export default function FloatingSearch({ patient, inputValue, onInputChange, onS
       d.moved = true;
       setDragging(true);
     }
-    setPos(clamp({ x: d.ox + dx, y: d.oy + dy }));
+    const next = clamp({ x: d.ox + dx, y: d.oy + dy });
+    lastPos.current = next;
+    setPos(next);
   }
   function up() {
     const d = drag.current;
@@ -74,7 +77,7 @@ export default function FloatingSearch({ patient, inputValue, onInputChange, onS
     if (d.moved) {
       setDragging(false);
       try {
-        localStorage.setItem(POS_KEY, JSON.stringify(pos));
+        localStorage.setItem(POS_KEY, JSON.stringify(lastPos.current ?? pos));
       } catch {
         /* 不影響使用 */
       }

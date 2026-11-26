@@ -14,6 +14,7 @@ export function ensureSnapshot(rec: EducationRecord): EducationRecord {
   return {
     ...rec,
     snapshot: {
+      illustrative: true,
       age: p.age,
       gender: p.gender,
       height: p.height,
