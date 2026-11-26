@@ -10,8 +10,10 @@ export interface RecordSnapshot {
   bmi: number;
   diagnosis: string;
   labDate: string;
-  /** 舊紀錄沒有完成當下的快照，顯示時以病患現況補上（年齡／體重／BMI 非當時數值）；真實紀錄不帶此旗標 */
+  /** 種子（示範）紀錄沒有完成當下的快照，顯示時以病患現況補上，屬示意值；真實紀錄不帶此旗標 */
   illustrative?: boolean;
+  /** 非種子的舊紀錄缺快照，顯示時以目前病患資料補上（非當時數值）；真實紀錄不帶此旗標 */
+  backfilled?: boolean;
   labs: { labelZh: string; labelEn: string; value: number; unit: string; reference: string; status: 'normal' | 'high' | 'low' }[];
 }
 

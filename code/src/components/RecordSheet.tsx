@@ -90,6 +90,9 @@ export default function RecordSheet({ record, share }: { record: EducationRecord
         {s?.illustrative && (
           <p className="hint">示意資料：這是示範用的舊紀錄，年齡、體重、BMI 與檢驗數據為補上的示意值，並非當次衛教當下的實際數據。</p>
         )}
+        {s?.backfilled && (
+          <p className="hint">這筆舊紀錄沒有當時的快照，以下病患資料為目前資料。</p>
+        )}
         <div className="rs-info">
           <div><span>姓名</span><b>{record.patientName}</b></div>
           <div><span>病歷號</span><b>{record.patientId}</b></div>

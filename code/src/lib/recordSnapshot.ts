@@ -14,7 +14,7 @@ export function ensureSnapshot(rec: EducationRecord): EducationRecord {
   return {
     ...rec,
     snapshot: {
-      illustrative: true,
+      ...(rec.id.startsWith('sess_seed') ? { illustrative: true } : { backfilled: true }),
       age: p.age,
       gender: p.gender,
       height: p.height,
