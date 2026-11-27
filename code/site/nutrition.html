@@ -61,14 +61,15 @@ svg.ic.sm{width:14px;height:14px}
 .nav-hist span{display:none}
 .nav-hist.on{background:var(--em50);color:var(--em800);border-color:var(--em50)}
 .demo-mark{height:44px;padding:0 12px;border-radius:22px;border:0;display:inline-flex;align-items:center;gap:6px;background:var(--am100);color:var(--am800);font-size:15px;font-weight:700}
+@media (max-width:599.98px){.seg a{padding:0 10px}.seg a svg.ic{display:none}.demo-mark{width:44px;padding:0;justify-content:center}.demo-mark span{display:none}.nav-r{gap:8px}}
 .nav-user{display:none;align-items:center;gap:6px;color:var(--em200)}
 .nav-user svg.ic{display:none;width:20px;height:20px}
-.nav-user input{height:44px;background:rgba(19,78,74,.4);border:1px solid var(--te700);border-radius:10px;padding:0 10px;font-size:16px;color:#fff;width:116px;font-weight:600;text-align:center}
-.nav-user input:focus{outline:none;border-color:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.3)}
+.nav-user input{height:44px;background:rgba(19,78,74,.4);border:1px solid var(--te700);border-radius:10px;padding:0 6px;font-size:14px;color:#fff;width:116px;font-weight:600;text-align:center;text-overflow:ellipsis;transition:width .15s}
+.nav-user input:focus{width:150px;font-size:16px;outline:none;border-color:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.3)}
 .his{display:none;padding:2px 10px;background:rgba(2,44,34,.4);border:1px solid rgba(4,120,87,.3);border-radius:6px;font-size:13px;color:var(--em300);font-family:var(--font-mono);text-transform:uppercase}
 @media (min-width:600px){.nav-hist span{display:inline}.nav-user{display:flex}}
-@media (min-width:900px){.brand{display:flex}.seg a .new{display:inline}.nav-user svg.ic{display:block}.nav-user input{width:150px}}
-@media (min-width:1280px){.brand p{display:block}.his{display:block}.nav-user input{width:176px}}
+@media (min-width:900px){.brand{display:flex}.seg a .new{display:inline}.nav-user svg.ic{display:block}.nav-user input,.nav-user input:focus{width:150px;font-size:16px;padding:0 10px}}
+@media (min-width:1280px){.brand p{display:block}.his{display:block}.nav-user input,.nav-user input:focus{width:176px}}
 @media (hover:hover){.seg a:not(.on):hover{color:var(--s200)}.nav-hist:not(.on):hover{background:rgba(255,255,255,.16)}}
 
 /* 示範提示列：預設一行 44 高，可關閉；關閉後導覽列留「示範環境」標記（不可關），狀態存 sessionStorage */
@@ -480,7 +481,7 @@ details[open]>summary::before{transform:rotate(90deg)}
 .fi svg{width:16px;height:16px}
 .fhide{position:absolute;top:12px;right:14px;border:1px solid var(--s200);background:#fff;border-radius:6px;width:24px;height:24px;display:grid;place-items:center;cursor:pointer;color:var(--s400)}
 @media (hover:hover){.fhide:hover{color:var(--ro600);border-color:var(--ro100)}}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pc{border:1px solid var(--s200);border-radius:12px;padding:10px 12px;text-align:center;background:linear-gradient(#fff,#fbfdfc)}
 .pic{width:44px;height:44px;margin:0 auto 4px;border-radius:50%;background:var(--em50);color:var(--em700);display:grid;place-items:center}
 .pic svg{width:26px;height:26px;stroke-width:1.6}
@@ -518,9 +519,10 @@ body.flyer-only{background:var(--s100);padding:16px}
 body.flyer-only .paper{background:none;border:none;padding:0}
 .flyer{line-height:1.55}   /* body 改 16/1.6 後，單張維持原本繼承的行高 */
 .flyer [contenteditable]{border-bottom:1.5px dashed var(--s400);background:#fffdf5}   /* 可編輯不再只靠 hover 提示；列印時拿掉 */
-.fsec{padding:12px 14px}.fh,.fhero,.ff{padding-left:14px;padding-right:14px}
-@media (min-width:600px){.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.fsec{padding:14px 22px}.fh,.fhero,.ff{padding-left:22px;padding-right:22px}}
-.demo-foot{text-align:center;font-size:13px;color:var(--s500);margin:12px 0}
+/* 單張成品版式維持改版前：沿用舊的 760 斷點（全站唯一的 max-width 例外，裁決「單張本體維持不變」） */
+@media (max-width:760px){.pgrid{grid-template-columns:1fr 1fr}.fsec{padding:12px 14px}.fh,.fhero,.ff{padding-left:14px;padding-right:14px}}
+body.flyer-only{font:13px/1.55 var(--font-sans)}   /* QR 頁維持改版前的字級與行高 */
+.demo-foot{text-align:center;font-size:11px;color:var(--s400);margin:12px 0}
 
 /* ---------- AI 判讀動畫 ---------- */
 .aiwork{border:1px solid var(--te200);background:linear-gradient(135deg,#f0fdfa,#ecfdf5 60%,#fff);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:0 4px 14px -6px rgba(13,148,136,.25);animation:awIn .35s ease both}
@@ -710,7 +712,7 @@ textarea.typing{border-color:var(--te600)!important;box-shadow:var(--focus-ring)
     <a class="on" id="nv-care" href="#" data-act="view" data-v="care" title="營養照護紀錄"><svg class="ic sm" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>營養照護紀錄<span class="new">NEW</span></a>
   </div>
   <div class="nav-r">
-    <button type="button" class="demo-mark" id="demo-mark" data-act="demo-mark" hidden aria-label="示範環境（開啟說明）"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>示範環境</button>
+    <button type="button" class="demo-mark" id="demo-mark" data-act="demo-mark" hidden aria-label="示範環境（開啟說明）"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>示範環境</span></button>
     <button type="button" class="nav-hist" id="nv-hist" data-act="view" data-v="history" aria-pressed="false" aria-label="歷史紀錄查詢"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg><span>歷史紀錄</span></button>
     <div class="nav-user"><svg class="ic" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input id="rd" value="示範 臨床營養師" aria-label="營養師姓名" autocomplete="off"></div>
     <div class="his">● HIS Simulated</div>
@@ -1277,7 +1279,7 @@ function chart(rows, {color, ref, refLabel, refColor='#f43f5e'}){
    attrs 是給 input 的 data-*（沿用原本的 change 處理）；按 ± 會改值並送出 change 事件 */
 function stepper({attrs, value, step, min=0, label, int=false, lk=false}){
   const im=int?'inputmode="numeric" pattern="[0-9]*"':'inputmode="decimal"', dis=lk?' disabled':'';
-  return `<div class="stepper" data-step="${step}" data-min="${min}"><button type="button" data-act="step" data-d="-1" aria-label="${esc(label)}減 ${step}"${dis}>−</button><input type="text" ${im} enterkeyhint="done" autocomplete="off" ${attrs} value="${esc(value)}" aria-label="${esc(label)}"${lk?' tabindex="-1"':''}><button type="button" data-act="step" data-d="1" aria-label="${esc(label)}加 ${step}"${dis}>＋</button></div>`;
+  return `<div class="stepper" data-step="${step}" data-min="${min}"><button type="button" data-act="step" data-d="-1" aria-label="${esc(label)}減 ${step}"${dis}>−</button><input type="text" ${im} enterkeyhint="done" autocomplete="off" ${attrs} value="${esc(value)}" aria-label="${esc(label)}"${lk?' readonly tabindex="-1" aria-readonly="true"':''}><button type="button" data-act="step" data-d="1" aria-label="${esc(label)}加 ${step}"${dis}>＋</button></div>`;
 }
 function gridTable(kind, meals, showLow, locked){
   const gs=GROUPS.filter(g=>g!=='lowN'||showLow);
