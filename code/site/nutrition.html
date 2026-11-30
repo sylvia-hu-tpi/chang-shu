@@ -164,6 +164,7 @@ body.chrome-off .navbar,body.chrome-off .demo-note,body.chrome-off .lcol,body.ch
 .mchip svg.ic{width:18px;height:18px}
 .mini-slot{display:flex;align-items:center;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none}
 .mini-slot:empty{display:none}
+@media (max-width:599.98px){.mini-slot{display:none}.mini .mn{flex:0 1 auto;min-width:0;overflow:hidden}.mini .mchip{flex:0 1 auto;min-width:0;overflow:hidden}}
 .mini .sp{flex:1}
 .mexp{min-height:48px;min-width:48px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;border-radius:12px;background:var(--te50);border:1px solid var(--te200);color:var(--te800);font-weight:700;font-size:16px;white-space:nowrap;flex:none}
 .mexp span{display:none}
@@ -692,6 +693,122 @@ textarea.typing{border-color:var(--te600)!important;box-shadow:var(--focus-ring)
 .cta{margin-top:24px;background:linear-gradient(to right,var(--te50),var(--em50));border:1px solid var(--te100);border-radius:var(--r);padding:16px 18px}
 .cta .t{font-size:15px;color:var(--s600);line-height:1.6}
 .cta .t b{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--te800);margin-bottom:2px}
+
+/* ---------- 階段二 D2-B：固定重點列（不 sticky，S3 精簡列代替）＋三頁籤（桌機也分頁） ---------- */
+.ipdkey{border:1px solid var(--s200);border-radius:var(--r);background:var(--s50);padding:12px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px}
+.pidrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:15px;color:var(--s700);padding:0 4px}
+.pidrow b.big{font-size:var(--fs-h3);color:var(--s800)}
+.pidrow small{font-size:13px;color:var(--s500);font-weight:600;margin-right:4px}
+.pidrow .dxm{flex:1 1 100%;min-width:0;line-height:1.5}
+.pidrow .dxm b{color:var(--s800);font-weight:700}
+.pidrow .api{margin-left:auto}
+.kpis5{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpis5 .kpi{padding:10px 12px}
+.kpis5 .kpi:last-child{grid-column:1/-1}
+.kpis5 .kpi.alert{border-color:var(--ro100);background:var(--ro50)}
+.kpis5 .kpi b{overflow-wrap:anywhere}
+@media (min-width:600px){.kpis5{grid-template-columns:repeat(5,minmax(0,1fr))}.kpis5 .kpi:last-child{grid-column:auto}}
+/* 頁籤：分段選擇 52 高，選中白底＋陰影；徽章是文字，不只靠顏色 */
+.d2tabs{display:flex;gap:4px;background:var(--s200);border-radius:14px;padding:4px;margin:0 0 20px}
+.d2tabs button{flex:1 1 0;min-width:0;min-height:52px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 6px;border:0;margin:0;border-radius:10px;background:none;padding:4px 8px;font-size:16px;font-weight:700;color:var(--s600);line-height:1.25;text-align:center}
+.d2tabs button[aria-selected=true]{background:#fff;color:var(--te800);box-shadow:0 1px 3px rgba(15,23,42,.15)}
+@media (hover:hover){.d2tabs button[aria-selected=false]:hover{color:var(--s800);background:rgba(255,255,255,.5)}}
+.wbd{display:inline-flex;align-items:center;font-size:13px;font-weight:700;line-height:1.4;border-radius:99px;padding:0 8px;background:var(--ro50);color:var(--ro700);white-space:nowrap}
+.wbd.n{background:var(--s100);color:var(--s600)}
+.d2tabs .lf,.mseg .lf{display:none}
+@media (min-width:900px){.d2tabs .lf,.mseg .lf{display:inline}.d2tabs .ls,.mseg .ls{display:none}}
+/* 精簡列裡的同一組小頁籤（48 高） */
+.mseg{display:flex;gap:4px;background:var(--s100);border-radius:12px;padding:2px;flex:none}
+.mseg button{min-height:48px;padding:0 12px;border:0;margin:0;border-radius:10px;background:none;font-size:15px;font-weight:700;color:var(--s600);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mseg button[aria-selected=true]{background:#fff;color:var(--te800);box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.topslot{padding:8px var(--gut) 12px;border-top:1px solid var(--s100)}
+.topslot .d2tabs{margin:0;max-width:var(--content-max)}
+.d2g{display:grid;grid-template-columns:minmax(0,1fr);gap:0 var(--gap-card);align-items:start}
+.d2g>div{min-width:0}
+@media (min-width:900px){.d2g{grid-template-columns:repeat(2,minmax(0,1fr))}.d2g.lab{grid-template-columns:minmax(0,1fr) 320px}}
+/* TPR 轉置表：一天一欄 */
+.tprt{width:100%;min-width:360px;border-collapse:separate;border-spacing:0;border:1px solid var(--s200);border-radius:10px;overflow:hidden;font-size:15px}
+.tprt th,.tprt td{padding:10px 6px;border-top:1px solid var(--s100);text-align:right;vertical-align:top;line-height:1.35}
+.tprt thead th{border-top:0}
+.tprt th{background:var(--s50);color:var(--s600);font-weight:600;font-size:13px}
+.tprt th[scope=row],.tprt thead th:first-child{text-align:left;width:84px;padding-left:10px}
+.tprt td{font-family:var(--font-mono);color:var(--s800)}
+.tprt td span{display:block}
+.tprt .now{background:var(--te50)}
+.tprt th.now{background:var(--te100);color:var(--te800)}
+@media (min-width:600px){.tprt th[scope=row],.tprt thead th:first-child{width:104px}}
+/* 處方歷程時間軸 */
+.otl{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column}
+.otl li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:8px 0;font-size:15px;color:var(--s700)}
+.otl .dot{width:12px;height:12px;border-radius:50%;background:var(--te600);margin:6px 4px 0}
+.otl .dot.off{background:var(--s300)}
+/* 檢驗磚：左半勾選（帶入 AI 參考）、右半看趨勢 */
+.labts{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media (min-width:600px){.labts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px){.labts{grid-template-columns:repeat(auto-fill,minmax(max(180px,calc((100% - 20px)/3)),1fr))}}
+.labt{display:grid;grid-template-columns:minmax(0,1fr) 76px;min-height:64px;border:2px solid var(--te600);border-radius:var(--r);background:#fff;overflow:hidden}
+.labt.off{border:1px solid var(--s300);background:var(--s50)}
+.labt.cur{box-shadow:0 0 0 3px var(--te200)}
+.labt label{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;font-size:16px;font-weight:600;color:var(--s800);cursor:pointer;min-width:0}
+.labt.off label{color:var(--s600);font-weight:500}
+.labt label span{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25}   /* 窄格換行，不截成「Albu…」 */
+.labt>button{border:0;border-left:1px solid var(--s200);margin:0;padding:0 4px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 18px/1.2 var(--font-mono);color:var(--s800)}
+.labt.off>button{background:var(--s100)}
+.labt.cur>button{background:var(--te50)}
+.labt>button small{font:600 13px/1.3 var(--font-sans);color:var(--s500)}
+@media (hover:hover){.labt>button:hover{background:var(--te50)}}
+/* 檢驗趨勢：橫向（≥900）右側面板；直向（<900）底部抽屜 */
+.d2g.lab .trend{display:none}
+@media (min-width:900px){.d2g.lab .trend{display:flex}}
+.trend{position:sticky;top:76px;border:2px solid var(--te200);border-radius:var(--r);background:#fff;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;margin-bottom:var(--gap-card)}
+.trend h4{margin:0;font-size:var(--fs-h3);color:var(--s800)}
+.trend svg,.lsheet svg{display:block;width:100%;height:auto}
+.thist{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--s100);font:15px/1.4 var(--font-mono);color:var(--s700)}
+.thist>div{padding:8px 2px;border-bottom:1px solid var(--s100)}
+.thist .v{font-weight:700;text-align:right}
+.thist.scroll{max-height:200px;overflow:auto}
+.tog{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:2px solid var(--te600);border-radius:var(--r);font-size:16px;font-weight:600;color:var(--te800);cursor:pointer;background:#fff}
+.tog.off{border-color:var(--s300);color:var(--s600)}
+.lsnav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.lsnav .sp{flex:1}
+.modal.sheet{max-height:min(620px,78vh)}
+
+/* ---------- 階段二 D3-B：訪視紀錄分段精靈（1 草稿 → 2 訪視補充 → 3 目標與診斷 → 4 整合與確認） ---------- */
+.wz{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.wzb{min-width:0}
+.wzh{margin:0 0 16px;font-size:var(--fs-h3);color:var(--te800);display:flex;align-items:center;gap:8px;flex-wrap:wrap;outline:none}
+.wzh small{font-size:15px;font-weight:500;color:var(--s600)}
+.vsecs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--s200);border-radius:14px;padding:4px}
+.vsecs button{min-height:56px;min-width:0;border:0;margin:0;border-radius:10px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 6px;font-size:16px;font-weight:700;color:var(--s600);line-height:1.25;text-align:center}
+.vsecs button small{font-size:13px;font-weight:600;color:var(--s500)}
+.vsecs button.d small{color:var(--em700)}
+.vsecs button.w small{color:var(--am800)}
+.vsecs button[aria-current=step]{background:#fff;color:var(--te800);box-shadow:0 1px 3px rgba(15,23,42,.15)}
+@media (hover:hover){.vsecs button:not([aria-current]):hover{background:rgba(255,255,255,.5);color:var(--s800)}}
+.vsecs .sfull{display:none}
+@media (min-width:600px){.vsecs .sfull{display:inline}.vsecs .sshort{display:none}}
+@media (min-width:900px){
+  .wz{grid-template-columns:200px minmax(0,1fr)}
+  .vsecs{grid-template-columns:minmax(0,1fr);position:sticky;top:76px}
+  .vsecs button{min-height:64px;align-items:flex-start;text-align:left;padding:8px 14px}
+}
+.vblk[aria-busy=true] textarea{background-color:var(--s50)}
+.generr,.netnote,.stashnote{display:flex;align-items:flex-start;gap:8px;padding:10px 14px;margin-bottom:12px;border-radius:10px;font-size:15px;line-height:1.5}
+.generr,.netnote{background:var(--am50);border:1px solid var(--am200);color:var(--am800)}
+.stashnote{background:var(--s50);border:1px solid var(--s200);color:var(--s700)}
+.generr svg.ic,.netnote svg.ic,.stashnote svg.ic{margin-top:4px}
+.svst{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:600;color:var(--em700);white-space:nowrap}
+.svst.err{color:var(--ro700)}
+.svst.dim{color:var(--s500);font-weight:500}
+.msec{font-size:15px;font-weight:700;color:var(--s700);white-space:nowrap}
+.bar .secn{font-weight:700;color:var(--s800)}
+.bar .prevsec{flex:none}
+.bar .nx{display:none}
+@media (min-width:600px){.bar .nx{display:inline}}
+.why.err{color:var(--ro700)}
+.bar .in.hasprev .msg{order:-1;flex-basis:100%}
+.bar .in.hasprev .acts{flex:1 1 0;min-width:0}
+@media (min-width:600px){.bar .in.hasprev .msg{order:0;flex-basis:280px}.bar .in.hasprev .acts{flex:none}}
 @media print{
   body *{visibility:hidden}
   #print-area,#print-area *{visibility:visible}
@@ -766,7 +883,7 @@ const IPD_CASES = [{
     ...LAB_D('TG','三酸甘油酯','mg/dL','<150',[['1151123',142]]),
     ...LAB_D('LDL-C','LDL-C','mg/dL','<100',[['1151123',88]])],
   ipd:{route:'管灌', unit:'MICU',
-    header:{bed:'MICU-07', admit:'1151118', day:6, std:9, ins:'健保', dr:'（去識別）', allergy:'藥物 Penicillin'},
+    header:{bed:'MICU-07', admit:'1151118', admNo:'DEMO-ADM-1151118-07', day:6, std:9, ins:'健保', dr:'（去識別）', allergy:'藥物 Penicillin'},
     dxMain:'吸入性肺炎併急性呼吸衰竭（插管中）',
     active:['Aspiration pneumonia with acute respiratory failure, s/p endotracheal intubation','Hyperglycemia'],
     inactive:['Type 2 diabetes mellitus','Hypertension','Chronic kidney disease, stage 3b'],
@@ -1023,17 +1140,18 @@ const srcTag = src => src==='llm'?'（院內模型）':src==='replay'?'（院內
 const fallbackMsg = src => DEMO
   ? (src==='replay'?'示範模式：播放預錄的院內模型輸出':'示範模式：模擬內容')
   : (src==='replay'?'未連上院內 AI 模型，改播預錄的模型輸出':'未連上院內 AI 模型，改用模擬內容');
-/* 依序試：即時模型 → 預錄 → 模擬；回傳 {text, src} */
-async function genVisitNote(code, stage, input, ta, mock, prefix=''){
-  const live=await streamVisitNote(code,stage,input,ta,prefix);
+/* 依序試：即時模型 → 預錄 → 模擬；回傳 {text, src}。
+   onText(全文) 在產生過程中被呼叫（前面已接 prefix），由呼叫端寫進狀態與畫面；g 是 GEN 的進行中紀錄（略過動畫用） */
+async function genVisitNote(code, stage, input, mock, onText, g, prefix=''){
+  const live=await streamVisitNote(code,stage,input,onText,prefix);
   if(live) return {text:live, src:'llm'};
   const rec=replayOf(code,stage,input), text=rec||mock(input);
-  await typeInto(ta,text,prefix);
+  await typeInto(onText,text,prefix,g);
   return {text, src:rec?'replay':'mock'};
 }
 const mergeSig = st => JSON.stringify([st.note1,st.seen,st.advice,st.recall,st.supps.recall,st.kcal,st.protein,st.meals]);
-/* 呼叫伺服器端模型；成功回傳模型產生的文字（邊產生邊寫進 ta，前面先放 prefix），失敗回傳 null */
-async function streamVisitNote(code, stage, input, ta, prefix=''){
+/* 呼叫伺服器端模型；成功回傳模型產生的文字（邊產生邊呼叫 onText，前面先放 prefix），失敗回傳 null */
+async function streamVisitNote(code, stage, input, onText, prefix=''){
   if(DEMO) return null;
   const ac=new AbortController(); let timer=setTimeout(()=>ac.abort(),FIRST_MS);
   try{
@@ -1041,14 +1159,12 @@ async function streamVisitNote(code, stage, input, ta, prefix=''){
       body:JSON.stringify({stage,input,...(RECORD?{record:{case:code}}:{})})});
     if(!res.ok||!(res.headers.get('content-type')||'').startsWith('text/plain')||!res.body) return null;
     const rd=res.body.getReader(), dec=new TextDecoder(); let text='';
-    ta.classList.add('typing');
     for(;;){ const {value,done}=await rd.read(); if(done) break;
       text+=dec.decode(value,{stream:true});
       if(text){ clearTimeout(timer); timer=setTimeout(()=>ac.abort(),STALL_MS); }
-      ta.value=prefix+text; ta.scrollTop=ta.scrollHeight; }
-    ta.classList.remove('typing');
+      onText(prefix+text); }
     return text.trim()||null;
-  }catch(_){ ta.classList.remove('typing'); ta.value=''; return null; }
+  }catch(_){ onText(prefix); return null; }
   finally{ clearTimeout(timer); }
 }
 
@@ -1121,12 +1237,14 @@ function initCommon(c){
 }
 function initState(c){
   const [st,b]=initCommon(c);
-  // 功能一 his：AI 草稿已回寫 HIS，待營養師訪視；done：營養師已確認
-  // note1：① 訪視前草稿（來源 note1Src：llm＝GB10 模型／replay＝預錄的模型輸出／mock＝模擬）；note2：② 訪視後整合；mergedSig：整合當下的輸入，變了就要重新整合
-  Object.assign(st,{ncp:[{cat:'',P:'',E:'',S:''}], f1:'his', note1:'', note1Src:'mock', note1Edited:false,
-    seen:'', advice:'', note2:'', note2Src:'mock', note2Edited:false, mergedSig:'', mergedAt:null, ai1At:new Date(Date.now()-35*60e3),
-    labSel:[...new Set(c.labs.map(r=>r.key))].filter(k=>lab(c,k)?.flag)});  // 檢驗預設勾選最近一筆異常的項目
-  st.note1=mockDraft(visitInput(c,st,{...b,dg:diagnosisOf(c,b)},'draft'));  // 不用 derive：載入時 mode 可能是 opd
+  // 功能一 draft：訪視紀錄填寫中（只暫存在這台平板，尚未回寫 HIS）；done：第 4 段確認並回寫 HIS 成功（2026-11-24 院方會議：最後確認才回寫）
+  // note1：草稿（來源 note1Src：llm＝GB10 模型／replay＝預錄的模型輸出／mock＝模擬），進入步驟 2 時才由 AI 產生；note2：整合後紀錄；mergedSig：整合當下的輸入，變了就要重新整合
+  // ipdTab：步驟 1 的頁籤（eat／body／lab）；labFocus：趨勢面板顯示的檢驗；sec：步驟 2 停在第幾段（1–4）
+  // stashAt：最後一次暫存的時間文字；stashErr：暫存失敗原因；wb：回寫狀態 {state:'sending'|'fail', msg}；genErr：AI 無法產生的原因（離線等）
+  Object.assign(st,{ncp:[{cat:'',P:'',E:'',S:''}], f1:'draft', note1:'', note1Src:'mock', note1Edited:false,
+    seen:'', advice:'', note2:'', note2Src:'mock', note2Edited:false, mergedSig:'', mergedAt:null, ai1At:null,
+    labSel:[...new Set(c.labs.map(r=>r.key))].filter(k=>lab(c,k)?.flag),   // 檢驗預設勾選最近一筆異常的項目
+    ipdTab:'eat', labFocus:null, sec:1, stashAt:null, stashErr:null, wb:null, genErr:{}});
   return st;
 }
 function initOpd(c){
@@ -1225,6 +1343,7 @@ const IC = {clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',
   refresh:'<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
   arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+  arrowL:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
   users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
   upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/>',
@@ -1388,7 +1507,8 @@ function statusOf(st){
 function renderDrawer(c, st, x){
   const sh=c.sheet, opd=mode==='opd', n=DATA.filter(q=>inMode(q)).length;
   const list=DATA.map((p,i)=>{ if(!inMode(p)) return ''; const s=p.sheet, ps=ST[mode][p.code], [lb,cl]=statusOf(ps);
-    const tags=opd?[[ps.clinic.replace(/（.*/,''),'blu'],...(ps.dmMode?[[ps.dmMode,'amb']]:[]),...(ps.stashAt&&ps.f2!=='saved'?[['暫存','amb']]:[]),...(s.stage_label?[[`${s.stage_label}（醫令）`,'']]:[]),...TAGS[p.code]]:TAGS[p.code];
+    const tags=opd?[[ps.clinic.replace(/（.*/,''),'blu'],...(ps.dmMode?[[ps.dmMode,'amb']]:[]),...(ps.stashAt&&ps.f2!=='saved'?[['暫存','amb']]:[]),...(s.stage_label?[[`${s.stage_label}（醫令）`,'']]:[]),...TAGS[p.code]]
+      :[...(ps.stashAt&&ps.f1!=='done'?[['暫存中','amb']]:[]),...TAGS[p.code]];   // 住院：這台平板上有未回寫的訪視紀錄暫存
     return `<button class="pitem ${i===cur?'on':''}" data-act="pick" data-i="${i}" ${i===cur?'aria-current="true"':''}>
       <div class="r1"><span class="nm">個案 ${p.code}</span><span class="sub">${s.sex==='M'?'男':'女'} · ${s.age} 歲</span>
         <span class="st ${cl}">${lb}</span></div>
@@ -1402,16 +1522,17 @@ function renderDrawer(c, st, x){
   <section class="dcard"><h3>${ic('users')}病人摘要<small>HIS</small></h3>
     <div class="stat3"><div><small>身高</small><b>${st.ht} cm</b></div><div><small>體重</small><b>${st.wt} kg</b></div><div><small>BMI</small><b class="g">${x.bmi}</b></div></div>
     <div class="kv"><small>診斷</small><div>${x.dg.main}${x.egfr?`（eGFR ${Math.round(x.egfr)}）`:''}<br><span style="color:var(--s500)">共病：</span>${x.dg.dx.join('、')||'—'}</div></div>
-    ${opd?`<div class="kv"><small>門診種類／LDM（醫令帶入）</small><div>${st.clinic}${st.dmMode?`（${st.dmMode}）`:''} · ${sh.stage_label||'本次無 LDM 醫令'}${st.stashAt&&st.f2!=='saved'?`<br><span style="color:var(--s500)">已暫存 ${st.stashAt}</span>`:''}</div></div>`:''}
+    ${opd?`<div class="kv"><small>門診種類／LDM（醫令帶入）</small><div>${st.clinic}${st.dmMode?`（${st.dmMode}）`:''} · ${sh.stage_label||'本次無 LDM 醫令'}${st.stashAt&&st.f2!=='saved'?`<br><span style="color:var(--s500)">已暫存 ${st.stashAt}</span>`:''}</div></div>`
+      :st.stashAt&&st.f1!=='done'?`<div class="kv"><small>訪視紀錄暫存</small><div>已暫存 ${st.stashAt}（只在這台平板，尚未回寫 HIS）</div></div>`:''}
     <div class="kv"><small>${c.ipd?'用藥（住院生效中）':'用藥（衛教中心紀錄）'}</small><div>${x.dg.drugs.join('、')}</div></div></section>
   <details class="dflow"><summary>流程說明</summary><div class="tip">💡 <b>流程：</b>${opd
       ?'系統帶入診斷、檢驗、用藥 → 營養師完成門診營養紀錄（飲食紀錄、營養診斷） → AI 依診斷、飲食紀錄、檢驗數值產生衛教單張 → 營養師審視／修改 → 病人簽名 → 回寫 HIS 存檔為病歷。'
-      :'AI 於訪視前依診斷、護理紀錄、檢驗數值產生訪視紀錄並回寫 HIS → 營養師訪視後修改／補充 → AI 再產生衛教單張 → 營養師審視後回寫 HIS 存檔為病歷。'}</div></details>`;
+      :'AI 依診斷、護理紀錄、檢驗數值產生訪視紀錄草稿 → 營養師訪視後分段補充（每段自動暫存在這台平板） → 第 4 段確認後才回寫 HIS 備註欄 → AI 再產生衛教單張 → 營養師審視後回寫 HIS 存檔為病歷。'}</div></details>`;
 }
 function progSteps(st){
   return mode==='opd'
     ?[['系統帶入診斷、檢驗、用藥',true],['營養師完成門診營養紀錄',st.f1==='done'],['AI 產生衛教單張',st.f2!=='none'],['營養師審視／修改',st.f2==='review'||st.f2==='saved'],['病人簽名並回寫 HIS 存檔',st.f2==='saved']]
-    :[['AI 產生訪視紀錄並回寫 HIS',true],['營養師訪視後修改／補充',st.f1==='done'],['AI 產生衛教單張',st.f2!=='none'],['營養師審視並回寫 HIS 存檔',st.f2==='saved']];
+    :[['AI 產生訪視紀錄草稿',st.f1==='done'||!!st.note1.trim()],['營養師訪視補充（暫存在平板）',st.f1==='done'||!!st.seen.trim()],['整合並回寫 HIS 備註欄',st.f1==='done'],['AI 產生衛教單張',st.f2!=='none'],['營養師審視並回寫 HIS 存檔',st.f2==='saved']];
 }
 const progCount = st => { const s=progSteps(st); return [s.filter(q=>q[1]).length, s.length]; };   // 已完成幾步／共幾步
 function progress(st){
@@ -1425,7 +1546,7 @@ function stepBadge(k, st){
   if(mode==='opd') return k==='orec'?(st.f1==='done'?['已完成','g']:['待完成','amb'])
     :k==='flyer'?(st.f2==='review'||st.f2==='saved'?['已審視','g']:st.f2==='draft'?['待審','amb']:null)
     :(st.f2==='saved'?['已簽名','g']:st.f2==='review'?['待簽名','amb']:null);
-  return k==='visit'?(st.f1==='done'?['已確認','g']:['待補充','amb'])
+  return k==='visit'?(st.f1==='done'?['已回寫','g']:st.stashAt?['暫存中','amb']:['待補充','amb'])
     :k==='flyer'?(st.f2==='saved'?['已存檔','g']:st.f2==='draft'?['待審','amb']:null):null;
 }
 function renderSteps(st){
@@ -1445,9 +1566,11 @@ function renderCtx(c, st, x){
     <button class="btn sm progbtn" data-act="prog" aria-haspopup="dialog" aria-expanded="false">進度 ${d}/${N}${ic('chev')}</button>`;
 }
 
-/* ---------- 步驟 1：住院訪視前資料（版型 B：上排重點＋雙欄） ----------
-   左欄「吃了什麼、受不受得了」：營養處方（R17＋R22）、TPR（R23）、護理記錄（R18）
-   右欄「為什麼住院、身體狀況」：前次訪視紀錄（R13）、入院診斷與病史（R20、R21）、用藥（R7）、檢驗（R3） */
+/* ---------- 步驟 1：住院訪視前資料（D2-B：固定重點列＋三頁籤，桌機也分頁） ----------
+   頁籤 1「吃什麼・耐受」：營養處方（R17＋R22）、TPR（R23，一天一欄）、護理記錄（R18）
+   頁籤 2「住院原因・身體狀況」：入院診斷與病史（R20、R21）、前次訪視紀錄（R13）、用藥（R7）
+   頁籤 3「檢驗」（R3）：勾選要給 AI 參考的項目；趨勢在 ≥900 是右側面板、<900 是底部抽屜
+   重點列（病人、體重、BMI、診斷＋5 格 KPI）不 sticky：捲出畫面後由 S3 精簡列的三個小頁籤接手（MINI_SLOT.input） */
 const apiTag = s => `<span class="api">${s}</span>`;
 function ipdFacts(c){
   const p=c.ipd, act=p.orders.filter(o=>!o.dc), wts=p.tpr.filter(r=>r.w!=null);
@@ -1456,40 +1579,52 @@ function ipdFacts(c){
   return {p, diet:act.find(o=>/^DIET/.test(o.code)), tube:act.find(o=>o.code==='47018C'), stopped:p.orders.filter(o=>o.dc),
     wts, dw:wts.length>1?r1(wts[wts.length-1].w-wts[0].w):0, labs, abn:labs.filter(([,r])=>r.flag), res, last:p.tpr[p.tpr.length-1]};
 }
-function renderInput(c, st, x){
-  const f=ipdFacts(c), p=f.p, h=p.header, m=p.meal, w=st.wt, n0=p.dart[0], s0=p.dartSum;
-  const sign=v=>v>0?`+${v}`:v<0?`−${Math.abs(v)}`:'0';
-  const glu=g=>g.map(v=>`<span class="${v>180?'lab-h':''}">${v}</span>`).join('<br>');   // 一天多筆，每筆一行
-  const tpr=p.tpr.map(r=>`<div class="mono">D${r.d}</div><div class="mono">${r.w??'—'}</div><div class="mono">${r.i}</div><div class="mono">${r.o}<small class="ihn">（${r.u}）</small></div><div class="mono">${r.s}</div><div class="mono">${sign(r.i-r.o)}</div><div class="mono">${glu(r.g)}</div>`).join('');
-  const sys=p.systemic.filter(([,s])=>s!=='—').map(([k,s,n])=>`<span class="tg ${s==='denied'?'':'blu'}">${k} ${s==='with medication control'?'用藥控制':esc(s)}${n?`（${esc(n)}）`:''}</span>`).join('');
-  const lastLab=f.labs.reduce((a,[,r])=>r.date>a?r.date:a,'');
-  const w0=f.wts[0], w1=f.wts[f.wts.length-1];
-  return `
-  <div class="sech"><div><h3>${ic('db')}<span>1. 住院營養照護紀錄</span><span class="pill">訪視前資料 · 依 11/16「系統抓取重點」</span></h3>
-    <p>AI 依下列資料在訪視前產生訪視紀錄草稿。本示範為虛構個案，各區塊標示對應的院方 API</p></div>
-    <div class="rt"><small>個案病歷號 DEMO-${c.code}：</small><b>個案 ${c.code}</b></div></div>
-
-  <div class="ipdh">
-    <b class="big">個案 ${c.code}</b><span>${c.sheet.sex==='M'?'男':'女'} · ${c.sheet.age} 歲</span>
-    <span><small>床號</small><b class="mono">${esc(h.bed)}</b></span>
-    <span><small>住院</small>${roc(h.admit)} · 第 <b>${h.day}</b>／${h.std} 天</span>
-    <span><small>保險</small>${esc(h.ins)}</span><span><small>主治</small>${esc(h.dr)}</span>
-    ${h.allergy?`<span class="tg red">過敏 ${esc(h.allergy)}</span>`:''}<span class="tg">${p.previous?'追蹤訪視':'首次訪視'}</span>
-    <span style="margin-left:auto">${apiTag('R16')}</span></div>
-
-  <div class="kpis">
-    <div class="kpi"><small>營養途徑</small><b>${p.route==='管灌'?'NG 灌食':esc(p.route)}</b><span>${f.diet?`${f.diet.code} ${esc(f.diet.short)} · ${md(f.diet.at)} 起`:'—'}</span></div>
-    <div class="kpi"><small>目前處方</small><b>${m.kcal} kcal</b><span>${r1(m.kcal/w)} kcal/kg · 蛋白質 ${r1(m.protein/w)} g/kg</span></div>
-    <div class="kpi"><small>耐受（最新護理記錄）</small><b class="${f.res?'warn':''}">${f.res?`反抽 ${f.res} mL`:esc(n0.focus)}</b><span>${mdt(n0.at)} · 前日排便 ${f.last.s} 次</span></div>
-    <div class="kpi"><small>體重變化</small><b>${sign(f.dw)} kg</b><span>${f.wts.length>1?`${w0.w} → ${w1.w}（D${w0.d}→D${w1.d}）`:'—'}</span></div>
-    <div class="kpi"><small>異常檢驗</small><b>${f.abn.length} 項</b><span>${f.abn.slice(0,3).map(([k,r])=>`<em class="${flagCls(r)}">${labShort(k)} ${r.value}</em>`).join(' · ')}</span></div>
-  </div>
-
-  <div class="ov2">
-    <div>
-      <div class="colh">吃了什麼、受不受得了</div>
+const sgn = v => v>0?`+${v}`:v<0?`−${Math.abs(v)}`:'0';
+const arrowOf = r => r?.flag==='H'?'↑':r?.flag==='L'?'↓':'';   // 偏高偏低除了顏色再加箭頭
+const D2TABS = [['eat','吃什麼・耐受','吃什麼','吃什麼・耐受'],['body','住院原因・身體狀況','身體','身體狀況'],['lab','檢驗','檢驗','檢驗']];   // [鍵, 頁內 ≥900, <900, 精簡列 ≥900]
+/* 頁籤徽章：[頁內文字, 精簡列文字, 樣式]；沒有警訊時不顯示 */
+function d2Badges(c, st, f){
+  const hi=f.p.meds.filter(q=>q.hi).length;
+  return {eat:f.res?[`反抽 ${f.res}`,'反抽','']:null, body:hi?[`★ 高警訊 ${hi}`,`★${hi}`,'']:null,
+    lab:[`勾選 ${st.labSel.length}/${f.labs.length}`,`${st.labSel.length}/${f.labs.length}`,'n']};
+}
+/* where：page（頁內，帶 id）／mini（精簡列，短徽章）／top（展開覆蓋層） */
+function d2Tabs(c, st, where='page'){
+  const f=ipdFacts(c), bd=d2Badges(c,st,f), cur=st.ipdTab||'eat';
+  return D2TABS.map(([k,full,short,mfull])=>{ const b=bd[k], on=cur===k;
+    return `<button type="button" role="tab" data-act="ipdtab" data-k="${k}" aria-selected="${on}"${where==='page'?` id="d2t-${k}" aria-controls="d2panel"`:''}><span class="lf">${where==='mini'?mfull:full}</span><span class="ls">${short}</span>${b?`<span class="wbd ${b[2]}">${where==='mini'?b[1]:b[0]}</span>`:''}</button>`; }).join('');
+}
+function ipdKey(c, st, x, f){
+  const p=f.p, h=p.header, m=p.meal, w=st.wt, n0=p.dart[0], w0=f.wts[0], w1=f.wts[f.wts.length-1];
+  return `<section class="ipdkey" aria-label="訪視前重點">
+    <div class="pidrow"><b class="big">個案 ${c.code}</b><span>${c.sheet.sex==='M'?'男':'女'} · ${c.sheet.age} 歲</span>
+      <span><small>床號</small><b class="mono">${esc(h.bed)}</b></span>
+      <span><small>住院</small>${roc(h.admit)} · 第 <b>${h.day}</b>／${h.std} 天</span>
+      <span><small>保險</small>${esc(h.ins)}</span><span><small>主治</small>${esc(h.dr)}</span>
+      ${h.allergy?`<span class="tg red">過敏 ${esc(h.allergy)}</span>`:''}<span class="tg">${p.previous?'追蹤訪視':'首次訪視'}</span>${apiTag('R16')}
+      <span class="dxm"><small>診斷</small><b>${esc(x.dg.main)}</b>${x.dg.dx.length?`<span class="ihn">　共病：${x.dg.dx.map(esc).join('、')}</span>`:''}</span></div>
+    <div class="kpis5">
+      <div class="kpi"><small>營養途徑</small><b>${p.route==='管灌'?'NG 灌食':esc(p.route)}</b><span>${f.diet?`${f.diet.code} ${esc(f.diet.short)} · ${md(f.diet.at)} 起`:'—'}</span></div>
+      <div class="kpi"><small>目前處方</small><b>${m.kcal} kcal</b><span>${r1(m.kcal/w)} kcal/kg · 蛋白質 ${r1(m.protein/w)} g/kg</span></div>
+      <div class="kpi${f.res?' alert':''}"><small>耐受（最新護理）</small><b class="${f.res?'warn':''}">${f.res?`反抽 ${f.res} mL`:esc(n0.focus)}</b><span>${mdt(n0.at)} · 前日排便 ${f.last.s} 次</span></div>
+      <div class="kpi"><small>體重・BMI</small><b>${w} kg</b><span>BMI ${x.bmi}${f.wts.length>1?` · D${w0.d}→D${w1.d} ${sgn(f.dw)} kg`:''}</span></div>
+      <div class="kpi"><small>異常檢驗</small><b>${f.abn.length} 項</b><span>${f.abn.slice(0,3).map(([k,r])=>`<em class="${flagCls(r)}">${labShort(k)} ${r.value}${arrowOf(r)}</em>`).join(' · ')}</span></div>
+    </div></section>`;
+}
+/* TPR 轉置表：一天一欄（裁決細項 6），最右是最新一天 */
+function tprTable(p){
+  const d=p.tpr, L=d.length-1, now=i=>i===L?' class="now"':'';
+  const rows=[['體重 kg',r=>r.w??'—'],['攝入 mL',r=>r.i],['排出 mL',r=>r.o],['其中尿量',r=>r.u],['排便 次',r=>r.s],['IO 差 mL',r=>sgn(r.i-r.o)],
+    ['血糖',r=>r.g.map(v=>`<span class="${v>180?'lab-h':''}">${v}${v>180?'↑':''}</span>`).join('')]];
+  return `<div class="dtwrap"><table class="tprt"><caption class="sr-only">TPR 數值表，一天一欄，最右一欄是最新一天</caption>
+    <thead><tr><th scope="col">住院日</th>${d.map((r,i)=>`<th scope="col"${now(i)}>D${r.d}<br>${md(r.date)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([l,fn])=>`<tr><th scope="row">${l}</th>${d.map((r,i)=>`<td${now(i)}>${fn(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function d2Eat(c, st, x, f){
+  const p=f.p, m=p.meal, s0=p.dartSum, orders=p.orders.slice().sort((a,b)=>a.at<b.at?-1:1);
+  return `<div class="d2g"><div>
       <div class="inblk"><div class="ih"><b>營養處方</b>${apiTag('R17 R22')}<span class="ihn">飲食醫囑與伙食作業對照</span></div>
-        <div class="dt" style="grid-template-columns:78px minmax(0,1fr) minmax(0,1fr)">
+        <div class="dt" style="grid-template-columns:88px minmax(0,1fr) minmax(0,1fr)">
           <div class="th"></div><div class="th">飲食醫囑 IDRS1001</div><div class="th">實際訂餐 INPS3001</div>
           <div class="th">飲食</div><div>${f.diet?`<span class="mono">${f.diet.code}</span> ${esc(f.diet.name)}`:'—'}</div><div><span class="mono">${m.type[0]}</span> ${esc(m.type[1])}</div>
           <div class="th">管灌</div><div>${f.tube?`<span class="mono">${f.tube.code}</span> ${esc(f.tube.name)}`:'—'}</div><div>${esc(m.ng)}${m.jejunostomy?' · 空腸造口':''}</div>
@@ -1498,25 +1633,26 @@ function renderInput(c, st, x){
           <div class="th">開立／異動</div><div class="mono">${f.diet?mdt(f.diet.at):'—'}</div><div class="mono">${mdt(m.updated)}</div>
         </div>
         <details class="labrest"><summary>處方歷程（${p.orders.length} 筆，含已停止 ${f.stopped.length} 筆）</summary>
-          <div class="dtwrap"><div class="dt" style="grid-template-columns:62px minmax(0,1fr) 92px 92px;min-width:380px;margin-top:6px">
-            <div class="th">代碼</div><div class="th">名稱</div><div class="th">開立</div><div class="th">停止（DC）</div>
-            ${p.orders.slice().sort((a,b)=>a.at<b.at?-1:1).map(o=>`<div class="mono">${o.code}</div><div>${esc(o.name)}${o.desc?` · ${esc(o.desc)}`:''}</div><div class="mono">${mdt(o.at)}</div><div class="mono">${o.dc?mdt(o.dc):'生效中'}</div>`).join('')}
-          </div></div></details></div>
-
-      <div class="inblk"><div class="ih"><b>TPR 數值表</b>${apiTag('R23')}<span class="ihn">只取表格；IO 差由平台計算；血糖 &gt;180 標紅</span></div>
-        <div class="dtwrap"><div class="dt" style="grid-template-columns:30px repeat(2,minmax(40px,1fr)) minmax(70px,1.3fr) 24px 42px minmax(36px,.8fr);min-width:330px">
-          <div class="th">日</div><div class="th">體重 kg</div><div class="th">攝入 mL</div><div class="th">排出（尿量）mL</div><div class="th">便</div><div class="th">IO 差</div><div class="th">血糖</div>
-          ${tpr}</div></div></div>
-
+          <ol class="otl">${orders.map(o=>`<li><span class="dot${o.dc?' off':''}"></span><div><div class="tgs"><b class="mono">${o.code}</b><span>${esc(o.name)}${o.desc?` · ${esc(o.desc)}`:''}</span></div>
+            <div class="ihn"><span class="mono">${mdt(o.at)}</span> 開立 · ${o.dc?`<span class="mono">${mdt(o.dc)}</span> 停止`:'生效中'}</div></div></li>`).join('')}</ol></details></div>
+    </div><div>
+      <div class="inblk"><div class="ih"><b>TPR 數值表</b>${apiTag('R23')}<span class="ihn">一天一欄；IO 差由平台計算；血糖 &gt;180 標紅加 ↑</span></div>${tprTable(p)}</div>
       <div class="inblk"><div class="ih"><b>護理記錄 DART</b>${apiTag('R18')}<span class="ihn">轉入護理摘要＋最新 ${p.dart.length} 筆</span></div>
         <div class="dsum"><b>轉入護理摘要 · AI 擷取核心段落（示意）</b>
           <div><small>主訴與症狀</small>${esc(s0.chief)}</div><div><small>緊急處置</small>${esc(s0.er)}</div><div><small>已執行檢查</small>${esc(s0.exam)}</div>
           <div class="ihn">${mdt(s0.at)} · 原文 ${s0.len.toLocaleString()} 字，擷取由平台處理</div></div>
         <div class="dart">${p.dart.map(n=>`<div><span class="t">${mdt(n.at)}</span><span class="tg amb">${esc(n.focus)}</span><span class="tx">${esc(n.text)}</span></div>`).join('')}</div></div>
-    </div>
-
-    <div>
-      <div class="colh">為什麼住院、身體狀況</div>
+    </div></div>`;
+}
+function d2Body(c, st, x, f){
+  const p=f.p;
+  const sys=p.systemic.filter(([,s])=>s!=='—').map(([k,s,n])=>`<span class="tg ${s==='denied'?'':'blu'}">${k} ${s==='with medication control'?'用藥控制':esc(s)}${n?`（${esc(n)}）`:''}</span>`).join('');
+  return `<div class="d2g"><div>
+      <div class="inblk"><div class="ih"><b>入院診斷與過去病史</b>${apiTag('R20 R21')}</div>
+        <div class="dxl"><span class="tg red">Active</span> ${p.active.map(esc).join('；')}</div>
+        <div class="dxl"><span class="tg">Inactive</span> ${p.inactive.map(esc).join('；')}</div>
+        <div class="tgs" style="margin-top:8px">${sys}<span class="tg">手術史 ${esc(p.surgical)}</span></div>
+        <div class="ihn" style="margin-top:6px">過敏史：${esc(p.allergy)}</div></div>
       <div class="inblk"><div class="ih"><b>前次訪視紀錄</b>${apiTag('R13')}<span class="ihn">首次／追蹤由有無前次紀錄判斷</span></div>
         ${p.previous?`<div class="prev"><div><span class="t">${mdt(p.previous.at)}</span><span class="tg blu">追蹤</span></div><p>${esc(p.previous.text)}</p></div>`
           :`<div class="dart"><div><span class="tg">首次訪視</span><span class="tx">本次住院沒有前次營養訪視紀錄</span></div></div>
@@ -1524,25 +1660,78 @@ function renderInput(c, st, x){
           <div class="prev"><div><span class="t">11/20 10:40</span><span class="tg blu">追蹤</span><span class="ihn">營養師（去識別）</span></div>
             <p>NG 灌食一般配方 1200 卡，消化尚可、未解便，建議漸進至 1400 卡，續追耐受與血糖。</p>
             <div class="tgs"><span class="ihn">與本次相比：</span><span class="tg amb">處方 1200 → 1400 kcal</span><span class="tg amb">新增：反抽 80 mL、水便</span></div></div></details>`}</div>
-
-      <div class="inblk"><div class="ih"><b>入院診斷與過去病史</b>${apiTag('R20 R21')}</div>
-        <div class="dxl"><span class="tg red">Active</span> ${p.active.map(esc).join('；')}</div>
-        <div class="dxl"><span class="tg">Inactive</span> ${p.inactive.map(esc).join('；')}</div>
-        <div class="tgs" style="margin-top:8px">${sys}<span class="tg">手術史 ${esc(p.surgical)}</span></div>
-        <div class="ihn" style="margin-top:6px">過敏史：${esc(p.allergy)}</div></div>
-
+    </div><div>
       <div class="inblk"><div class="ih"><b>目前用藥（生效中）</b>${apiTag('R7')}<span class="ihn">重點 7 類 ${p.meds.filter(q=>q.cls).length} 項</span></div>
         <div class="medl">${p.meds.map(q=>`<div><span class="tg ${q.hi?'red':q.cls?'amb':''}">${q.cls||'其他'}</span><span class="tx">${esc(q.name)} <span class="mono ihn">${esc(q.dose)}</span></span>${q.hi?'<span class="hiw">★ 高警訊</span>':''}${q.self?'<span class="tg blu">自備藥</span>':''}</div>`).join('')}</div>
         <div class="ihn" style="margin-top:6px">7 類分類規則待院方定義（Q-M），目前依藥名示意</div></div>
-
-      <div class="inblk"><div class="ih"><b>檢驗</b>${apiTag('R3')}<span class="ihn">勾選要給 AI 參考的項目 · 正常黑 · <span class="lab-l">偏低藍</span> · <span class="lab-h">偏高紅</span></span></div>
-        <div class="labsel">${f.labs.map(([k,r])=>{ const on=st.labSel.includes(k);
-          return `<label class="${on?'':'off'}"><input type="checkbox" data-kind="labsel" data-k="${k}" ${on?'checked':''}><span>${labShort(k)}</span><button type="button" class="lvb ${flagCls(r)}" data-act="labhist" data-k="${k}" aria-label="${esc(labShort(k))} ${r.value}，看歷史報告">${r.value}</button></label>`; }).join('')}</div>
-        <div class="ihn" style="margin-top:6px">最近採檢 ${roc(lastLab)} · 已勾選 ${st.labSel.length} 項 · 點數值看歷史與趨勢；改了勾選，到訪視紀錄按「重新產生」</div></div>
-    </div>
-  </div>
-
-  <div class="cta"><div class="t"><b>${ic('sparkles','sm')}AI 已於訪視前產生營養訪視紀錄，並回寫 HIS 備註欄</b>依據營養處方、TPR、護理記錄、入院診斷與病史、用藥、勾選的檢驗。營養師訪視後，請按下方「前往營養師訪視紀錄」補充並確認。</div></div>`;
+    </div></div>`;
+}
+/* 參考範圍字串 → {lo, hi}：'3.5-5.2'、'<0.5'、'≥60' */
+function parseRef(s){
+  s=String(s||'').trim(); let m=/^([\d.]+)\s*-\s*([\d.]+)$/.exec(s); if(m) return {lo:+m[1],hi:+m[2]};
+  m=/^[<≤]\s*([\d.]+)$/.exec(s); if(m) return {hi:+m[1]};
+  m=/^[>≥]\s*([\d.]+)$/.exec(s); if(m) return {lo:+m[1]};
+  return {};
+}
+/* 趨勢圖：W 依顯示寬度給（面板 284、抽屜依畫面寬），字級 13–14 以 1:1 顯示，不靠縮放 */
+function trendSvg(rows, ref, W){
+  if(!rows.length) return '<div class="ihn">無資料</div>';
+  const fs=14, H=W>400?210:176, L=12, R=12, T=fs+18, B=fs+16, n=rows.length;
+  const vs=rows.map(r=>r.value).concat([ref.lo,ref.hi].filter(v=>v!=null));
+  let lo=Math.min(...vs), hi=Math.max(...vs); const pad=(hi-lo)*0.18||Math.abs(hi)*0.1||1; lo-=pad; hi+=pad;
+  const X=i=>n===1?W/2:L+fs*2+i*(W-L-R-fs*4)/(n-1), Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  const col=r=>r.flag==='H'?'#be123c':r.flag==='L'?'#1d4ed8':'#0f766e';
+  const refLine=(v,t)=>v==null?'':`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-R}" y="${(Y(v)-5).toFixed(1)}" text-anchor="end" font-size="13" fill="#64748b">${t} ${v}</text>`;
+  const pts=rows.map((r,i)=>[X(i),Y(r.value)]), every=Math.ceil(n/(W>400?7:4));
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(rows[0].name)}：${rows.map(r=>`${md(r.date)} ${r.value}`).join('、')}">
+    ${refLine(ref.lo,'下限')}${refLine(ref.hi,'上限')}
+    <polyline fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/>
+    ${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===n-1?6:4.5}" fill="${col(rows[i])}"/>`).join('')}
+    ${rows.map((r,i)=>`<text x="${pts[i][0].toFixed(1)}" y="${(pts[i][1]-11).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" font-family="JetBrains Mono, monospace" fill="${col(r)}">${r.value}${arrowOf(r)}</text>`).join('')}
+    ${rows.map((r,i)=>i%every&&i!==n-1?'':`<text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="13" fill="#64748b" font-family="JetBrains Mono, monospace">${md(r.date)}</text>`).join('')}
+  </svg>`;
+}
+function labFocusOf(c, st, f){ const ks=f.labs.map(([k])=>k); return ks.includes(st.labFocus)?st.labFocus:(f.abn[0]?.[0]||ks[0]); }
+function labTile(k, r, st, cur){
+  const on=st.labSel.includes(k), a=arrowOf(r);
+  return `<div class="labt${on?'':' off'}${cur?' cur':''}"><label><input type="checkbox" data-kind="labsel" data-k="${k}"${on?' checked':''}><span>${esc(labShort(k))}</span></label><button type="button" data-act="labfocus" data-k="${k}" aria-label="${esc(labShort(k))} ${r.value}${a?(a==='↑'?' 偏高':' 偏低'):''}，看歷史與趨勢"><b class="${flagCls(r)}">${r.value}${a}</b><small>趨勢</small></button></div>`;
+}
+/* 趨勢內容（面板與抽屜共用）：圖、歷史數值、「帶入 AI 參考」勾選 */
+function trendBody(c, st, k, sheet){
+  const rs=series(c,k).filter(r=>r.date<=c.sheet.date), last=rs[rs.length-1];
+  if(!last) return '<div class="ihn">無資料</div>';
+  const on=st.labSel.includes(k), W=sheet?Math.max(280,Math.min(560,Math.round(window.innerWidth-40))):284;
+  return `${sheet?'':`<h4>${esc(labShort(k))} 趨勢</h4><div class="ihn">${esc(last.unit)} · ${rs.length} 筆 · 參考 ${esc(last.ref)}</div>`}
+    ${trendSvg(rs,parseRef(last.ref),W)}
+    <div class="thist${sheet?' scroll':''}">${rs.slice().reverse().map(r=>`<div>${roc(r.date)}</div><div class="v ${flagCls(r)}">${r.value}${arrowOf(r)?' '+arrowOf(r):''}</div>`).join('')}</div>
+    <label class="tog${on?'':' off'}"><input type="checkbox" data-kind="labsel" data-k="${k}"${on?' checked':''}>帶入 AI 參考</label>`;
+}
+/* 直向（<900）：底部抽屜，可上一項／下一項 */
+function openLabSheet(c, st, k){
+  const f=ipdFacts(c), ks=f.labs.map(([q])=>q), i=ks.indexOf(k), rs=series(c,k).filter(r=>r.date<=c.sheet.date), last=rs[rs.length-1];
+  const prev=ks[i-1], next=ks[i+1];
+  openModal(`<div class="mh">${ic('db')}${esc(labShort(k))} · 歷史報告（${rs.length} 筆）</div><div class="mb lsheet">
+    ${last?`<div class="ihn" style="margin-bottom:8px">${esc(last.unit)} · 參考 ${esc(last.ref)}</div>`:''}${trendBody(c,st,k,true)}
+    <div class="lsnav">${prev?`<button class="btn" data-act="labnav" data-k="${prev}">‹ 上一項 ${esc(labShort(prev))}</button>`:''}<span class="sp"></span>${next?`<button class="btn" data-act="labnav" data-k="${next}">下一項 ${esc(labShort(next))} ›</button>`:''}</div></div>`,'sheet');
+}
+function d2Lab(c, st, x, f){
+  const k0=labFocusOf(c,st,f), lastLab=f.labs.reduce((a,[,r])=>r.date>a?r.date:a,'');
+  return `<div class="d2g lab"><div>
+      <div class="inblk"><div class="ih"><b>檢驗</b>${apiTag('R3')}<span class="ihn">勾選要給 AI 參考的項目 · 正常黑 · <span class="lab-l">↓ 偏低藍</span> · <span class="lab-h">↑ 偏高紅</span></span></div>
+        <div class="labts">${f.labs.map(([k,r])=>labTile(k,r,st,k===k0)).join('')}</div>
+        <div class="ihn" style="margin-top:10px">最近採檢 ${roc(lastLab)} · 已勾選 ${st.labSel.length} 項 · 左半邊勾選、右半邊看歷史與趨勢；改了勾選，到訪視紀錄第 1 段按「重新產生」</div></div>
+    </div><aside class="trend" aria-label="檢驗趨勢" aria-live="polite">${trendBody(c,st,k0,false)}</aside></div>`;
+}
+function renderInput(c, st, x){
+  const f=ipdFacts(c), t=D2TABS.some(([k])=>k===st.ipdTab)?st.ipdTab:'eat';
+  return `
+  <div class="sech"><div><h3>${ic('db')}<span>1. 住院營養照護紀錄</span><span class="pill">訪視前資料 · 依 11/16「系統抓取重點」</span></h3>
+    <p>AI 依下列資料產生訪視紀錄草稿。本示範為虛構個案，各區塊標示對應的院方 API</p></div>
+    <div class="rt"><small>個案病歷號</small><b class="mono">DEMO-${c.code}</b></div></div>
+  ${ipdKey(c,st,x,f)}
+  <div class="d2tabs" id="d2tabs" role="tablist" aria-label="訪視前資料分頁">${d2Tabs(c,st,'page')}</div>
+  <div id="d2panel" role="tabpanel" aria-labelledby="d2t-${t}">${t==='body'?d2Body(c,st,x,f):t==='lab'?d2Lab(c,st,x,f):d2Eat(c,st,x,f)}</div>
+  <div class="cta"><div class="t"><b>${ic('sparkles','sm')}${st.f1==='done'?'訪視紀錄已回寫 HIS 備註欄':st.note1.trim()?'訪視紀錄草稿已產生，暫存在這台平板':'進入訪視紀錄時，AI 依這些資料產生草稿'}</b>依據營養處方、TPR、護理記錄、入院診斷與病史、用藥、勾選的檢驗。草稿與訪視補充只暫存在這台平板，到訪視紀錄第 4 段確認後才回寫 HIS 備註欄。</div></div>`;
 }
 /* 管灌個案的建議目標：不分配六大類份數，改看 kcal/kg、g/kg 與每餐灌食量 */
 function tubeTarget(c, st, x){
@@ -1559,30 +1748,68 @@ function tubeTarget(c, st, x){
     </div></div>`;
 }
 
-/* ---------- 步驟 2：功能一 AI 營養訪視紀錄（P9） ---------- */
-function renderVisit(c, st, x){
-  const lk=st.f1==='done', ib=x.intake, pl=x.plan, stale=!!st.note2&&st.mergedSig!==mergeSig(st), tube=isTube(c);
-  const cls=(v,t,tol)=>Math.abs(v-t)<=t*tol?'ok':'warn';
-  const showLow=x.ckdLow||Object.values(st.plan).some(m=>m.lowN);
-  return `
-  <div class="${lk?'locked':''}">
-    <div class="sech"><div><h3>${ic('stetho')}<span>2. 營養師訪視紀錄</span><span class="pill ai">✦ AI 生成</span><span class="pill gray">對應 HIS「腸道靜脈營養 › 備註」P9</span></h3>
-      <p>AI 由病人診斷、護理紀錄、檢驗數值產出內容，再回寫 HIS 系統；營養師訪視完病人再修改／補充</p></div>
-      <div class="rt"><small>當前個案：</small><b>個案 ${c.code}</b></div></div>
-
-    <div class="flow f5">
-      <div class="fs done"><span>1</span><div><b>AI 產生訪視前草稿</b><small>${st.ai1At.toTimeString().slice(0,5)}</small></div></div>
-      <div class="fs done"><span>2</span><div><b>回寫 HIS 備註欄</b><small>訪視前</small></div></div>
-      <div class="fs ${lk||st.seen.trim()?'done':'now'}"><span>3</span><div><b>營養師訪視後補充</b><small>${lk||st.seen.trim()?'已填寫':'待完成'}</small></div></div>
-      <div class="fs ${lk||(st.note2&&!stale)?'done':st.seen.trim()?'now':''}"><span>4</span><div><b>AI 整合訪視紀錄</b><small>${st.mergedAt?st.mergedAt.toTimeString().slice(0,5):'—'}</small></div></div>
-      <div class="fs ${lk?'done':''}"><span>5</span><div><b>確認並更新 HIS</b><small>${lk?st.f1At:'—'}</small></div></div>
-    </div>
-
-    <div class="fld"><div class="lbl">① 訪視前草稿 ${st.note1Edited?'<span class="aitag edited">營養師已修改</span>':`<span class="aitag">✦ AI 草稿${srcTag(st.note1Src)} · 已回寫 HIS</span>`}
+/* ---------- 步驟 2：營養師訪視紀錄（D3-B 分段精靈：1 草稿 → 2 訪視補充 → 3 目標與診斷 → 4 整合與確認） ----------
+   院方 2026-11-24 會議：每段只暫存（這台平板的 IndexedDB），第 4 段按「確認並回寫 HIS」才打院方 API。
+   上一段／下一段與回寫都在固定底欄（裁決細項 1）；「下一段」不檢查必填，只在第 4 段統一列出待填。
+   AI 產生中只鎖正在產生的區塊（aria-busy，裁決細項 5），其他段照常可填；畫面重繪時依 GEN 重畫該區塊 */
+const SECS = [['草稿','草稿'],['訪視補充','補充'],['目標與診斷','目標'],['整合與確認','確認']];
+const SEC_OF = {'實際灌食量':2,'24 小時飲食回顧':2,'訪視所見':2,'營養診斷':3,'AI 整合訪視紀錄':4,'重新整合（內容已變更）':4};
+function secState(c, st, x, i){
+  const gd=genOf(c,'draft'), gm=genOf(c,'merge');
+  if(i===1) return gd?['AI 產生中','w']:st.note1.trim()?['✓ 已產生','d']:st.genErr?.draft?['未產生','w']:['待產生',''];
+  if(i===2){ const n=x.pending.filter(p=>SEC_OF[p]===2).length; return n?[`${n} 項待填`,'w']:['✓ 已填寫','d']; }
+  if(i===3) return st.ncp[0].P?[`✓ ${st.ncp[0].P.split(' ')[0]}`,'d']:['診斷待填','w'];
+  if(st.f1==='done') return ['✓ 已回寫','d'];
+  if(gm) return ['AI 整合中','w'];
+  if(st.wb?.state==='fail') return ['回寫失敗','w'];
+  if(!st.note2.trim()) return ['待整合',''];
+  return st.mergedSig!==mergeSig(st)?['請重新整合','w']:['可確認','d'];
+}
+function secTabs(c, st, x){
+  return SECS.map(([full,short],k)=>{ const i=k+1, [t,cl]=secState(c,st,x,i);
+    return `<button type="button" class="${cl}" data-act="vsec" data-s="${i}"${(st.sec||1)===i?' aria-current="step"':''}><span>${CIRC[k]} <span class="sfull">${full}</span><span class="sshort">${short}</span></span><small>${t}</small></button>`; }).join('');
+}
+const secHead = (i, sub) => `<h4 class="wzh" id="wzh" tabindex="-1">${CIRC[i-1]} ${SECS[i-1][0]}${sub?`<small>${sub}</small>`:''}</h4>`;
+const netNote = () => `<div class="netnote" id="netnote" role="status"${isOffline()?'':' hidden'}>${ic('alert','sm')}<span>目前離線：可以繼續輸入，內容會暫存在這台平板；AI 草稿、整合與回寫 HIS 需要連線。</span></div>`;
+const stashLabel = st => st.stashErr?`<span class="svst err" data-stash>${ic('alert','sm')}暫存失敗：${esc(st.stashErr)}</span>`
+  :st.stashAt?`<span class="svst" data-stash>${ic('check','sm')}已暫存 ${esc(st.stashAt)}${Stash.mode==='mem'?'（僅記憶體）':''}</span>`
+  :'<span class="svst dim" data-stash>尚未暫存</span>';
+function vblkDraft(c, st, x, lk){
+  const g=genOf(c,'draft'), err=st.genErr?.draft;
+  const tag=g?'<span class="aitag">✦ AI 撰寫中</span>':st.note1Edited?'<span class="aitag edited">營養師已修改</span>':st.note1.trim()?`<span class="aitag">✦ AI 草稿${srcTag(st.note1Src)}</span>`:'';
+  return `<div class="vblk" data-vblk="draft"${g?' aria-busy="true"':''}>
+    <div data-genhost="draft">${g?aiCard(g):''}</div>
+    ${err&&!g?`<div class="generr" role="alert">${ic('alert','sm')}<span>${esc(err)}</span></div>`:''}
+    <div class="fld"><div class="lbl">訪視前草稿 ${tag}
       <span class="basis">依據 ${srcChip('診斷','dx')}${srcChip('護理紀錄','nr')}${srcChip('檢驗','lb')}</span>
-      <span class="aux"><button class="btn ai sm" data-act="regen1">${ic('refresh','sm')}重新產生</button></span></div>
-      <textarea class="ai" data-kind="text" data-f="note1" rows="5">${esc(st.note1)}</textarea></div>
-
+      <span class="aux">${lk?'':`<button class="btn ai sm" data-act="regen1"${g?' aria-disabled="true" aria-describedby="regen1-why"':''}>${ic('refresh','sm')}${st.note1.trim()||g?'重新產生':'產生草稿'}</button>`}</span></div>
+      ${g&&!lk?'<div class="why" id="regen1-why" style="text-align:right;margin:-2px 0 6px">AI 產生中，完成後才能重新產生</div>':''}
+      <textarea class="ai${g&&g.phase==='write'?' typing':''}" data-kind="text" data-f="note1" rows="5"${g?' readonly aria-readonly="true"':''} placeholder="AI 草稿尚未產生；也可以直接輸入" aria-label="訪視前草稿">${esc(g?g.text:st.note1)}</textarea></div></div>`;
+}
+function vblkMerge(c, st, x, lk){
+  const g=genOf(c,'merge'), gd=genOf(c,'draft'), err=st.genErr?.merge, seen=!!st.seen.trim();
+  const stale=!g&&!!st.note2&&st.mergedSig!==mergeSig(st), drift=g&&g.sig!==mergeSig(st);
+  const why=!seen?'請先填寫第 2 段的「訪視所見」':gd?'AI 草稿完成後才能整合':g?'AI 整合中':'';
+  const tag=g?'<span class="aitag">✦ AI 整合中</span>':st.note2?(st.note2Edited?'<span class="aitag edited">營養師已修改</span>':`<span class="aitag">✦ AI 整合${srcTag(st.note2Src)}</span>`):'';
+  return `<div class="mergebox vblk" data-vblk="merge"${g?' aria-busy="true"':''}>
+    <div data-genhost="merge">${g?aiCard(g):''}</div>
+    ${err&&!g?`<div class="generr" role="alert">${ic('alert','sm')}<span>${esc(err)}</span></div>`:''}
+    <div class="fld" style="margin:0"><div class="lbl">整合後訪視紀錄 ${tag}
+      ${stale?'<span class="stale">草稿或補充內容已變更，請重新整合</span>':''}${drift?'<span class="stale">整合期間內容已變更，完成後請重新整合</span>':''}
+      <span class="aux">${lk?'':`<button class="btn ai sm" data-act="merge1"${why?' aria-disabled="true"':''}${!seen?' data-jump="訪視所見"':''} aria-describedby="merge1-why">${ic('sparkles','sm')}${st.note2?'重新整合':'整合成紀錄'}</button>`}</span></div>
+      ${lk?'':`<div class="why" id="merge1-why"${why?'':' hidden'} style="text-align:right;margin:-2px 0 6px">${why}${!seen?' <button type="button" class="pend" data-act="jump" data-jump="訪視所見">前往填寫</button>':''}</div>`}
+      <textarea class="ai${g&&g.phase==='write'?' typing':''}" data-kind="text" data-f="note2" rows="6"${g?' readonly aria-readonly="true"':''} aria-label="整合後訪視紀錄" placeholder="填寫訪視所見後，按「整合成紀錄」，AI 會把訪視補充寫成紀錄文句，接在訪視前草稿後面（草稿原文不變）">${esc(g?g.text:st.note2)}</textarea>
+      <div class="chkhost">${g?'':noteChecks(c,st,x)}</div>
+      ${st.note2&&!g?`<details><summary>對照訪視前草稿</summary><pre>${esc(st.note1)}</pre></details>`:''}</div></div>`;
+}
+function visitSec1(c, st, x, lk){
+  return secHead(1,'AI 依訪視前資料產生，可直接修改')+vblkDraft(c,st,x,lk)
+    +'<div class="tip">訪視前資料的勾選檢驗有改，請按「重新產生」。草稿只暫存在這台平板，<b>不會</b>回寫 HIS；第 4 段確認後才回寫。</div>';
+}
+function visitSec2(c, st, x, lk){
+  const ib=x.intake, tube=isTube(c);
+  return secHead(2,'營養師訪視後填寫')+`
+    ${st.note1.trim()?`<details class="labrest" style="margin:0 0 16px"><summary>對照訪視前草稿</summary><div class="prev" style="white-space:pre-wrap">${esc(st.note1)}</div></details>`:''}
     <div class="visitbox">
       <div class="vbh">${ic('sign','sm')}<b>營養師訪視後補充</b><span class="src">營養師</span>
         ${lk?'':'<button class="pend" data-act="fill">帶入示範訪視資料</button>'}</div>
@@ -1593,30 +1820,37 @@ function renderVisit(c, st, x){
           <span>熱量<b>${ib.kcal}</b>大卡</span><span>蛋白質<b>${ib.P}</b>克</span><span>脂肪<b>${ib.F}</b>克</span><span>醣類<b>${ib.C}</b>克</span>${ib.sup.kcal?`<span>含營養品<b>${ib.sup.kcal}</b>大卡</span>`:''}
           <span class="note">系統依食物代換表計算</span></div></div>
       <div class="fld"><div class="lbl">訪視所見 *<span class="hintx">短句即可，AI 會整合成紀錄</span></div>
-        <textarea data-kind="text" data-f="seen" rows="2" class="${st.seen.trim()?'':'req'}" placeholder="例：主護表示灌食消化尚可、未解便；病人表示早餐只喝牛奶">${esc(st.seen)}</textarea></div>
+        <textarea data-kind="text" data-f="seen" rows="2" class="${st.seen.trim()?'':'req'}" aria-label="訪視所見" placeholder="例：主護表示灌食消化尚可、未解便；病人表示早餐只喝牛奶">${esc(st.seen)}</textarea></div>
       <div class="fld"><div class="lbl">建議與衛教</div>
-        <textarea data-kind="text" data-f="advice" rows="2" placeholder="例：建議調整為高蛋白配方 1500 大卡，續追灌食耐受；給予 DM 飲食指導">${esc(st.advice)}</textarea></div>
-      ${tube?tubeTarget(c,st,x):planBlock(c,st,x,lk,showLow,'系統依熱量及蛋白質自動帶入六大類份數（P7）')}
-      ${ncpBlock(c,st,x,lk,'比照門診，下拉選單；回寫 HIS 備註')}
-    </div>
-
-    <div class="mergebox">
-      <div class="fld" style="margin:0"><div class="lbl">② 整合後訪視紀錄
-        ${st.note2?(st.note2Edited?'<span class="aitag edited">營養師已修改</span>':`<span class="aitag">✦ AI 整合${srcTag(st.note2Src)}</span>`):''}
-        ${stale?'<span class="stale">草稿或補充內容已變更，請重新整合</span>':''}
-        <span class="aux">${lk?'':`<button class="btn ai sm" data-act="merge1" data-jump="訪視所見" aria-disabled="${!st.seen.trim()}" aria-describedby="merge1-why">${ic('sparkles','sm')}${st.note2?'重新整合':'整合成紀錄'}</button>`}</span></div>
-        ${lk?'':`<div class="why" id="merge1-why" ${st.seen.trim()?'hidden':''} style="text-align:right;margin:-2px 0 6px">請先填寫訪視所見</div>`}
-        <textarea class="ai" data-kind="text" data-f="note2" rows="6" placeholder="填寫訪視所見後，按「整合成紀錄」，AI 會把訪視補充寫成紀錄文句，接在訪視前草稿後面（草稿原文不變）">${esc(st.note2)}</textarea>
-        <div class="chkhost">${noteChecks(c,st,x)}</div>
-        ${st.note2?`<details><summary>對照訪視前草稿</summary><pre>${esc(st.note1)}</pre></details>`:''}</div>
-    </div>
-
-    <div class="hisprev"><div class="hp-h">${ic('upload','sm')}回寫 HIS 備註欄的內容預覽</div>
-      <pre>${esc(hisNote(c,st,x))}</pre></div>
-
-    ${statusLine(lk, lk?`<b>✓ 訪視紀錄已確認 ${st.f1At}</b>已更新 HIS 備註欄；可產生衛教單張。`
-        :x.pending.length?`<b>尚有 ${x.pending.length} 項待填寫：</b>${pendLinks(x.pending)}`:'<b>可以確認</b>請按下方「確認並更新 HIS」，確認後更新 HIS 備註欄，並作為衛教單張的輸入。',
-      lk?'<button class="btn" data-act="unconfirm1">重新編輯</button>':'')}
+        <textarea data-kind="text" data-f="advice" rows="2" aria-label="建議與衛教" placeholder="例：建議調整為高蛋白配方 1500 大卡，續追灌食耐受；給予 DM 飲食指導">${esc(st.advice)}</textarea></div>
+    </div>`;
+}
+function visitSec3(c, st, x, lk){
+  const showLow=x.ckdLow||Object.values(st.plan).some(m=>m.lowN);
+  return secHead(3,'建議目標與營養診斷')+`<div class="visitbox">${isTube(c)?tubeTarget(c,st,x):planBlock(c,st,x,lk,showLow,'系統依熱量及蛋白質自動帶入六大類份數（P7）')}</div>
+    ${ncpBlock(c,st,x,lk,'比照門診，下拉選單；回寫 HIS 備註')}`;
+}
+function visitSec4(c, st, x, lk){
+  const wb=st.wb;
+  const line=st.f1==='done'?statusLine(true,`<b>✓ 訪視紀錄已回寫 HIS ${esc(st.f1At)}</b>已更新 HIS 備註欄，這台平板上的暫存已刪除；可產生衛教單張。`,'<button class="btn" data-act="unconfirm1">重新編輯</button>')
+    :wb?.state==='sending'?statusLine(false,'<b>回寫 HIS 中…</b>完成前內容暫時鎖定。')
+    :wb?.state==='fail'?statusLine(false,`<b style="color:var(--ro700)">回寫失敗：${esc(wb.msg)}</b>內容仍暫存在這台平板，可按下方「重試回寫 HIS」。`)
+    :x.pending.length?statusLine(false,`<b>尚有 ${x.pending.length} 項待填寫：</b>${pendLinks(x.pending)}`)
+    :statusLine(false,'<b>可以回寫</b>請按下方「確認並回寫 HIS」，成功後才更新 HIS 備註欄，並作為衛教單張的輸入。');
+  return secHead(4,'整合成紀錄，確認後回寫 HIS')+vblkMerge(c,st,x,lk)+`
+    <div class="hisprev"><div class="hp-h">${ic('upload','sm')}回寫 HIS 備註欄的內容預覽</div><pre>${esc(hisNote(c,st,x))}</pre></div>${line}`;
+}
+function renderVisit(c, st, x){
+  const lk=st.f1==='done'||st.wb?.state==='sending', s=st.sec||1;
+  const body=s===1?visitSec1(c,st,x,lk):s===2?visitSec2(c,st,x,lk):s===3?visitSec3(c,st,x,lk):visitSec4(c,st,x,lk);
+  return `
+  <div class="${lk?'locked':''}">
+    <div class="sech"><div><h3>${ic('stetho')}<span>2. 營養師訪視紀錄</span><span class="pill ai">✦ AI 生成</span><span class="pill gray">對應 HIS「腸道靜脈營養 › 備註」P9</span></h3>
+      <p>分 4 段填寫，每段自動暫存在這台平板（未回寫的暫存保留 ${Math.round(STASH_TTL_MS/36e5)} 小時）；第 4 段確認後才回寫 HIS 備註欄</p></div>
+      <div class="rt"><small>暫存狀態</small>${st.f1==='done'?`<b>已回寫 HIS ${esc(st.f1At)}</b>`:stashLabel(st)}</div></div>
+    ${netNote()}${Stash.mode==='mem'?`<div class="stashnote" role="note">${ic('info','sm')}<span>這個瀏覽器環境無法使用加密暫存（IndexedDB／WebCrypto），內容只暫存在記憶體；重新整理或關閉頁面就會遺失。</span></div>`:''}
+    <div class="wz"><nav class="vsecs" id="vsecs" aria-label="訪視紀錄分段">${secTabs(c,st,x)}</nav>
+      <div class="wzb" id="wzb">${body}</div></div>
   </div>`;
 }
 function hisNote(c,st,x){
@@ -1641,7 +1875,7 @@ function renderFlyerTab(c, st, x){
   if(st.generating) return head+'<div id="aihost"></div>';
   if(st.f1!=='done') return head+(opd
     ?`<div class="gate">${ic('lock')}<div><b>需先完成門診營養照護紀錄</b>衛教單張要使用本次門診的飲食紀錄作為輸入。</div><button class="btn" data-act="tab" data-t="orec">前往門診營養照護紀錄</button></div>`
-    :`<div class="gate">${ic('lock')}<div><b>需先確認營養師訪視紀錄</b>衛教單張要使用營養師訪視後的飲食紀錄（P9 產出）作為輸入。</div><button class="btn" data-act="tab" data-t="visit">前往營養師訪視紀錄</button></div>`);
+    :`<div class="gate">${ic('lock')}<div><b>需先完成營養師訪視紀錄並回寫 HIS</b>衛教單張要使用營養師訪視後的飲食紀錄（P9 產出）作為輸入；請在訪視紀錄第 4 段確認並回寫 HIS。</div></div>`);
   if(st.f2==='none') return head+`<div class="gate go">${ic('sparkles')}<div><b>輸入已備妥</b>${inChips}<br>建議 ${st.kcal} 大卡、蛋白質 ${st.protein} g；目前攝取 ${x.intake.kcal} 大卡。請按下方「AI 產生衛教單張」。</div></div>`;
   const f=st.flyer, saved=st.f2==='saved', lockF=saved||st.f2==='review';
   const box=saved?statusLine(true,`<b>✓ ${opd?'病人已簽名，':''}已回寫 HIS 存檔為病歷 ${st.savedAt}</b>病人可掃描 QR Code 在手機上查看本單張。`,opd?'':'<button class="btn" data-act="unsave">撤回</button>')
@@ -2038,6 +2272,7 @@ const PEND_AT = {'24 小時飲食紀錄':'[data-f=dietText]', '六大類實際�
 function jumpTo(label){
   const want=mode==='opd'?'orec':'visit'; if(tab!==want) goTab(want);
   const st=S(DATA[cur]), q=s=>document.querySelector(`#tbody ${s}`);
+  if(mode==='ipd'&&SEC_OF[label]&&st.sec!==SEC_OF[label]){ st.sec=SEC_OF[label]; stashNow(DATA[cur],st); render(); }   // 住院：先切到該欄位所在的段
   const el=label==='學習狀況評估'?[...document.querySelectorAll('#tbody .rad')].find(r=>!r.querySelector('input:checked'))?.querySelector('input')
     :label==='營養診斷'?q(st.ncp[0].cat?'[data-f="ncp.0.P"]':'[data-f="ncp.0.cat"]')
     :PEND_AT[label]?q(PEND_AT[label]):null;
@@ -2051,7 +2286,7 @@ function renderBar(c, st, x){
   const btn=(act,cls,icon,label,extra='')=>`<button class="btn ${cls}" data-act="${act}" ${extra}>${ic(icon,'sm')}${label}</button>`;
   const off=n?`aria-disabled="true" data-jump="${esc(x.pending[0])}" aria-describedby="bar-why"`:'';
   const pend=`<b>尚有 ${n} 項待填：</b>${pendLinks(x.pending)}`;
-  let msg='', main='', why=n?`還有 ${n} 項未填`:'';
+  let msg='', main='', why=n?`還有 ${n} 項未填`:'', prev='', whyErr=false;
   if(opd){
     if(st.f1!=='done'){ msg=n?`門診紀錄${pend}`:'<span class="ok"><b>門診紀錄已填妥</b></span>，請按「完成門診紀錄」'; main=btn('confirm1','pri','check','完成門診紀錄',off); }
     else if(st.f2==='none'){ msg='<span class="ok"><b>✓ 門診紀錄已完成</b></span>，可產生衛教單張'; main=btn('gen2','te','sparkles','AI 產生衛教單張'); why=''; }
@@ -2061,12 +2296,23 @@ function renderBar(c, st, x){
     if(st.f2!=='saved'&&st.stashAt) msg+=`<span class="dim">（已暫存 ${st.stashAt}）</span>`;
   } else {
     if(st.f1!=='done'&&tab==='input'){ msg=n?`下一步：營養師訪視 · ${pend}`:'下一步：營養師訪視 · <span class="ok"><b>資料已補齊</b></span>'; main=btn('tab','pri','arrow','前往營養師訪視紀錄','data-t="visit"'); why=''; }
-    else if(st.f1!=='done'){ msg=n?`訪視紀錄${pend}`:'<span class="ok"><b>訪視資料已補齊</b></span>，請確認訪視紀錄'; main=btn('confirm1','pri','upload','確認並更新 HIS',off); }
-    else if(st.f2==='none'){ msg='<span class="ok"><b>✓ 訪視紀錄已確認</b></span>，可產生衛教單張'; main=btn('gen2','te','sparkles','AI 產生衛教單張'); why=''; }
+    else if(st.f1!=='done'&&tab==='visit'){   // 分段精靈：上一段／下一段；第 4 段才是「確認並回寫 HIS」
+      const s=st.sec||1, wb=st.wb;
+      prev=s>1?`<button class="btn prevsec" data-act="vsec" data-s="${s-1}">${ic('arrowL','sm')}上一段</button>`:'';
+      msg=`<span class="secn">${s}／4 ${SECS[s-1][0]}</span>${stashLabel(st)}`;
+      if(s<4){ main=`<button class="btn pri" data-act="vsec" data-s="${s+1}" aria-label="下一段：${SECS[s][0]}"><span>下一段<span class="nx">：${SECS[s][0]}</span></span>${ic('arrow','sm')}</button>`; why=''; }
+      else if(wb?.state==='sending'){ main=`<button class="btn pri" disabled aria-describedby="bar-why">${ic('upload','sm')}回寫中…</button>`; why='正在連線 HIS，請稍候'; }
+      else { const fail=wb?.state==='fail';
+        if(n) msg+=`　${pend}`;
+        main=btn('hiswb','pri',fail?'refresh':'upload',fail?'重試回寫 HIS':'確認並回寫 HIS',off||(fail?'aria-describedby="bar-why"':''));
+        if(!n&&fail){ why=`回寫失敗：${wb.msg}。內容仍暫存在這台平板`; whyErr=true; } }
+    }
+    else if(st.f1!=='done'){ msg='訪視紀錄 <b>尚未回寫 HIS</b>'; main=btn('tab','pri','arrow','前往營養師訪視紀錄','data-t="visit"'); why=''; }
+    else if(st.f2==='none'){ msg='<span class="ok"><b>✓ 訪視紀錄已回寫 HIS</b></span>，可產生衛教單張'; main=btn('gen2','te','sparkles','AI 產生衛教單張'); why=''; }
     else if(st.f2==='draft'){ msg='衛教單張 <b>待營養師審視</b>'; main=btn('save2','pri','upload','審視完成，回寫 HIS 存檔'); why=''; }
     else { msg=`<span class="ok"><b>✓ 已完成</b></span>　衛教單張已存檔為病歷 ${st.savedAt}`; why=''; }
   }
-  $('#bar').innerHTML=`<div class="in"><div class="msg">${msg}</div>${main?`<div class="acts">${main}${why?`<span class="why" id="bar-why">${why}</span>`:''}</div>`:''}</div>`;
+  $('#bar').innerHTML=`<div class="in${prev?' hasprev':''}">${prev}<div class="msg">${msg}</div>${main?`<div class="acts">${main}${why?`<span class="why${whyErr?' err':''}" id="bar-why"${whyErr?' role="alert"':''}>${esc(why)}</span>`:''}</div>`:''}</div>`;
 }
 
 /* ---------- S3 精簡列（IntersectionObserver：病人列完全離開畫面才出現，重新露出一半以上才收；0%／50% 兩條門檻即遲滯） ---------- */
@@ -2075,6 +2321,10 @@ function renderBar(c, st, x){
 const MINI_SLOT = {};
 /* 「展開」覆蓋頂端時接在步驟頁籤下方的內容（P2：D2 頁籤） */
 const TOP_SLOT = {};
+/* 階段二：D2 三個 48px 小頁籤（帶警訊徽章）；D3 精簡列顯示第幾段與「已暫存 hh:mm」 */
+MINI_SLOT.input = (c,st) => c.ipd?`<div class="mseg" role="tablist" aria-label="訪視前資料分頁">${d2Tabs(c,st,'mini')}</div>`:'';
+MINI_SLOT.visit = (c,st) => c.ipd&&st.f1!=='done'?`<span class="msec">${st.sec||1}／4</span>${stashLabel(st)}`:'';
+TOP_SLOT.input = (c,st) => c.ipd?`<div class="topslot"><div class="d2tabs" role="tablist" aria-label="訪視前資料分頁">${d2Tabs(c,st,'top')}</div></div>`:'';
 let miniOn=false, topovOn=false, topovY=0;
 function renderMini(c, st, x){
   const i=Math.max(0,STEPS[mode].findIndex(([k])=>k===tab)), h=c.ipd?.header;
@@ -2193,7 +2443,8 @@ function render(){
   $('#tbody').querySelectorAll('textarea').forEach(autosize);
   drawQR(); initSig(st);
   window.scrollTo(0,y);
-  if(mode==='ipd' && tab==='visit' && !st.ai1Played && st.f1!=='done' && !busy){ st.ai1Played=true; runVisitGen(c,st,'AI 於訪視前產生營養師訪視紀錄草稿'); }
+  // 第一次進入訪視紀錄才由 AI 產生草稿（只暫存，不回寫 HIS）；等暫存載入完，免得蓋掉平板上已有的草稿
+  if(mode==='ipd' && tab==='visit' && stashReady && !st.ai1Played && st.f1!=='done' && !st.note1.trim()){ st.ai1Played=true; setTimeout(()=>runVisitGen(c,st,'AI 產生訪視紀錄草稿'),0); }
   if(st.reveal){ st.reveal=false; const fl=$('.flyer'); if(fl){ fl.classList.add('reveal');
     fl.querySelectorAll('.fh,.fhero,.fsec,.pc,.ff').forEach((el,i)=>el.style.animationDelay=`${i*90}ms`); } }
 }
@@ -2213,10 +2464,11 @@ async function aiWork(host, title, steps){
     await sleep(140);
   }
 }
-async function typeInto(el, text, prefix=''){
-  el.classList.add('typing');
-  for(let i=0;i<text.length && !skipAnim;i+=2+Math.floor(Math.random()*3)){ el.value=prefix+text.slice(0,i); el.scrollTop=el.scrollHeight; await sleep(18); }
-  el.value=prefix+text; el.classList.remove('typing');
+/* 逐字打出（預錄或模擬內容時）：onText 收到目前的全文；g 有值時依該次產生的「略過動畫」 */
+async function typeInto(onText, text, prefix='', g=null){
+  const skip=()=>g?g.skip:skipAnim;
+  for(let i=0;i<text.length && !skip();i+=2+Math.floor(Math.random()*3)){ onText(prefix+text.slice(0,i)); await new Promise(r=>setTimeout(r,skip()?0:18)); }
+  onText(prefix+text);
 }
 function visitSteps(c, st, x){
   const p=c.ipd, n=c.labs.filter(r=>r.src==='HIS檢驗').length;
@@ -2245,53 +2497,233 @@ function flyerSteps(c, st, x){
     ['排版衛教單張與圖示','依營養部衛教單張範本'],
     ['產生 QR Code','病人可用手機掃描查看']];
 }
-/* 模型產生時，在 aiWork 標頭顯示經過秒數（院內模型一筆約 30–70 秒） */
-function ticker(host, label){
-  const t0=Date.now(), el=host.querySelector('.aw-t');
-  const id=setInterval(()=>{ el.textContent=`${label}… ${Math.round((Date.now()-t0)/1000)} 秒`; },500);
+/* ---------- 訪視紀錄的 AI 產生（草稿、整合）：只鎖正在產生的區塊（裁決細項 5） ----------
+   進行中的產生記在 GEN（以個案＋種類為鍵），不綁定 DOM：中途重繪、切段、切步驟都會依 GEN 重畫該區塊。
+   離線時不產生（不退回預錄／模擬），直接在區塊內說明無法產生，畫面不卡住 */
+const GEN = {};
+const genKey = (c, kind) => `${c.code}:${kind}`;
+const genOf = (c, kind) => GEN[genKey(c,kind)]||null;
+const gsleep = (g, ms) => new Promise(r=>setTimeout(r,g.skip?0:ms));
+const isCur = c => DATA[cur]===c && mode==='ipd' && view==='care';
+const genPct = g => g.phase==='steps'?Math.min(100,(g.i+.5)/g.steps.length*100):100;
+const stepCls = (g, i) => g.phase!=='steps'||i<g.i?'ok':i===g.i?'run':'';
+function aiCard(g){
+  return `<div class="aiwork${g.phase==='done'?' done':''}" role="status"><div class="aw-h"><span class="aw-orb">${ic('sparkles')}</span><div><b>${esc(g.title)}</b><small class="aw-t">${esc(g.msg)}</small></div>${g.phase==='done'?'':`<button type="button" class="btn" data-act="skip" data-g="${g.kind}">略過動畫</button>`}</div>
+    <div class="aw-bar"><i style="width:${genPct(g)}%"></i></div><ol class="aw-steps">${g.steps.map(([l,d],i)=>{ const s=stepCls(g,i); return `<li class="${s}"><span class="aw-s"></span><div><b>${esc(l)}</b><small>${s==='ok'?esc(d):''}</small></div></li>`; }).join('')}</ol></div>`;
+}
+/* 只更新該區塊（進度、步驟、文字框），不整頁重繪 */
+function paintGen(g){
+  if(!isCur(g.c)||tab!=='visit') return;
+  const host=document.querySelector(`#tbody [data-genhost="${g.kind}"]`);
+  if(host){ const card=host.querySelector('.aiwork');
+    if(!card) host.innerHTML=aiCard(g);
+    else { card.classList.toggle('done',g.phase==='done'); card.querySelector('.aw-t').textContent=g.msg;
+      card.querySelector('.aw-bar i').style.width=`${genPct(g)}%`;
+      card.querySelectorAll('.aw-steps li').forEach((li,i)=>{ const s=stepCls(g,i); if(li.className!==s) li.className=s;
+        const sm=li.querySelector('small'), t=s==='ok'?g.steps[i][1]:''; if(sm.textContent!==t) sm.textContent=t; });
+      if(g.phase==='done') card.querySelector('[data-act=skip]')?.remove(); } }
+  const ta=document.querySelector(`#tbody textarea[data-f="${g.f}"]`);
+  if(ta){ if(ta.value!==g.text){ ta.value=g.text; ta.scrollTop=ta.scrollHeight; } ta.classList.toggle('typing',g.phase==='write'); }
+}
+async function genSteps(g){
+  for(let i=0;i<g.steps.length;i++){ g.i=i; paintGen(g); await gsleep(g,520+Math.random()*380); }
+  g.i=g.steps.length; paintGen(g); await gsleep(g,140);
+}
+/* 模型產生時，在標頭顯示經過秒數（院內模型一筆約 30–70 秒） */
+function genTicker(g, label){
+  const t0=Date.now();
+  const id=setInterval(()=>{ g.msg=`${label}… ${Math.round((Date.now()-t0)/1000)} 秒`;
+    const el=isCur(g.c)&&tab==='visit'?document.querySelector(`#tbody [data-genhost="${g.kind}"] .aw-t`):null; if(el) el.textContent=g.msg; },500);
   return ()=>clearInterval(id);
 }
+const typingNow = () => { const a=document.activeElement; return !!a&&!!a.matches?.('input,textarea,select,[contenteditable]')&&!!a.closest('#tbody'); };
+/* AI 狀態改變後更新畫面：使用者正在某個欄位打字時，不整頁重繪（會丟焦點），只換掉不含焦點的 AI 區塊、分段頁籤、底欄與精簡列 */
+function softRefresh(c){
+  if(!isCur(c)) return;
+  if(!typingNow()){ render(); return; }
+  const st=S(c), x=derive(c,st), a=document.activeElement, lk=st.f1==='done'||st.wb?.state==='sending';
+  if(tab==='visit'){
+    document.querySelectorAll('#tbody [data-vblk]').forEach(el=>{ if(el.contains(a)) return;
+      el.outerHTML=el.dataset.vblk==='draft'?vblkDraft(c,st,x,lk):vblkMerge(c,st,x,lk); });
+    document.querySelectorAll('#tbody [data-vblk] textarea').forEach(autosize);
+    const t=$('#vsecs'); if(t) t.innerHTML=secTabs(c,st,x);
+  }
+  renderBar(c,st,x); renderMini(c,st,x);
+}
 async function runVisitGen(c, st, title){
-  busy=true; skipAnim=false;
-  const ta=document.querySelector('textarea[data-f=note1]'); if(!ta){ busy=false; return; }
-  const fld=ta.closest('.fld'), host=document.createElement('div'); fld.before(host);
-  ta.value=''; ta.readOnly=true; fld.classList.add('dim');
-  const x=derive(c,st), input=visitInput(c,st,x,'draft');
-  await aiWork(host,title,visitSteps(c,st,x));
-  fld.classList.remove('dim');
-  const stop=ticker(host,'AI 撰寫中');
-  const gen=await genVisitNote(c.code,'draft',input,ta,mockDraft), src=gen.src, text=stripPending(gen.text);
-  ta.value=text;
-  stop();
-  host.querySelector('.aw-t').textContent=src==='llm'?'完成，已回寫 HIS 備註欄':fallbackMsg(src);
-  host.querySelector('.aiwork').classList.add('done');
-  await sleep(700);
-  st.note1=text; st.note1Src=src; st.note1Edited=false; st.ai1At=new Date(); busy=false; skipAnim=false;
-  if(DATA[cur]===c && mode==='ipd' && tab==='visit'){ render(); toast(src==='llm'||DEMO?'AI 訪視前草稿已產生並回寫 HIS':fallbackMsg(src)); }
+  if(genOf(c,'draft')||st.f1==='done') return;
+  st.genErr=st.genErr||{}; st.genErr.draft=null;
+  if(isOffline()){ st.genErr.draft='目前離線，AI 無法產生草稿。可以先在下方直接輸入，或連線後按「產生草稿」。'; softRefresh(c); return; }
+  const x=derive(c,st), input=visitInput(c,st,x,'draft'), k=genKey(c,'draft');
+  const g=GEN[k]={c,kind:'draft',f:'note1',title,steps:visitSteps(c,st,x),i:0,phase:'steps',text:'',msg:'模型判讀中…',skip:false};
+  softRefresh(c);
+  try{
+    await genSteps(g);
+    g.phase='write'; g.msg='AI 撰寫中…'; paintGen(g);
+    const stop=genTicker(g,'AI 撰寫中'); let gen;
+    try{ gen=await genVisitNote(c.code,'draft',input,mockDraft,t=>{ g.text=t; paintGen(g); },g); } finally{ stop(); }
+    const text=stripPending(gen.text);
+    g.text=text; g.phase='done'; g.msg=gen.src==='llm'?'完成，已暫存在這台平板':fallbackMsg(gen.src); paintGen(g);
+    await gsleep(g,700);
+    st.note1=text; st.note1Src=gen.src; st.note1Edited=false; st.ai1At=new Date();
+    delete GEN[k]; stashNow(c,st); softRefresh(c);
+    if(isCur(c)) toast(gen.src==='llm'||DEMO?'AI 草稿已產生，暫存在這台平板（尚未回寫 HIS）':fallbackMsg(gen.src));
+  }catch(e){ delete GEN[k]; st.genErr.draft=`AI 產生失敗：${e?.message||'未知錯誤'}。可以直接輸入，或稍後再按「產生草稿」。`; softRefresh(c); }
 }
 async function runMerge(c, st){
-  busy=true; skipAnim=false;
-  const ta=document.querySelector('textarea[data-f=note2]'); if(!ta){ busy=false; return; }
-  const fld=ta.closest('.fld'), host=document.createElement('div'); fld.before(host);
-  ta.value=''; ta.readOnly=true; fld.classList.add('dim');
-  const x=derive(c,st), input=visitInput(c,st,x,'merge');
-  await aiWork(host,'AI 整合營養師訪視紀錄',[
-    ['讀取訪視前草稿',`${st.note1.length} 字${st.note1Edited?'（營養師已修改）':''}`],
-    ['讀取營養師訪視所見與建議',[st.seen.trim()&&'訪視所見',st.advice.trim()&&'建議與衛教'].filter(Boolean).join('、')],
-    ['讀取飲食回顧與建議目標',!x.intake.kcal?`未填飲食回顧 · 建議 ${st.kcal} 大卡`:`攝取 ${x.intake.kcal} 大卡 → 建議 ${st.kcal} 大卡`],
-    ['撰寫訪視補充段，接在草稿後面','依營養師訪視紀錄撰寫規範；草稿原文不變']]);
-  fld.classList.remove('dim');
-  const stop=ticker(host,'AI 整合中');
-  ta.value=joinHead(input.draft);
-  const gen=await genVisitNote(c.code,'merge',input,ta,mockMerge,joinHead(input.draft)), src=gen.src, text=joinTail(input.draft,gen.text);
-  ta.value=text;
-  stop();
-  host.querySelector('.aw-t').textContent=src==='llm'?'完成':fallbackMsg(src);
-  host.querySelector('.aiwork').classList.add('done');
-  await sleep(700);
-  st.note2=text; st.note2Src=src; st.note2Edited=false; st.mergedSig=mergeSig(st); st.mergedAt=new Date(); busy=false; skipAnim=false;
-  if(DATA[cur]===c && mode==='ipd' && tab==='visit'){ render(); toast(src==='llm'||DEMO?'已整合成訪視紀錄，請確認':fallbackMsg(src)); }
+  if(genOf(c,'merge')||genOf(c,'draft')||st.f1==='done'||!st.seen.trim()) return;
+  st.genErr=st.genErr||{}; st.genErr.merge=null;
+  if(isOffline()){ st.genErr.merge='目前離線，AI 無法整合。可以直接在下方輸入整合後紀錄，或連線後再按「整合成紀錄」。'; softRefresh(c); return; }
+  const x=derive(c,st), input=visitInput(c,st,x,'merge'), pre=joinHead(input.draft), k=genKey(c,'merge');
+  const g=GEN[k]={c,kind:'merge',f:'note2',title:'AI 整合營養師訪視紀錄',i:0,phase:'steps',text:'',msg:'模型判讀中…',skip:false,
+    sig:mergeSig(st),   // 整合讀到的內容快照：整合期間改了內容，完成後就標「請重新整合」
+    steps:[['讀取訪視前草稿',`${st.note1.length} 字${st.note1Edited?'（營養師已修改）':''}`],
+      ['讀取營養師訪視所見與建議',[st.seen.trim()&&'訪視所見',st.advice.trim()&&'建議與衛教'].filter(Boolean).join('、')],
+      ['讀取飲食回顧與建議目標',!x.intake.kcal?`未填飲食回顧 · 建議 ${st.kcal} 大卡`:`攝取 ${x.intake.kcal} 大卡 → 建議 ${st.kcal} 大卡`],
+      ['撰寫訪視補充段，接在草稿後面','依營養師訪視紀錄撰寫規範；草稿原文不變']]};
+  softRefresh(c);
+  try{
+    await genSteps(g);
+    g.phase='write'; g.text=pre; g.msg='AI 整合中…'; paintGen(g);
+    const stop=genTicker(g,'AI 整合中'); let gen;
+    try{ gen=await genVisitNote(c.code,'merge',input,mockMerge,t=>{ g.text=t; paintGen(g); },g,pre); } finally{ stop(); }
+    const text=joinTail(input.draft,gen.text);
+    g.text=text; g.phase='done'; g.msg=gen.src==='llm'?'完成':fallbackMsg(gen.src); paintGen(g);
+    await gsleep(g,700);
+    st.note2=text; st.note2Src=gen.src; st.note2Edited=false; st.mergedSig=g.sig; st.mergedAt=new Date();
+    delete GEN[k]; stashNow(c,st); softRefresh(c);
+    if(isCur(c)) toast(st.mergedSig!==mergeSig(st)?'整合完成，但整合期間內容有變更，請重新整合':gen.src==='llm'||DEMO?'已整合成訪視紀錄，請確認後回寫 HIS':fallbackMsg(gen.src));
+  }catch(e){ delete GEN[k]; st.genErr.merge=`AI 整合失敗：${e?.message||'未知錯誤'}。可以直接輸入，或稍後再按「整合成紀錄」。`; softRefresh(c); }
 }
+/* 切段：寫暫存（切段時自動寫）、捲回精靈頂端（已在上方就不動）、焦點移到段落標題 */
+function setSec(c, st, s){
+  if(!(s>=1&&s<=4)) return;
+  st.sec=s; stashNow(c,st); render();
+  const w=$('#tbody .wz'); if(w){ const y=Math.round(w.getBoundingClientRect().top+window.scrollY-68); if(window.scrollY>y) window.scrollTo(0,y); }
+  $('#wzh')?.focus({preventScroll:true});
+}
+
+/* ---------- 回寫 HIS 備註欄 ----------
+   院方 API 尚未提供，這裡模擬（約 0.9 秒）。離線時失敗；網址帶 ?hisfail=1 時第一次回寫會失敗，用來示範失敗與重試 */
+async function hisWriteBack(c, text){
+  if(isOffline()) throw new Error('目前離線，無法連線 HIS');
+  await new Promise(r=>setTimeout(r,900));
+  if(isOffline()) throw new Error('連線中斷，HIS 沒有收到');
+  if(VQS.get('hisfail')==='1'&&!hisWriteBack.failed){ hisWriteBack.failed=true; throw new Error('HIS 沒有回應（示範：網址帶 hisfail=1）'); }
+  return {at:nowRoc(), len:text.length};
+}
+/* 第 4 段「確認並回寫 HIS」：先把最新內容寫進暫存；回寫成功才刪暫存，失敗保留並在按鈕下方顯示原因與重試 */
+async function writeBackVisit(c, st){
+  if(st.wb?.state==='sending'||st.f1==='done'||genOf(c,'merge')||genOf(c,'draft')) return;
+  if(derive(c,st).pending.length) return;
+  st.wb={state:'sending'}; render();
+  await stashNow(c,st);
+  try{
+    await hisWriteBack(c,hisNote(c,st,derive(c,st)));
+    st.f1='done'; st.f1At=nowRoc(); st.wb=null; st.stashAt=null; st.stashErr=null;
+    Stash.q=Stash.q.then(async ()=>{ await Stash.ready; try{ await stashDel(c); }catch(_){} });
+    if(isCur(c)) toast('訪視紀錄已回寫 HIS 備註欄，平板上的暫存已刪除');
+  }catch(e){ st.wb={state:'fail', msg:e?.message||'未知錯誤'}; }
+  if(isCur(c)) render(); else if(view==='care') $('#lcol').innerHTML=renderDrawer(DATA[cur],S(DATA[cur]),derive(DATA[cur],S(DATA[cur])));
+}
+
+/* ---------- 住院暫存（2026-11-30 裁決）：IndexedDB＋WebCrypto AES-GCM，一個病人一筆 ----------
+   ・獨立資料庫 changshu-ipd-visit-stash：門診的「暫存」只是記憶體內的 stashAt／HIST_LIVE，README 的「新『暫存』流程（簽名後暫存）」尚未實作，兩者不共用任何儲存
+   ・鍵：病歷號＋住院號，先用不可匯出的 HMAC 金鑰雜湊才當資料庫的鍵，病歷號不以明文留在磁碟
+   ・內容：四段文字（草稿、訪視所見、建議與衛教、整合後紀錄）、停在第幾段、更新時間、「請重新整合」標記；另含第 2–3 段的灌食量、目標、營養診斷，重開才不會少
+   ・加密：程式產生不可匯出的 AES-GCM 金鑰、不要 PIN。防直接翻瀏覽器資料夾或資料庫；防不了拿到已解鎖平板、開同一頁面的人
+   ・保留：未回寫的暫存只留 STASH_TTL_MS，程式開啟時清過期的；回寫 HIS 成功才刪
+   ・環境不支援（沒有 IndexedDB 或 crypto.subtle、開啟失敗或逾時）時降級為只存在記憶體，並在訪視紀錄頁提示 */
+const STASH_TTL_MS = 24*60*60*1000;   // 未回寫暫存的保留時間（24 小時）；院方要縮短時只改這一個常數
+const STASH_DB = 'changshu-ipd-visit-stash', STASH_VER = 1;
+const STASH_FIELDS = ['note1','note1Src','note1Edited','seen','advice','note2','note2Src','note2Edited','mergedSig','sec','recall','supps','kcal','protein','meals','plan','wBasis','useMilk','ncp'];
+const Stash = {mode:'init', db:null, aes:null, hmac:null, mem:new Map(), q:Promise.resolve(), ready:null};
+const stashKeyOf = c => `DEMO-${c.code}|${c.ipd.header.admNo}`;
+const isOffline = () => navigator.onLine===false;
+const idbDo = r => new Promise((ok,no)=>{ r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); });
+const idbStore = (name, rw) => Stash.db.transaction(name, rw?'readwrite':'readonly').objectStore(name);
+const hexOf = buf => [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_,no)=>setTimeout(()=>no(new Error('逾時')),ms))]);
+const enc = s => new TextEncoder().encode(s);
+async function stashOpenIdb(){
+  if(!window.indexedDB||!window.crypto?.subtle) throw new Error('不支援 IndexedDB 或 WebCrypto');
+  Stash.db=await withTimeout(new Promise((ok,no)=>{ const r=indexedDB.open(STASH_DB,STASH_VER);
+    r.onupgradeneeded=()=>{ const d=r.result; if(!d.objectStoreNames.contains('drafts')) d.createObjectStore('drafts',{keyPath:'id'}); if(!d.objectStoreNames.contains('keys')) d.createObjectStore('keys'); };
+    r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); r.onblocked=()=>no(new Error('資料庫被其他分頁占用')); }),4000);
+  let aes=await idbDo(idbStore('keys').get('aes')), hmac=await idbDo(idbStore('keys').get('hmac'));
+  if(!aes||!hmac){   // 第一次使用：產生不可匯出的金鑰（CryptoKey 可直接存進 IndexedDB，原始金鑰取不出來）
+    aes=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    hmac=await crypto.subtle.generateKey({name:'HMAC',hash:'SHA-256'},false,['sign']);
+    const s=idbStore('keys',true); s.put(aes,'aes'); await idbDo(s.put(hmac,'hmac'));
+  }
+  Stash.aes=aes; Stash.hmac=hmac;
+  const all=await idbDo(idbStore('drafts').getAll()), lim=Date.now()-STASH_TTL_MS, old=all.filter(r=>!(r.at>lim));
+  if(old.length){ const s=idbStore('drafts',true); old.forEach(r=>s.delete(r.id)); }   // 程式開啟時清掉逾時未回寫的暫存
+  Stash.mode='idb';
+}
+async function stashId(c){ return Stash.mode==='idb'?hexOf(await crypto.subtle.sign('HMAC',Stash.hmac,enc(stashKeyOf(c)))):stashKeyOf(c); }
+async function stashGet(c){
+  const id=await stashId(c), lim=Date.now()-STASH_TTL_MS;
+  if(Stash.mode!=='idb'){ const r=Stash.mem.get(id); return r&&r.at>lim?r:null; }
+  const r=await idbDo(idbStore('drafts').get(id)); if(!r||!(r.at>lim)) return null;
+  try{ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv,additionalData:enc(id)},Stash.aes,r.ct);
+    return {at:r.at, data:JSON.parse(new TextDecoder().decode(pt))}; }
+  catch(_){ try{ await idbDo(idbStore('drafts',true).delete(id)); }catch(_e){} return null; }   // 解不開（金鑰被清掉重建）就丟棄
+}
+async function stashPut(c, data){
+  const id=await stashId(c), at=Date.now();
+  if(Stash.mode!=='idb'){ Stash.mem.set(id,{at,data:clone(data)}); return at; }
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc(id)},Stash.aes,enc(JSON.stringify(data)));
+  await idbDo(idbStore('drafts',true).put({id,iv,ct,at}));
+  return at;
+}
+async function stashDel(c){ const id=await stashId(c); if(Stash.mode!=='idb'){ Stash.mem.delete(id); return; } await idbDo(idbStore('drafts',true).delete(id)); }
+function stashData(st){
+  const o={v:1}; STASH_FIELDS.forEach(k=>{ o[k]=st[k]; });
+  o.mergedAt=st.mergedAt?+st.mergedAt:null; o.ai1At=st.ai1At?+st.ai1At:null;
+  o.stale=!!st.note2&&st.mergedSig!==mergeSig(st);   // 「請重新整合」標記
+  return o;
+}
+const fmtStash = t => { const d=new Date(t), hm=d.toTimeString().slice(0,5); return d.toDateString()===new Date().toDateString()?hm:`${d.getMonth()+1}/${d.getDate()} ${hm}`; };
+/* 欄位失焦、change 之後稍等再寫（合併連續的變更）；切段、AI 產生完、回寫前直接寫 */
+function stashSoon(c, st){ if(!c?.ipd||st.f1==='done') return; clearTimeout(st._stT); st._stT=setTimeout(()=>stashNow(c,st),250); }
+function stashNow(c, st){
+  clearTimeout(st._stT);
+  if(!c?.ipd||st.f1==='done') return Stash.q;
+  const data=stashData(st);
+  return Stash.q=Stash.q.then(async ()=>{ await Stash.ready; if(st.f1==='done') return;
+    try{ const at=await stashPut(c,data); st.stashAt=fmtStash(at); st.stashErr=null; }
+    catch(e){ st.stashErr=e?.message||'無法寫入'; }
+    if(DATA[cur]===c) paintStash(); });
+}
+/* 暫存狀態改了：換掉畫面上所有「已暫存 hh:mm」，並更新名單徽章與步驟頁籤（焦點在裡面時不動） */
+function paintStash(){
+  if(view!=='care'||mode!=='ipd') return; const c=DATA[cur], st=S(c); if(!c?.ipd) return;
+  document.querySelectorAll('[data-stash]').forEach(el=>{ el.outerHTML=stashLabel(st); });
+  const a=document.activeElement, x=derive(c,st);
+  const lc=$('#lcol'); if(lc&&!lc.contains(a)) lc.innerHTML=renderDrawer(c,st,x);
+  const sp=$('#steps'); if(sp&&!sp.contains(a)) sp.innerHTML=renderSteps(st);
+}
+function applyStash(c, st, rec){
+  const d=rec?.data; if(!d||st._touched) return false;   // 載入前已經開始編輯：不覆蓋
+  STASH_FIELDS.forEach(k=>{ if(d[k]!==undefined) st[k]=d[k]; });
+  st.mergedAt=d.mergedAt?new Date(d.mergedAt):null; st.ai1At=d.ai1At?new Date(d.ai1At):null;
+  st.sec=Math.min(4,Math.max(1,+d.sec||1)); st.stashAt=fmtStash(rec.at); st.ai1Played=!!(st.note1||'').trim();
+  return true;
+}
+let stashReady=false;
+Stash.ready=(QS.get('view')==='flyer'?Promise.reject(new Error('QR 單張頁不使用暫存')):stashOpenIdb())
+  .catch(()=>{ Stash.mode='mem'; Stash.db=null; });
+Stash.ready.then(async ()=>{
+  if(QS.get('view')==='flyer') return;
+  let n=0;
+  for(const c of DATA.filter(q=>q.ipd)){ try{ if(applyStash(c,ST.ipd[c.code],await stashGet(c))) n++; }catch(_){} }
+  stashReady=true;
+  if(view==='care'&&!typingNow()) render(); else refreshMini();
+  if(n) toast(`已載入這台平板上未回寫的暫存（${n} 位）`);
+});
+
 async function runFlyerGen(c, st){
   busy=true; skipAnim=false; st.generating=true; goTab('flyer',{restore:false});
   await aiWork($('#aihost'),'AI 產生衛教單張',flyerSteps(c,st,derive(c,st)));
@@ -2302,7 +2734,7 @@ async function runFlyerGen(c, st){
 }
 
 const rdName=()=>($('#rd')?.value||'營養師').trim();
-function openModal(html){ const m=$('#mask'); m.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+function openModal(html, cls=''){ const m=$('#mask'); m.innerHTML=`<div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div>`;
   m.querySelector('.mh')?.insertAdjacentHTML('beforeend',`<button class="icb" data-act="close" aria-label="關閉">${ic('x')}</button>`); m.classList.add('on'); }
 function closeModal(){ const m=$('#mask'); if(!m) return; m.classList.remove('on'); m.innerHTML=''; }
 /* AI 重新產生會整段取代營養師手改過的文字 → 先確認 */
@@ -2313,25 +2745,49 @@ function confirmOverwrite(go, what, verb){
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),1800); }
 
 /* ---------- 事件 ---------- */
-/* 文字框打完字直接點按鈕時：按下滑鼠 → 文字框 change → render() 換掉按鈕 → 這一下 click 落空（要點第二次）。
-   按在按鈕上時先不 render，等 click 處理完再補（click 已自行重繪或開始 AI 產生時就不補） */
-let actDown=false, textRenderPending=false;
+/* 文字框打完字直接點別處時：按下 → 文字框 change → render() 換掉要點的節點 → 這一下落空（要點第二次）。
+   ・按在按鈕、label、勾選框、下拉上：先不 render，等 pointerup 後（click 處理完）再補（click 已自行重繪或開始 AI 產生時就不補）
+   ・按在另一個文字框（或用 Tab 移動）：change 當下焦點還沒移過去，延到下一個 task（焦點已在新欄位）再重繪，
+     重繪後依 data-* 找回同一個欄位，還原焦點與游標（renderKeepFocus）。暫存的失焦寫入、狀態列與待填清單照常更新，只是晚一個 task */
+let actDown=false, textRenderPending=false, textRenderTimer=0;
 const FRAME_ACTS=['drawer','drawer-close','prog','stepmenu','topov','demo-detail','demo-close','demo-mark'];
-document.addEventListener('pointerdown', e=>{ actDown=!!e.target.closest('[data-act]'); }, true);
+document.addEventListener('pointerdown', e=>{ actDown=!!e.target.closest('[data-act],label,select,input[type=checkbox],input[type=radio]'); }, true);
 document.addEventListener('pointerup', ()=>{ setTimeout(()=>{ actDown=false;
-  if(textRenderPending){ textRenderPending=false; if(!busy) render(); } }, 0); }, true);
+  if(textRenderPending){ textRenderPending=false; clearTimeout(textRenderTimer); if(!busy) renderKeepFocus(); } }, 0); }, true);
+/* 欄位的身分：重繪後用來找回「同一個」欄位（同 data-*、同標籤；radio 另比 value） */
+function fieldKey(el){
+  if(!el||!el.dataset||!el.closest?.('#tbody,#hview')) return null; const d=el.dataset;
+  if(!d.kind&&!d.fly) return null;
+  return [el.tagName,el.type==='radio'?el.value:'',...['kind','f','meal','g','k','i','p','v','fly'].map(k=>d[k]??'')].join('|');
+}
+function renderKeepFocus(){
+  const a=document.activeElement, key=fieldKey(a); let sel=null;
+  if(key&&typeof a.selectionStart==='number'){ try{ sel=[a.selectionStart,a.selectionEnd,a.selectionDirection]; }catch(_){} }
+  render();
+  if(!key||document.activeElement!==document.body&&document.activeElement?.isConnected) return;
+  const el=[...document.querySelectorAll('#tbody [data-kind],#tbody [data-fly],#hview [data-kind]')].find(q=>fieldKey(q)===key);
+  if(!el) return;
+  el.focus({preventScroll:true});
+  if(sel&&typeof el.setSelectionRange==='function'){ try{ el.setSelectionRange(sel[0],sel[1],sel[2]||'none'); }catch(_){} }
+}
+/* change 之後的重繪：按在按鈕等元件上 → 等 pointerup；否則延到下一個 task 再重繪並還原焦點 */
+function renderAfterChange(){
+  if(actDown){ textRenderPending=true; return; }
+  clearTimeout(textRenderTimer);
+  textRenderTimer=setTimeout(()=>{ textRenderTimer=0; if(textRenderPending||busy) return; renderKeepFocus(); },0);
+}
 document.addEventListener('click', e=>{
   const b=e.target.closest('[data-act]');
   if(popFor && !e.target.closest('#pop') && b!==popFor) closePop();
   if(topovOn && !e.target.closest('#topov') && !e.target.closest('#pop') && !e.target.closest('.mexp')) closeTopov();
   if(!b) { if(e.target===$('#mask')) closeModal(); return; }
   const c=DATA[cur], st=S(c), act=b.dataset.act, opd=mode==='opd';
-  if(act==='skip'){ skipAnim=true; return; }
+  if(act==='skip'){ const g=b.dataset.g?genOf(c,b.dataset.g):null; if(g) g.skip=true; else skipAnim=true; return; }
   if(act==='view'){ e.preventDefault(); let v=b.dataset.v; if(b.id==='nv-hist'&&view==='history') v='care';   // 再點一次「歷史紀錄」回照護紀錄
     if(v==='history'&&view!=='history') careY=window.scrollY;
     const back=v==='care'&&view==='history'; view=v; hist.sel=null; render(); window.scrollTo(0,back?careY:0); return; }
   // 框架動作（不重繪內容，AI 產生中也能用）。剛改完文字框時先補上延後的重繪，免得 pointerup 後的重繪把剛開的面板關掉
-  if(FRAME_ACTS.includes(act)&&textRenderPending&&!busy){ textRenderPending=false; render(); }
+  if(FRAME_ACTS.includes(act)&&textRenderPending&&!busy){ textRenderPending=false; clearTimeout(textRenderTimer); render(); }
   const anchor=b.isConnected?b:act==='prog'?$('#ctx .progbtn'):act==='stepmenu'?$('#mini .mchip'):b;
   if(act==='drawer'){ document.body.classList.contains('drawer-open')?closeDrawer(true):openDrawer(); return; }
   if(act==='drawer-close'){ closeDrawer(true); return; }
@@ -2352,9 +2808,16 @@ document.addEventListener('click', e=>{
       render(); window.scrollTo(0,0); } }
   else if(act==='tab'){ goTab(b.dataset.t); }
   // 營養師手改過才先確認；AI 產生後沒動過就直接重來（覆蓋後無法復原）
-  else if(act==='regen1'){ if(st.note1Edited) confirmOverwrite('regen1-go','① 訪視前草稿','重新產生'); else runVisitGen(c,st,'AI 重新產生訪視前草稿'); }
-  else if(act==='regen1-go'){ closeModal(); runVisitGen(c,st,'AI 重新產生訪視前草稿'); }
-  else if(act==='merge1'){ if(st.seen.trim()){ if(st.note2.trim()&&st.note2Edited) confirmOverwrite('merge1-go','② 整合後訪視紀錄','重新整合'); else runMerge(c,st); } }
+  else if(act==='regen1'){ if(st.note1Edited&&st.note1.trim()) confirmOverwrite('regen1-go','訪視前草稿','重新產生'); else runVisitGen(c,st,'AI 產生訪視紀錄草稿'); }
+  else if(act==='regen1-go'){ closeModal(); runVisitGen(c,st,'AI 重新產生訪視紀錄草稿'); }
+  else if(act==='merge1'){ if(st.seen.trim()){ if(st.note2.trim()&&st.note2Edited) confirmOverwrite('merge1-go','整合後訪視紀錄','重新整合'); else runMerge(c,st); } }
+  else if(act==='vsec'){ setSec(c,st,+b.dataset.s); }
+  else if(act==='hiswb'){ writeBackVisit(c,st); }
+  else if(act==='ipdtab'){ const top=!!b.closest('#mini,#topov'); st.ipdTab=b.dataset.k; render();
+    if(top){ const el=$('#d2tabs'); if(el){ const y=Math.round(el.getBoundingClientRect().top+window.scrollY-68); if(window.scrollY>y) window.scrollTo(0,y); } }
+    (top?$('#mini [data-act=ipdtab][aria-selected=true]'):$(`#d2t-${st.ipdTab}`))?.focus({preventScroll:true}); }
+  else if(act==='labfocus'||act==='labnav'){ st.labFocus=b.dataset.k; render();   // ≥900 更新右側面板；<900 開底部抽屜
+    if(act==='labnav'||!matchMedia('(min-width:900px)').matches) openLabSheet(c,st,st.labFocus); }
   else if(act==='merge1-go'){ closeModal(); if(st.seen.trim()) runMerge(c,st); }
   else if(act==='fill'){ const sh=c.sheet;
     st.recall=Object.fromEntries(MEALS.map(m=>[m,clone(sh.intake[m]||{})]));
@@ -2376,7 +2839,7 @@ document.addEventListener('click', e=>{
       <div class="labscroll"><table class="labtbl"><thead><tr><th>檢驗日期</th><th>數值</th></tr></thead><tbody>${asc.map(r=>`<tr><td>${roc(r.date)}</td><td><b>${r.value}</b></td></tr>`).join('')}</tbody></table></div>
       <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" data-act="close">關閉</button></div></div>`); }
   else if(act==='confirm1'){ st.f1='done'; st.f1At=nowRoc(); const t1=opd?'orec':'visit'; if(tab!==t1) goTab(t1); else render(); toast(opd?'門診營養紀錄已完成':'訪視紀錄已確認並更新 HIS'); }
-  else if(act==='unconfirm1'){ if(opd&&st.f2==='saved') return; if(!opd) HIST_LIVE.delete(`live-ipd-${c.code}`); st.f1=opd?'todo':'his'; if(st.f2==='saved'||st.f2==='review'){ st.f2='draft'; st.savedAt=null; st.sig=null; st.sigDraft=null; } render(); }
+  else if(act==='unconfirm1'){ if(opd&&st.f2==='saved') return; if(!opd){ HIST_LIVE.delete(`live-ipd-${c.code}`); st.wb=null; } st.f1=opd?'todo':'draft'; if(st.f2==='saved'||st.f2==='review'){ st.f2='draft'; st.savedAt=null; st.sig=null; st.sigDraft=null; } render(); }
   else if(act==='gen2'){ runFlyerGen(c,st); }
   else if(act==='hide'){ st.flyer.on[b.dataset.f]=false; render(); }
   else if(act==='show'){ st.flyer.on[b.dataset.f]=true; render(); }
@@ -2413,11 +2876,14 @@ document.addEventListener('click', e=>{
   else if(act==='unsave'){ if(opd) return; HIST_LIVE.delete(`live-ipd-${c.code}`); st.f2=opd?'review':'draft'; st.savedAt=null; if(opd){ st.sig=null; st.sigDraft=null; } render(); }
   else if(act==='print'){ if(tab!=='flyer'){ tab='flyer'; render(); } setTimeout(()=>window.print(),50); }
   else if(act==='close'){ closeModal(); }
+  // 住院訪視紀錄：這些按鈕會改內容，也要寫暫存（欄位失焦與 change 另外處理）
+  if(mode==='ipd'&&tab==='visit'&&['fill','supp-add','supp-del','ncp-add','ncp-del','replan'].includes(act)){ st._touched=true; stashSoon(c,st); }
 });
 document.addEventListener('change', e=>{
   const el=e.target, k=el.dataset.kind; if(!k||busy) return;
-  if(k==='hf'){ hist[el.dataset.f]=el.value; render(); return; }
-  const c=DATA[cur], st=S(c);
+  if(k==='hf'){ hist[el.dataset.f]=el.value; renderAfterChange(); return; }
+  const c=DATA[cur], st=S(c), ivisit=mode==='ipd'&&tab==='visit';
+  if(mode==='ipd') st._touched=true;
   if(k==='set'){ const f=el.dataset.f; let v=el.value;
     if('num' in el.dataset || /^extra\.pg\.(intake|act)$/.test(f)) v=v.trim()===''||isNaN(+v)?null:+v;
     setPath(st,f,v);
@@ -2432,18 +2898,30 @@ document.addEventListener('change', e=>{
     if(el.checked&&i<0) a.push(v); else if(!el.checked&&i>=0) a.splice(i,1);
     if(el.dataset.f==='extra.pg.sym'&&el.checked){ if(v==='無') a.splice(0,a.length,'無'); else { const j=a.indexOf('無'); if(j>=0) a.splice(j,1); } } }
   else if(k==='bool'){ setPath(st,el.dataset.f,el.checked); }
-  else if(k==='labsel'){ const s=new Set(st.labSel); if(el.checked) s.add(el.dataset.k); else s.delete(el.dataset.k); st.labSel=[...s]; }
+  else if(k==='labsel'){ const s=new Set(st.labSel); if(el.checked) s.add(el.dataset.k); else s.delete(el.dataset.k); st.labSel=[...s];
+    el.closest('.tog')?.classList.toggle('off',!el.checked); }   // 底部抽屜不重繪，勾選框外觀就地更新
   else if(k==='recall'||k==='plan'){ const v=parseFloat(el.value); const m=st[k][el.dataset.meal];
     if(v>0) m[el.dataset.g]=v; else delete m[el.dataset.g]; }
   else if(k==='num'){ const v=parseFloat(el.value); if(!isNaN(v)) st[el.dataset.f]=v; if(el.dataset.f==='meals'){ replanNow(c,st); toast(`已依 ${st.meals} 餐重新分配`); } }
   else if(k==='goal'){ const g=el.dataset.f, gs=st.flyer.goals; if(el.checked){ if(!gs.includes(g)) gs.push(g);} else st.flyer.goals=gs.filter(x=>x!==g); }
-  else if(k==='text'){ if(actDown){ textRenderPending=true; return; } render(); return; }
-  render();
+  else if(k==='text'){ if(ivisit) stashSoon(c,st); renderAfterChange(); return; }
+  if(ivisit) stashSoon(c,st);
+  renderAfterChange();
 });
+/* 住院暫存：訪視紀錄的欄位失焦時寫入；切到別的 App 或分頁時也先寫一次 */
+document.addEventListener('focusout', e=>{
+  const el=e.target; if(view!=='care'||mode!=='ipd'||tab!=='visit') return;
+  if(!el.closest?.('#tbody')||!el.matches('input,textarea,select')) return;
+  const c=DATA[cur]; stashSoon(c,S(c));
+});
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden&&view==='care'&&mode==='ipd'){ const c=DATA[cur], st=S(c); if(st._touched) stashNow(c,st); } });
+/* 連線狀態：只切換提示列，不整頁重繪 */
+const netSync = () => { const n=$('#netnote'); if(n) n.hidden=!isOffline(); };
+window.addEventListener('online',netSync); window.addEventListener('offline',netSync);
 document.addEventListener('input', e=>{
   const el=e.target;
   if(el.tagName==='TEXTAREA') autosize(el);
-  if(el.dataset.kind==='text'){ const st=S(DATA[cur]), f=el.dataset.f; setPath(st,f,el.value);
+  if(el.dataset.kind==='text'){ const st=S(DATA[cur]), f=el.dataset.f; setPath(st,f,el.value); if(mode==='ipd') st._touched=true;
     if((f==='note1'||f==='note2')&&!st[f+'Edited']){ st[f+'Edited']=true; const tag=el.closest('.fld').querySelector('.aitag'); if(tag){tag.textContent='營養師已修改';tag.classList.add('edited');} }
     if(f==='seen'||'req' in el.dataset) el.classList.toggle('req',!el.value.trim());
     if(f==='seen'){ const mb=document.querySelector('[data-act=merge1]'), ok=!!el.value.trim(); if(mb){ mb.setAttribute('aria-disabled',String(!ok)); const w=$('#merge1-why'); if(w) w.hidden=ok; } }  // 打字當下就能按，不必等離開欄位
