@@ -2,8 +2,8 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    # feat/ipd-overview 為暫時：併入 main 時移除
-    branches: [main, feat/ipd-overview]
+    # feat/ipd-overview、feat/tablet-first-rwd 為暫時：併入 main 時移除
+    branches: [main, feat/ipd-overview, feat/tablet-first-rwd]
   workflow_dispatch:
 
 permissions:
