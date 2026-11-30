@@ -891,6 +891,7 @@ export default function App() {
           onClearError={() => setError('')}
           onSearch={handleSearch}
           error={error}
+          compact={tab === 'signoff'}
         />
       )}
     </div>

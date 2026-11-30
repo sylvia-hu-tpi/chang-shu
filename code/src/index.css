@@ -866,3 +866,24 @@ body { font-family: Inter, "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
   .hist-table td.hist-act::before { content: none; }
   .hist-table td.hist-act .link-btn { min-height: 48px; padding: 12px 16px; }
 }
+
+/* 懸浮查詢在簽核頁收成 48px 小圓鈕（2026-11-27 使用者裁決） */
+.fab-chip.fab-mini { width: 48px; height: 48px; padding: 0; gap: 0; justify-content: center; border-radius: 50%; cursor: pointer; }
+.fab-chip.fab-mini .fab-avatar { width: 40px; height: 40px; }
+.fab-mini-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 10px; }
+.fab-mini-who b { font-size: 18px; color: #0f172a; }
+.fab-mini-who em { font-style: normal; font-size: 15px; font-weight: 600; color: #64748b; background: #f1f5f9; padding: 1px 8px; border-radius: 6px; }
+.fab-mini-who small { font-size: 15px; color: #64748b; font-family: ui-monospace, monospace; }
+
+/* <600 手機：只求不壞、沒有橫向捲軸。標題列允許折成兩列（導覽移到第二列），頁面邊距 16 */
+@media (max-width: 599px) {
+  .topbar { flex-wrap: wrap; row-gap: 8px; }
+  .seg { order: 3; flex: 1 1 100%; min-width: 0; overflow-x: auto; }
+  .topbar-right { margin-left: auto; }
+  .layout, .layout.layout-single { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .subtabs { padding: 0 16px; }
+  .hist-page { padding: 16px; }
+  .left-col, .panel { min-width: 0; }
+  .step { min-width: 0; }
+  .step-label { min-width: 0; overflow-wrap: anywhere; }
+}

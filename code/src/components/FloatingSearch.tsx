@@ -10,12 +10,15 @@ interface Props {
   error: string;
   /** 面板收合或重新展開時清掉殘留的錯誤訊息 */
   onClearError?: () => void;
+  /** 收成小圓鈕（簽核頁用，避免蓋住評估選項與簽名框） */
+  compact?: boolean;
 }
 
 const POS_KEY = 'csh-search-fab-pos';
 const CHIP_W = 300;
 const CHIP_H = 64;
 const EDGE = 8; // 與視窗邊緣的最小距離
+const MINI = 48; // 小圓鈕尺寸（觸控目標 48）
 const PANEL_GAP = 10; // 面板與膠囊的間距（同 CSS .fab-panel 的 calc(100% + 10px)）
 
 type Pt = { x: number; y: number };
@@ -41,6 +44,16 @@ function clamp(p: Pt, vp: Viewport): Pt {
 
 const STEP_BAR_H = 89; // 下方固定操作列 .step-actions 的高度（60 按鈕 + 上下內距 28 + 上框線 1）
 
+// 小圓鈕位置：依完整膠囊的中心決定貼左或貼右，底邊對齊完整膠囊的底邊
+function miniPos(chip: Pt, vp: Viewport): Pt {
+  const left = chip.x + CHIP_W / 2 <= vp.w / 2;
+  const y = chip.y + CHIP_H - MINI;
+  return {
+    x: left ? EDGE : Math.max(EDGE, vp.w - MINI - EDGE),
+    y: Math.min(Math.max(vp.top + EDGE, y), Math.max(vp.top + EDGE, vp.top + vp.h - MINI - EDGE)),
+  };
+}
+
 // 預設位置（使用者沒拖曳過時）：左下角，貼在固定操作列上方 16px（2026-11-26 使用者裁決）。
 // 右下角最常蓋到 radio、略過動畫、簽名框；左下角在流程中多半只有內容文字，操作列左側的「返回」鈕也不會被蓋到。
 // 每次依目前視窗重新計算。
@@ -63,7 +76,7 @@ function loadPref(): Pt | null {
 // 查詢完成後，搜尋改成可拖曳的懸浮元件：點一下展開輸入新的病歷號，拖曳可移動位置。
 // 使用者拖到的位置（pref）另外記住；視窗變矮（鍵盤、分割畫面）時只是暫時夾進可視範圍，
 // 視窗恢復後回到原位，不會被永久推走。
-export default function FloatingSearch({ patient, inputValue, onInputChange, onSearch, error, onClearError }: Props) {
+export default function FloatingSearch({ patient, inputValue, onInputChange, onSearch, error, onClearError, compact = false }: Props) {
   const [pref, setPref] = useState<Pt | null>(loadPref);
   const [vp, setVp] = useState<Viewport>(readViewport);
   const [open, setOpen] = useState(false);
@@ -72,7 +85,18 @@ export default function FloatingSearch({ patient, inputValue, onInputChange, onS
   const drag = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const pos = clamp(pref ?? defaultPos(vp), vp);
+  const chipPos = clamp(pref ?? defaultPos(vp), vp);
+  // 小圓鈕：貼到膠囊所在那一側的視窗邊緣（內容區左右邊距裡），高度沿用膠囊的底邊。
+  // 簽核頁的評估選項靠左排、簽名框橫跨整欄，只有邊距裡不會蓋到；使用者拖過的位置（pref）不變，
+  // 離開簽核頁就回到原位。
+  const pos = compact ? miniPos(chipPos, vp) : chipPos;
+  const boxW = compact ? MINI : CHIP_W;
+  const boxH = compact ? MINI : CHIP_H;
+
+  // 切換完整膠囊／小圓鈕時收起面板
+  useEffect(() => {
+    setOpen(false);
+  }, [compact]);
 
   useEffect(() => {
     const onResize = () => setVp(readViewport());
@@ -130,47 +154,70 @@ export default function FloatingSearch({ patient, inputValue, onInputChange, onS
     if (onSearch()) setOpen(false);
   }
 
-  const alignRight = pos.x + CHIP_W / 2 > vp.w / 2;
+  const alignRight = pos.x + boxW / 2 > vp.w / 2;
   // 面板往空間大的一側展開，並限制在可視範圍內（橫向＋鍵盤時不再超出視窗頂端）
   const spaceAbove = pos.y - vp.top - PANEL_GAP - EDGE;
-  const spaceBelow = vp.top + vp.h - (pos.y + CHIP_H) - PANEL_GAP - EDGE;
+  const spaceBelow = vp.top + vp.h - (pos.y + boxH) - PANEL_GAP - EDGE;
   const above = spaceAbove > spaceBelow;
   const panelMaxH = Math.max(120, above ? spaceAbove : spaceBelow);
 
   return (
     <div className={`fab-search${dragging ? ' dragging' : ''}`} style={{ left: pos.x, top: pos.y }}>
-      <button
-        type="button"
-        className="fab-chip"
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-        aria-expanded={open}
-        aria-label="切換病患：點擊展開，拖曳可移動位置"
-      >
-        <span className="fab-avatar">{patient.name.charAt(0)}</span>
-        <span className="fab-chip-text">
-          <b>
-            {patient.name}
-            <em>
-              {patient.gender === 'M' ? '男' : '女'} · {patient.age} 歲
-            </em>
-          </b>
-          <small>病歷號 {patient.id}</small>
-        </span>
-        <svg viewBox="0 0 24 24" className="fab-grip" aria-hidden="true">
-          <circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" />
-          <circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" />
-          <circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" />
-        </svg>
-      </button>
+      {compact ? (
+        <button
+          type="button"
+          className="fab-chip fab-mini"
+          onClick={() => {
+            setOpen((o) => !o);
+            onClearError?.();
+          }}
+          aria-expanded={open}
+          aria-label={`目前病患 ${patient.name}，病歷號 ${patient.id}。點擊展開病患資料與查詢其他病患`}
+        >
+          <span className="fab-avatar" aria-hidden="true">{patient.name.charAt(0)}</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="fab-chip"
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+          aria-expanded={open}
+          aria-label="切換病患：點擊展開，拖曳可移動位置"
+        >
+          <span className="fab-avatar">{patient.name.charAt(0)}</span>
+          <span className="fab-chip-text">
+            <b>
+              {patient.name}
+              <em>
+                {patient.gender === 'M' ? '男' : '女'} · {patient.age} 歲
+              </em>
+            </b>
+            <small>病歷號 {patient.id}</small>
+          </span>
+          <svg viewBox="0 0 24 24" className="fab-grip" aria-hidden="true">
+            <circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" />
+            <circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" />
+            <circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" />
+          </svg>
+        </button>
+      )}
       {open && (
         <div
           className={`fab-panel${alignRight ? ' right' : ''}${above ? ' above' : ''}`}
           style={{ maxHeight: panelMaxH }}
         >
           <div className="fab-patient">
+            {compact && (
+              // 小圓鈕看不到姓名與病歷號，展開時補在面板最上方
+              <div className="fab-mini-who">
+                <b>{patient.name}</b>
+                <em>{patient.gender === 'M' ? '男' : '女'} · {patient.age} 歲</em>
+                <small>病歷號 {patient.id}</small>
+              </div>
+            )}
             <div className="fab-vitals">
               <div><span>身高</span><b>{patient.height} cm</b></div>
               <div><span>體重</span><b>{patient.weight} kg</b></div>
