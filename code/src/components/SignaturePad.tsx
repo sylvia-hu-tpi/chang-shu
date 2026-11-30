@@ -55,6 +55,8 @@ function SignatureDialog({
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawing = useRef(false);
+  // 這一筆的觸點：只接受同一個 pointerId 的移動與放開，其他觸點（手掌、第二根手指）忽略，避免畫出直線
+  const activePointer = useRef<number | null>(null);
   // 筆跡以 0–1 的比例座標保存：位圖尺寸改變（旋轉、視窗縮放）時可等比重畫，不變形
   const strokes = useRef<Pt[][]>([]);
   const [hasInk, setHasInk] = useState(false);
@@ -123,14 +125,16 @@ function SignatureDialog({
   }
 
   function down(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (!e.isPrimary || drawing.current) return; // 非主要觸點、或已有一筆在畫：忽略
     const canvas = canvasRef.current!;
     strokes.current.push([getPos(e)]);
     drawing.current = true;
+    activePointer.current = e.pointerId;
     canvas.setPointerCapture(e.pointerId);
   }
 
   function move(e: React.PointerEvent<HTMLCanvasElement>) {
-    if (!drawing.current) return;
+    if (!drawing.current || e.pointerId !== activePointer.current) return;
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext('2d')!;
     const line = strokes.current[strokes.current.length - 1];
@@ -146,13 +150,34 @@ function SignatureDialog({
     setHasInk(true);
   }
 
-  function up() {
+  function up(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (e.pointerId !== activePointer.current) return;
     drawing.current = false;
+    activePointer.current = null;
+  }
+
+  // 存檔用：畫面位圖隨 devicePixelRatio 放大，存檔則依筆跡座標另畫固定 1000×400，避免簽名圖過大塞滿 localStorage
+  function exportPng(): string {
+    const out = document.createElement('canvas');
+    out.width = 1000;
+    out.height = 400;
+    const ctx = out.getContext('2d')!;
+    setupPen(ctx, out.width);
+    for (const line of strokes.current) {
+      if (line.length < 2) continue;
+      ctx.beginPath();
+      ctx.moveTo(line[0].x * out.width, line[0].y * out.height);
+      for (let i = 1; i < line.length; i++) ctx.lineTo(line[i].x * out.width, line[i].y * out.height);
+      ctx.stroke();
+    }
+    return out.toDataURL('image/png');
   }
 
   function clear() {
     const canvas = canvasRef.current!;
     strokes.current = [];
+    drawing.current = false;
+    activePointer.current = null;
     canvas.getContext('2d')!.clearRect(0, 0, canvas.width, canvas.height);
     setHasInk(false);
   }
@@ -185,7 +210,7 @@ function SignatureDialog({
             type="button"
             className="big-btn primary"
             disabled={!hasInk}
-            onClick={() => onConfirm(canvasRef.current!.toDataURL('image/png'))}
+            onClick={() => onConfirm(exportPng())}
           >
             確定
           </button>

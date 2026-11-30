@@ -887,6 +887,8 @@ body.pm-on{overflow:hidden}
 .pm-fin img{max-width:100%;height:120px;object-fit:contain;border:1px solid var(--em200);border-radius:12px;background:#fff;margin-top:12px}
 .pm-ok{width:72px;height:72px;border-radius:50%;background:var(--em600);color:#fff;display:grid;place-items:center}
 .pm-ok svg.ic{width:40px;height:40px}
+.pm-ok.pm-lock{background:var(--s600)}
+body.pm-on{overscroll-behavior:none}
 @media (max-width:599.98px){.pm-foot .btn.pm-btn{flex:1 1 100%}.pm-top{flex-wrap:wrap}.pm-t b{font-size:var(--fs-h3)}}
 .sigok{display:flex;justify-content:center;margin-bottom:4px}
 .sigok .sigdone{width:min(100%,520px)}
@@ -935,7 +937,7 @@ body.pm-on{overflow:hidden}
 <div class="pop" id="pop" hidden></div>
 <div class="bar" id="bar"></div>
 <div class="mask" id="mask"></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="pmode" id="pmode" role="dialog" aria-modal="true" aria-label="病人簽名模式" hidden></div>
 
 <script>
@@ -1230,6 +1232,7 @@ const fallbackMsg = src => DEMO
 async function genVisitNote(code, stage, input, mock, onText, g, prefix=''){
   const live=await streamVisitNote(code,stage,input,onText,prefix);
   if(live) return {text:live, src:'llm'};
+  if(isOffline()) throw new Error('連線中斷，無法產生');   // 離線造成的失敗不退回預錄或模擬內容
   const rec=replayOf(code,stage,input), text=rec||mock(input);
   await typeInto(onText,text,prefix,g);
   return {text, src:rec?'replay':'mock'};
@@ -1915,15 +1918,19 @@ function visitSec3(c, st, x, lk){
   return secHead(3,'建議目標與營養診斷')+`<div class="visitbox">${isTube(c)?tubeTarget(c,st,x):planBlock(c,st,x,lk,showLow,'系統依熱量及蛋白質自動帶入六大類份數（P7）')}</div>
     ${ncpBlock(c,st,x,lk,'比照門診，下拉選單；回寫 HIS 備註')}`;
 }
-function visitSec4(c, st, x, lk){
+/* 第 4 段狀態列（包成 data-vblk，AI 完成時與底欄一起更新） */
+function vblkStatus(c, st, x){
   const wb=st.wb;
-  const line=st.f1==='done'?statusLine(true,`<b>✓ 訪視紀錄已回寫 HIS ${esc(st.f1At)}</b>已更新 HIS 備註欄，這台平板上的暫存已刪除；可產生衛教單張。`,'<button class="btn" data-act="unconfirm1">重新編輯</button>')
+  const line=st.f1==='done'?statusLine(true,`<b>✓ 訪視紀錄已於 ${esc(st.f1At)} 回寫 HIS</b>${st.doneRestored?'這是這台平板記錄的回寫標記（內容未保留在平板上），預設鎖定；要再修改請按「重新編輯」。':'已更新 HIS 備註欄，這台平板上的暫存已刪除；可產生衛教單張。'}`,'<button class="btn" data-act="unconfirm1">重新編輯</button>')
     :wb?.state==='sending'?statusLine(false,'<b>回寫 HIS 中…</b>完成前內容暫時鎖定。')
     :wb?.state==='fail'?statusLine(false,`<b style="color:var(--ro700)">回寫失敗：${esc(wb.msg)}</b>內容仍暫存在這台平板，可按下方「重試回寫 HIS」。`)
     :x.pending.length?statusLine(false,`<b>尚有 ${x.pending.length} 項待填寫：</b>${pendLinks(x.pending)}`)
     :statusLine(false,'<b>可以回寫</b>請按下方「確認並回寫 HIS」，成功後才更新 HIS 備註欄，並作為衛教單張的輸入。');
+  return `<div data-vblk="status">${line}</div>`;
+}
+function visitSec4(c, st, x, lk){
   return secHead(4,'整合成紀錄，確認後回寫 HIS')+vblkMerge(c,st,x,lk)+`
-    <div class="hisprev"><div class="hp-h">${ic('upload','sm')}回寫 HIS 備註欄的內容預覽</div><pre>${esc(hisNote(c,st,x))}</pre></div>${line}`;
+    <div class="hisprev"><div class="hp-h">${ic('upload','sm')}回寫 HIS 備註欄的內容預覽</div><pre>${esc(hisNote(c,st,x))}</pre></div>${vblkStatus(c,st,x)}`;
 }
 function renderVisit(c, st, x){
   const lk=st.f1==='done'||st.wb?.state==='sending', s=st.sec||1;
@@ -2372,36 +2379,42 @@ function enterPM(c, st, step='read'){
   closeModal(); closePop(); closeDrawer(); setChrome(false);
   $('#lcol').innerHTML='';   // 隱私：病人模式下不渲染名單
   ['main.wrap','.navbar','#demo-note','#bar','#hview','#mini','#topov'].forEach(s=>{ const e=$(s); if(e) e.inert=true; });
-  document.body.classList.add('pm-on');
-  try{ const p=document.documentElement.requestFullscreen?.(); p?.catch?.(()=>{}); }catch(_){}   // 加分項：不支援或被拒都不影響
+  document.body.classList.add('pm-on'); document.documentElement.style.overscrollBehavior='none';   // 擋邊緣滑回／下拉重新整理
+  try{ sessionStorage.setItem('pmLock',JSON.stringify({code:c.code})); }catch(_){}   // 重新整理後仍先鎖住
+  try{ if(!history.state?.pm) history.pushState({pm:1},''); }catch(_){}               // 返回鍵／返回手勢先回到這一筆
+  if(step!=='locked'){ try{ const p=document.documentElement.requestFullscreen?.(); p?.catch?.(()=>{}); }catch(_){} }   // 加分項：不支援或被拒都不影響
   pmRender();
 }
 function exitPM(){
   PM.ro?.disconnect(); PM.roBody?.disconnect(); PM.ro=PM.roBody=null; holdCancel();
   const o=$('#pmode'); o.hidden=true; o.innerHTML='';
   ['main.wrap','.navbar','#demo-note','#bar','#hview'].forEach(s=>{ const e=$(s); if(e) e.inert=false; });
-  document.body.classList.remove('pm-on'); PM.on=false;
+  document.body.classList.remove('pm-on'); document.documentElement.style.overscrollBehavior=''; PM.on=false;
+  try{ sessionStorage.removeItem('pmLock'); }catch(_){}
+  try{ if(history.state?.pm) history.back(); }catch(_){}
   try{ if(document.fullscreenElement) document.exitFullscreen?.().catch?.(()=>{}); }catch(_){}
   setChrome(true); render();
 }
 function pmRender(){
   const o=$('#pmode'), c=PM.c, st=PM.st, x=derive(c,st), s=PM.step;
   PM.ro?.disconnect(); PM.roBody?.disconnect(); PM.ro=PM.roBody=null;
-  const T={read:['請閱讀衛教單','第 1 步，共 2 步'],sign:['請在框內簽名','第 2 步，共 2 步'],done:['簽名完成','請交還營養師']}[s];
+  const T={read:['請閱讀衛教單','第 1 步，共 2 步'],sign:['請在框內簽名','第 2 步，共 2 步'],done:['簽名完成','請交還營養師'],locked:['請交還營養師','畫面已重新載入']}[s];
   const stmt=`本人已收到「個人化營養衛教單」，經營養師 <b>${esc(rdName())}</b> 說明，了解每日建議份量與飲食原則。`;
   const body=s==='read'?`<div class="pm-doc"><div class="paper">${flyerHTML(c,st,x,false)}</div>
         <div class="sigstmt pm-stmt">簽名前請確認：${stmt}</div><div class="pm-end">— 已到單張最底部 —</div></div>`
     :s==='sign'?`<div class="pm-doc"><div class="sigstmt">${stmt}<br><small>個案 ${c.code} · ${roc(c.sheet.date)}</small></div>
         <div class="pm-pad"><canvas id="pm-cv" aria-label="病人簽名區，請用手指或觸控筆簽名"></canvas>${st.sigStrokes.length?'':'<span class="sig-ph">請在框內簽名</span>'}</div>
         <p class="pm-note">轉動平板不會弄丟簽名</p></div>`
+    :s==='locked'?`<div class="pm-fin"><span class="pm-ok pm-lock">${ic('lock')}</span><b>請把平板交還給營養師</b><p>畫面重新載入過，為保護病人資料，需由營養師長按解鎖。剛才的簽名沒有保留，需要時請重新簽名。</p>${holdBtn('營養師：長按 1 秒解鎖',true)}</div>`
     :`<div class="pm-fin"><span class="pm-ok">${ic('check')}</span><b>謝謝您，簽好了</b><p>請把平板交還給營養師</p>
         ${st.sigDraft?`<img src="${st.sigDraft}" alt="您的簽名">`:''}${holdBtn('營養師：長按 1 秒解鎖',true)}</div>`;
   const foot=s==='read'?`<div class="pm-prog"><div class="pm-bar" role="progressbar" aria-label="閱讀進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><span class="pm-hint" id="pm-hint" aria-live="polite">請往下捲動閱讀（已讀 0%）</span></div>
         <button type="button" class="btn pri pm-btn" data-act="pm-next" aria-disabled="true" aria-describedby="pm-hint">我看完了，下一步簽名${ic('arrow','sm')}</button>`
     :s==='sign'?`<button type="button" class="btn pm-btn2" data-act="pm-back">${ic('arrowL','sm')}上一步</button><button type="button" class="btn pm-btn2" data-act="pm-clear">${ic('refresh','sm')}重寫</button>
         <span class="sp"></span><button type="button" class="btn pri pm-btn" data-act="pm-done"${st.sigStrokes.length?'':' aria-disabled="true" aria-describedby="pm-why"'}>${ic('check','sm')}完成簽名</button><span class="why" id="pm-why"${st.sigStrokes.length?' hidden':''}>請先在框內簽名</span>`
+    :s==='locked'?''
     :`<button type="button" class="btn pm-btn2" data-act="pm-resign">${ic('refresh','sm')}簽錯了，重新簽</button>`;
-  o.innerHTML=`<div class="pm-top"><div class="pm-t"><b>${T[0]}</b><small>${T[1]} · 個案 ${c.code}</small></div><span class="pm-demo">示範環境</span>${s==='done'?'':holdBtn('交還營養師')}</div>
+  o.innerHTML=`<div class="pm-top"><div class="pm-t"><b>${T[0]}</b><small>${T[1]} · 個案 ${c.code}</small></div><span class="pm-demo">示範環境</span>${s==='done'||s==='locked'?'':holdBtn('交還營養師')}</div>
     <div class="pm-body" id="pm-body" tabindex="-1">${body}</div><div class="pm-foot pm-${s}">${foot}</div>`;
   o.hidden=false;
   if(s==='read'){ drawQR(); const b=$('#pm-body'); b.scrollTop=0; b.addEventListener('scroll',pmReadSync,{passive:true});
@@ -2448,11 +2461,20 @@ function pmSigInit(){
   const cv=$('#pm-cv'); if(!cv) return; const st=PM.st, draw=()=>sigDraw(cv,st.sigStrokes);
   if('ResizeObserver' in window){ PM.ro=new ResizeObserver(draw); PM.ro.observe(cv); } else window.addEventListener('resize',draw);
   draw();
-  let sk=null;
+  let sk=null, pid=null;   // 這一筆的觸點：只接受同一個 pointerId，手掌或第二根手指忽略
   const pt=e=>{ const r=cv.getBoundingClientRect(), q=v=>Math.round(Math.min(1,Math.max(0,v))*1e4)/1e4; return [q((e.clientX-r.left)/r.width),q((e.clientY-r.top)/r.height)]; };
-  cv.onpointerdown=e=>{ e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(_){} sk=[pt(e)]; st.sigStrokes.push(sk); draw(); pmSigSync(); };
-  cv.onpointermove=e=>{ if(!sk) return; (e.getCoalescedEvents?.()||[e]).forEach(ev=>sk.push(pt(ev))); draw(); };
-  cv.onpointerup=cv.onpointercancel=()=>{ if(!sk) return; sk=null; pmSigSync(); };
+  cv.onpointerdown=e=>{ e.preventDefault(); if(!e.isPrimary||sk) return; pid=e.pointerId; try{ cv.setPointerCapture(e.pointerId); }catch(_){} sk=[pt(e)]; st.sigStrokes.push(sk); draw(); pmSigSync(); };
+  cv.onpointermove=e=>{ if(!sk||e.pointerId!==pid) return; (e.getCoalescedEvents?.()||[e]).forEach(ev=>sk.push(pt(ev))); draw(); };
+  cv.onpointerup=cv.onpointercancel=e=>{ if(!sk||e.pointerId!==pid) return; sk=null; pid=null; pmSigSync(); };
+}
+window.addEventListener('popstate', ()=>{ if(PM.on){ try{ history.pushState({pm:1},''); }catch(_){} } });   // 病人模式中按返回：留在原地
+window.addEventListener('beforeunload', e=>{ if(PM.on){ e.preventDefault(); e.returnValue=''; } });       // 重新整理／關閉：先詢問
+/* 病人模式中重新載入：先顯示長按解鎖畫面，不露出名單或其他病人 */
+function pmResumeLock(){
+  let lk=null; try{ lk=JSON.parse(sessionStorage.getItem('pmLock')||'null'); }catch(_){}
+  if(!lk) return; const i=DATA.findIndex(q=>q.code===lk.code&&!q.ipd);
+  if(i<0){ try{ sessionStorage.removeItem('pmLock'); }catch(_){} return; }
+  mode='opd'; cur=i; tab='sign'; view='care'; render(); enterPM(DATA[i],S(DATA[i]),'locked');
 }
 function pmAct(act){
   const st=PM.st; if(!PM.on) return;
@@ -2475,6 +2497,8 @@ function pmUnlock(){
 document.addEventListener('pointerdown', e=>{ const h=e.target.closest?.('#pmode [data-hold]'); if(!h) return; e.preventDefault(); try{ h.setPointerCapture(e.pointerId); }catch(_){} holdStart(h); });
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t, ()=>{ if(PM.hold) holdCancel(); }));
 document.addEventListener('lostpointercapture', e=>{ if(PM.hold&&e.target===PM.hold.h) holdCancel(); });
+document.addEventListener('pointermove', e=>{ if(!PM.hold) return; const b=PM.hold.h.getBoundingClientRect();   // 按住時手指滑出按鈕：重新計時
+  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom) holdCancel(); });
 document.addEventListener('contextmenu', e=>{ if(e.target.closest?.('#pmode')) e.preventDefault(); });
 document.addEventListener('keydown', e=>{ const h=e.target.closest?.('#pmode [data-hold]'); if(!h||e.repeat||(e.key!=='Enter'&&e.key!==' ')) return; e.preventDefault(); holdStart(h); });
 document.addEventListener('keyup', e=>{ if(PM.hold&&(e.key==='Enter'||e.key===' ')) holdCancel(); });
@@ -2547,7 +2571,8 @@ function renderBar(c, st, x){
     else if(st.f2==='draft'){ msg='衛教單張 <b>待營養師審視</b>'; main=btn('save2','pri','upload','審視完成，回寫 HIS 存檔'); why=''; }
     else { msg=`<span class="ok"><b>✓ 已完成</b></span>　衛教單張已存檔為病歷 ${st.savedAt}`; why=''; }
   }
-  if(st.generating&&main.includes('data-act="gen2"')){ main=main.replace('data-act="gen2"','data-act="gen2" aria-disabled="true" aria-describedby="bar-why"'); why='AI 產生中，完成後即可審視'; }
+  if(st.generating){ const m=/data-act="(gen2|save2|handoff|sig-save)"/.exec(main);   // AI 產生單張中：產生、存檔、交給病人、回寫都先停用
+    if(m){ main=main.replace(`data-act="${m[1]}"`,`data-act="${m[1]}" aria-disabled="true" aria-describedby="bar-why"`).replace(/ data-jump="[^"]*"/,''); why='AI 正在產生衛教單張，完成後才能操作'; } }
   $('#bar').innerHTML=`<div class="in${prev?' hasprev':''}">${prev}<div class="msg">${msg}</div>${main?`<div class="acts">${main}${why?`<span class="why${whyErr?' err':''}" id="bar-why"${whyErr?' role="alert"':''}>${esc(why)}</span>`:''}</div>`:''}</div>`;
 }
 
@@ -2682,12 +2707,18 @@ function goTab(t, {restore=true}={}){
 }
 
 let careY=0;   // 進歷史紀錄前的捲動位置，回來時還原
+/* 鎖定區塊（已回寫、已審視、已存檔、歷史紀錄）：除了不可點，鍵盤也不能改 —— 文字欄位唯讀，下拉與勾選停用 */
+function lockFields(root){
+  if(!root) return;
+  root.querySelectorAll('.locked textarea,.locked input:not([type=checkbox]):not([type=radio])').forEach(e=>{ e.readOnly=true; e.setAttribute('aria-readonly','true'); });
+  root.querySelectorAll('.locked select,.locked input[type=checkbox],.locked input[type=radio]').forEach(e=>{ e.disabled=true; });
+}
 function render(){
   closePop(); closeTopov();
   const hv=$('#hview'), wr=$('main.wrap'), h=view==='history', nh=$('#nv-hist');
   nh.classList.toggle('on',h); nh.setAttribute('aria-pressed',String(h));
   wr.style.display=h?'none':''; hv.style.display=h?'block':'none'; $('#bar').style.display=h?'none':'';
-  if(h){ setMini(false); closeDrawer(); const y=window.scrollY; hv.innerHTML=historyHTML(); drawQR(); window.scrollTo(0,y); return; }
+  if(h){ setMini(false); closeDrawer(); const y=window.scrollY; hv.innerHTML=historyHTML(); lockFields(hv); drawQR(); window.scrollTo(0,y); return; }
   fixCur(); const c=DATA[cur], st=S(c), x=derive(c,st);
   const y=window.scrollY;
   $('#lcol').innerHTML=PM.on?'':renderDrawer(c,st,x);   // 病人模式：不渲染名單（隱私）
@@ -2696,6 +2727,7 @@ function render(){
   $('#tbody').innerHTML=renderBody(c,st,x);
   renderBar(c,st,x); renderMini(c,st,x);
   $('#tbody').querySelectorAll('textarea').forEach(autosize);
+  lockFields($('#tbody'));
   drawQR();
   document.body.classList.toggle('fed-open',!!$('#fedit'));
   window.scrollTo(0,y);
@@ -2792,15 +2824,16 @@ function genTicker(g, label){
     const el=isCur(g.c)&&tab==='visit'?document.querySelector(`#tbody [data-genhost="${g.kind}"] .aw-t`):null; if(el) el.textContent=g.msg; },500);
   return ()=>clearInterval(id);
 }
-const typingNow = () => { const a=document.activeElement; return !!a&&!!a.matches?.('input,textarea,select,[contenteditable]')&&!!a.closest('#tbody'); };
+const typingNow = () => { const a=document.activeElement; return !!a&&!!a.matches?.('input,textarea,select,[contenteditable]')&&!a.readOnly&&!a.disabled&&a.getAttribute('aria-readonly')!=='true'&&!!a.closest('#tbody'); };   // 唯讀欄位（AI 產生中的文字框）不算正在打字
 /* AI 狀態改變後更新畫面：使用者正在某個欄位打字時，不整頁重繪（會丟焦點），只換掉不含焦點的 AI 區塊、分段頁籤、底欄與精簡列 */
 function softRefresh(c){
   if(!isCur(c)) return;
-  if(!typingNow()){ render(); return; }
+  if(!typingNow()){ renderKeepFocus(); return; }
   const st=S(c), x=derive(c,st), a=document.activeElement, lk=st.f1==='done'||st.wb?.state==='sending';
   if(tab==='visit'){
-    document.querySelectorAll('#tbody [data-vblk]').forEach(el=>{ if(el.contains(a)) return;
-      el.outerHTML=el.dataset.vblk==='draft'?vblkDraft(c,st,x,lk):vblkMerge(c,st,x,lk); });
+    document.querySelectorAll('#tbody [data-vblk]').forEach(el=>{ if(el.contains(a)) return; const k=el.dataset.vblk;
+      el.outerHTML=k==='draft'?vblkDraft(c,st,x,lk):k==='merge'?vblkMerge(c,st,x,lk):vblkStatus(c,st,x); });
+    lockFields($('#tbody'));
     document.querySelectorAll('#tbody [data-vblk] textarea').forEach(autosize);
     const t=$('#vsecs'); if(t) t.innerHTML=secTabs(c,st,x);
   }
@@ -2815,6 +2848,7 @@ async function runVisitGen(c, st, title){
   softRefresh(c);
   try{
     await genSteps(g);
+    if(isOffline()) throw new Error('目前離線，無法產生');
     g.phase='write'; g.msg='AI 撰寫中…'; paintGen(g);
     const stop=genTicker(g,'AI 撰寫中'); let gen;
     try{ gen=await genVisitNote(c.code,'draft',input,mockDraft,t=>{ g.text=t; paintGen(g); },g); } finally{ stop(); }
@@ -2840,6 +2874,7 @@ async function runMerge(c, st){
   softRefresh(c);
   try{
     await genSteps(g);
+    if(isOffline()) throw new Error('目前離線，無法整合');
     g.phase='write'; g.text=pre; g.msg='AI 整合中…'; paintGen(g);
     const stop=genTicker(g,'AI 整合中'); let gen;
     try{ gen=await genVisitNote(c.code,'merge',input,mockMerge,t=>{ g.text=t; paintGen(g); },g,pre); } finally{ stop(); }
@@ -2876,11 +2911,12 @@ async function writeBackVisit(c, st){
   await stashNow(c,st);
   try{
     await hisWriteBack(c,hisNote(c,st,derive(c,st)));
-    st.f1='done'; st.f1At=nowRoc(); st.wb=null; st.stashAt=null; st.stashErr=null;
-    Stash.q=Stash.q.then(async ()=>{ await Stash.ready; try{ await stashDel(c); }catch(_){} });
+    const at=Date.now();
+    st.f1='done'; st.f1At=rocOf(at); st.wb=null; st.stashAt=null; st.stashErr=null; st.doneRestored=false;
+    Stash.q=Stash.q.then(async ()=>{ await Stash.ready; try{ await stashDel(c); }catch(_){} try{ await stashMarkDone(c,at); }catch(_){} });
     if(isCur(c)) toast('訪視紀錄已回寫 HIS 備註欄，平板上的暫存已刪除');
   }catch(e){ st.wb={state:'fail', msg:e?.message||'未知錯誤'}; }
-  if(isCur(c)) render(); else if(view==='care') $('#lcol').innerHTML=renderDrawer(DATA[cur],S(DATA[cur]),derive(DATA[cur],S(DATA[cur])));
+  if(isCur(c)) renderKeepFocus(); else if(view==='care'&&!PM.on) $('#lcol').innerHTML=renderDrawer(DATA[cur],S(DATA[cur]),derive(DATA[cur],S(DATA[cur])));
 }
 
 /* ---------- 住院暫存（2026-11-30 裁決）：IndexedDB＋WebCrypto AES-GCM，一個病人一筆 ----------
@@ -2921,7 +2957,7 @@ async function stashId(c){ return Stash.mode==='idb'?hexOf(await crypto.subtle.s
 async function stashGet(c){
   const id=await stashId(c), lim=Date.now()-STASH_TTL_MS;
   if(Stash.mode!=='idb'){ const r=Stash.mem.get(id); return r&&r.at>lim?r:null; }
-  const r=await idbDo(idbStore('drafts').get(id)); if(!r||!(r.at>lim)) return null;
+  const r=await idbDo(idbStore('drafts').get(id)); if(!r||!r.ct||!(r.at>lim)) return null;
   try{ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv,additionalData:enc(id)},Stash.aes,r.ct);
     return {at:r.at, data:JSON.parse(new TextDecoder().decode(pt))}; }
   catch(_){ try{ await idbDo(idbStore('drafts',true).delete(id)); }catch(_e){} return null; }   // 解不開（金鑰被清掉重建）就丟棄
@@ -2935,6 +2971,16 @@ async function stashPut(c, data){
   return at;
 }
 async function stashDel(c){ const id=await stashId(c); if(Stash.mode!=='idb'){ Stash.mem.delete(id); return; } await idbDo(idbStore('drafts',true).delete(id)); }
+/* 「已回寫」標記：回寫成功後留一筆不含內容的紀錄（鍵與回寫時間，鍵同樣用 HMAC 雜湊、同樣只留 STASH_TTL_MS），
+   重新載入時顯示「已於 hh:mm 回寫」並預設鎖定，避免重複回寫 */
+async function stashDoneId(c){ return Stash.mode==='idb'?hexOf(await crypto.subtle.sign('HMAC',Stash.hmac,enc(stashKeyOf(c)+'|done'))):stashKeyOf(c)+'|done'; }
+async function stashMarkDone(c, at){ const id=await stashDoneId(c); if(Stash.mode!=='idb'){ Stash.mem.set(id,{at,done:true}); return; } await idbDo(idbStore('drafts',true).put({id,at,done:true})); }
+async function stashGetDone(c){
+  const id=await stashDoneId(c), lim=Date.now()-STASH_TTL_MS;
+  const r2=Stash.mode!=='idb'?Stash.mem.get(id):await idbDo(idbStore('drafts').get(id));
+  return r2&&r2.done&&r2.at>lim?{at:r2.at}:null;
+}
+const rocOf = t => { const n=new Date(t); return `${n.getFullYear()-1911}/${String(n.getMonth()+1).padStart(2,'0')}/${String(n.getDate()).padStart(2,'0')} ${n.toTimeString().slice(0,5)}`; };
 function stashData(st){
   const o={v:1}; STASH_FIELDS.forEach(k=>{ o[k]=st[k]; });
   o.mergedAt=st.mergedAt?+st.mergedAt:null; o.ai1At=st.ai1At?+st.ai1At:null;
@@ -2962,10 +3008,16 @@ function paintStash(){
   const sp=$('#steps'); if(sp&&!sp.contains(a)) sp.innerHTML=renderSteps(st);
 }
 function applyStash(c, st, rec){
-  const d=rec?.data; if(!d||st._touched) return false;   // 載入前已經開始編輯：不覆蓋
-  STASH_FIELDS.forEach(k=>{ if(d[k]!==undefined) st[k]=d[k]; });
+  const d=rec?.data; if(!d) return false;
+  if(!st._touched) STASH_FIELDS.forEach(k=>{ if(d[k]!==undefined) st[k]=d[k]; });
+  else {   // 載入前已開始編輯：使用者沒動過的欄位用暫存；兩邊都有的文字欄位「暫存在前、剛輸入的在後」合併；結構欄位以使用者剛改的為準
+    const fresh=initState(c);
+    STASH_FIELDS.forEach(k=>{ if(d[k]===undefined) return; const cv=JSON.stringify(st[k]), fv=JSON.stringify(fresh[k]), sv=JSON.stringify(d[k]);
+      if(cv===fv) st[k]=d[k];
+      else if(cv!==sv&&['note1','seen','advice','note2'].includes(k)&&typeof d[k]==='string'&&d[k].trim()&&st[k].trim()){ st[k]=`${d[k]}\n${st[k]}`; st._merged=true; } });
+  }
   st.mergedAt=d.mergedAt?new Date(d.mergedAt):null; st.ai1At=d.ai1At?new Date(d.ai1At):null;
-  st.sec=Math.min(4,Math.max(1,+d.sec||1)); st.stashAt=fmtStash(rec.at); st.ai1Played=!!(st.note1||'').trim();
+  st.sec=Math.min(4,Math.max(1,+st.sec||1)); st.stashAt=fmtStash(rec.at); st.ai1Played=!!(st.note1||'').trim();
   return true;
 }
 let stashReady=false;
@@ -2973,28 +3025,35 @@ Stash.ready=(QS.get('view')==='flyer'?Promise.reject(new Error('QR 單張頁不�
   .catch(()=>{ Stash.mode='mem'; Stash.db=null; });
 Stash.ready.then(async ()=>{
   if(QS.get('view')==='flyer') return;
-  let n=0;
-  for(const c of DATA.filter(q=>q.ipd)){ try{ if(applyStash(c,ST.ipd[c.code],await stashGet(c))) n++; }catch(_){} }
+  let n=0, nd=0, merged=false;
+  for(const c of DATA.filter(q=>q.ipd)){ const st=ST.ipd[c.code];
+    try{ const rec=await stashGet(c), dn=await stashGetDone(c);
+      if(rec&&(!dn||rec.at>dn.at)){ if(applyStash(c,st,rec)){ n++; if(st._merged) merged=true; } }   // 回寫後又重新編輯的暫存比標記新：載入暫存
+      else if(dn&&st.f1!=='done'&&!st._touched){ st.f1='done'; st.f1At=rocOf(dn.at); st.doneRestored=true; st.ai1Played=true; nd++; } }catch(_){} }
   stashReady=true;
-  if(view==='care'&&!typingNow()) render(); else refreshMini();
-  if(n) toast(`已載入這台平板上未回寫的暫存（${n} 位）`);
+  if(view==='care') renderKeepFocus(); else refreshMini();   // 使用者已聚焦在欄位時，重繪後還原焦點與游標
+  if(merged) toast('暫存與剛輸入的內容已合併，請檢查訪視紀錄');
+  else if(n) toast(`已載入這台平板上未回寫的暫存（${n} 位）`);
+  else if(nd) toast('這台平板記錄訪視紀錄已回寫 HIS，已鎖定（可按「重新編輯」）');
 });
 
 /* AI 產生衛教單張：只鎖單張這一塊（裁決細項 5）。進度記在 st.fgen，重繪時依此畫；完成時若營養師在別處（別的步驟、別的病人）就不搶畫面 */
 async function runFlyerGen(c, st){
   if(st.generating) return;
+  const f20=st.f2;   // 開始時的狀態：完成時若已審視／存檔（或撤回），丟棄這次結果，不蓋掉
   const g=st.fgen={c,kind:'flyer',tab:'flyer',title:'AI 產生衛教單張',steps:flyerSteps(c,st,derive(c,st)),i:0,phase:'steps',text:'',msg:'模型判讀中…',skip:false};
   st.generating=true; st.fed=null; goTab('flyer',{restore:false});
   try{
     await genSteps(g);
     g.phase='done'; g.msg='完成'; paintGen(g);
     await gsleep(g,500);
-    st.flyer=buildFlyer(c,st,derive(c,st)); st.f2='draft'; st.reveal=true;
+    if(st.f2!==f20) g.discarded=true;
+    else { st.flyer=buildFlyer(c,st,derive(c,st)); st.f2='draft'; st.reveal=true; st.flyerEdited=false; }
   }finally{ st.generating=false; st.fgen=null; }
   if(!isCur(c)){ if(view==='care'&&!PM.on){ const cc=DATA[cur], cs=S(cc), cx=derive(cc,cs); $('#lcol').innerHTML=renderDrawer(cc,cs,cx); } return; }
-  if(tab==='flyer'&&!typingNow()) render();
-  else { st.reveal=false; const x=derive(c,st); renderBar(c,st,x); renderMini(c,st,x); $('#steps').innerHTML=renderSteps(st); if(!PM.on) $('#lcol').innerHTML=renderDrawer(c,st,x); }
-  toast('衛教單張已產生，請審視');
+  if(tab==='flyer'||tab==='sign') renderKeepFocus();   // 目前步驟依賴單張狀態：整頁重繪並還原焦點
+  else { st.reveal=false; const x=derive(c,st); renderBar(c,st,x); renderMini(c,st,x); $('#ctx').innerHTML=renderCtx(c,st,x); $('#steps').innerHTML=renderSteps(st); if(!PM.on) $('#lcol').innerHTML=renderDrawer(c,st,x); }
+  toast(g.discarded?'單張狀態已變更（已審視或存檔），這次 AI 產生的內容已丟棄':'衛教單張已產生，請審視');
 }
 
 const rdName=()=>($('#rd')?.value||'營養師').trim();
@@ -3024,11 +3083,17 @@ function fieldKey(el){
   if(!d.kind&&!d.fly) return null;
   return [el.tagName,el.type==='radio'?el.value:'',...['kind','f','meal','g','k','i','p','v','fly'].map(k=>d[k]??'')].join('|');
 }
+/* 按鈕的身分：所在區域＋data-act＋常用 data-*（非同步完成後整頁重繪時，用來把鍵盤焦點放回同一顆按鈕） */
+function actKey(el){
+  if(!el?.dataset?.act) return null; const box=el.closest?.('#tbody,#bar,#mini,#steps,#ctx,#hview'); if(!box) return null; const d=el.dataset;
+  return [box.id,d.act,d.s??'',d.k??'',d.f??'',d.t??'',d.i??'',d.g??''].join('|');
+}
 function renderKeepFocus(){
-  const a=document.activeElement, key=fieldKey(a); let sel=null;
+  const a=document.activeElement, key=fieldKey(a), ak=key?null:actKey(a); let sel=null;
   if(key&&typeof a.selectionStart==='number'){ try{ sel=[a.selectionStart,a.selectionEnd,a.selectionDirection]; }catch(_){} }
   render();
-  if(!key||document.activeElement!==document.body&&document.activeElement?.isConnected) return;
+  if(!key&&!ak||document.activeElement!==document.body&&document.activeElement?.isConnected) return;
+  if(ak){ [...document.querySelectorAll('[data-act]')].find(q=>actKey(q)===ak)?.focus({preventScroll:true}); return; }
   const el=[...document.querySelectorAll('#tbody [data-kind],#tbody [data-fly],#hview [data-kind]')].find(q=>fieldKey(q)===key);
   if(!el) return;
   el.focus({preventScroll:true});
@@ -3065,6 +3130,7 @@ document.addEventListener('click', e=>{
   if(busy) return;
   if(b.getAttribute('aria-disabled')==='true'){ if(b.dataset.jump) jumpTo(b.dataset.jump); return; }   // 停用的按鈕：跳到第一個待填欄位
   if(act==='jump'){ closePop(); jumpTo(b.dataset.jump); return; }
+  if(st.generating&&['save2','handoff','sig-save','confirm-save','resign'].includes(act)){ toast('AI 正在產生衛教單張，完成後才能存檔或請病人簽名'); return; }
   if(act==='step'){ const w=b.closest('.stepper'), inp=w.querySelector('input'), s=+w.dataset.step, mn=+w.dataset.min;
     inp.value=String(r1(Math.max(mn,(parseFloat(inp.value)||0)+(+b.dataset.d)*s))); inp.dispatchEvent(new Event('change',{bubbles:true})); return; }
   if(act==='pick'){ closeDrawer(); if(cur!==+b.dataset.i){ cur=+b.dataset.i; clearTabPos(); render(); window.scrollTo(0,0); } }
@@ -3105,9 +3171,10 @@ document.addEventListener('click', e=>{
       <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" data-act="close">關閉</button></div></div>`); }
   else if(act==='confirm1'){ st.f1='done'; st.f1At=nowRoc(); const t1=opd?'orec':'visit'; if(tab!==t1) goTab(t1); else render(); toast(opd?'門診營養紀錄已完成':'訪視紀錄已確認並更新 HIS'); }
   else if(act==='unconfirm1'){ if(opd&&st.f2==='saved') return; if(!opd){ HIST_LIVE.delete(`live-ipd-${c.code}`); st.wb=null; } st.f1=opd?'todo':'draft'; if(st.f2==='saved'||st.f2==='review'){ st.f2='draft'; st.savedAt=null; st.sig=null; st.sigDraft=null; } render(); }
-  else if(act==='gen2'){ if(!st.generating) runFlyerGen(c,st); }
-  else if(act==='hide'){ st.flyer.on[b.dataset.f]=false; render(); }
-  else if(act==='show'){ const id=b.dataset.f; st.flyer.on[id]=true; render();
+  else if(act==='gen2'){ if(st.generating) return; if(st.flyer&&st.flyerEdited&&st.f2==='draft') confirmOverwrite('gen2-go','衛教單張','重新產生'); else runFlyerGen(c,st); }
+  else if(act==='gen2-go'){ closeModal(); if(!st.generating) runFlyerGen(c,st); }
+  else if(act==='hide'){ st.flyer.on[b.dataset.f]=false; st.flyerEdited=true; render(); }
+  else if(act==='show'){ const id=b.dataset.f; st.flyer.on[id]=true; st.flyerEdited=true; render();
     ($('#fedit [data-kind=fon]')||$(`#print-area [data-act=fedit][data-f="${id}"]`))?.focus({preventScroll:true}); }
   else if(act==='stash'){ st.stashAt=nowRoc(); upsertHist(c,st,'暫存','opd'); render(); toast('已暫存，可從名單查詢目前狀態（未寫回 HIS）'); }
   else if(act==='carry'){ const lv=lastVisit(c); st.life=clone(lv.life);
@@ -3173,8 +3240,8 @@ document.addEventListener('change', e=>{
   else if(k==='recall'||k==='plan'){ const v=parseFloat(el.value); const m=st[k][el.dataset.meal];
     if(v>0) m[el.dataset.g]=v; else delete m[el.dataset.g]; }
   else if(k==='num'){ const v=parseFloat(el.value); if(!isNaN(v)) st[el.dataset.f]=v; if(el.dataset.f==='meals'){ replanNow(c,st); toast(`已依 ${st.meals} 餐重新分配`); } }
-  else if(k==='fon'){ st.flyer.on[el.dataset.f]=el.checked; }   // 編輯面板「在單張上顯示」
-  else if(k==='goal'){ const g=el.dataset.f, gs=st.flyer.goals; if(el.checked){ if(!gs.includes(g)) gs.push(g);} else st.flyer.goals=gs.filter(x=>x!==g); }
+  else if(k==='fon'){ st.flyer.on[el.dataset.f]=el.checked; st.flyerEdited=true; }   // 編輯面板「在單張上顯示」
+  else if(k==='goal'){ st.flyerEdited=true; const g=el.dataset.f, gs=st.flyer.goals; if(el.checked){ if(!gs.includes(g)) gs.push(g);} else st.flyer.goals=gs.filter(x=>x!==g); }
   else if(k==='text'){ if(ivisit) stashSoon(c,st); renderAfterChange(); return; }
   if(ivisit) stashSoon(c,st);
   renderAfterChange();
@@ -3199,7 +3266,7 @@ document.addEventListener('input', e=>{
     const pre=document.querySelector('.hisprev pre'), ch=document.querySelector('.chkhost');
     if(pre||ch){ const c=DATA[cur], x=derive(c,st); if(pre) pre.textContent=hisNote(c,st,x); if(ch) ch.innerHTML=noteChecks(c,st,x); }
     return; }
-  if(el.dataset.fly){ const fl=S(DATA[cur]).flyer, id=el.dataset.fly, i=+el.dataset.i, v=el.tagName==='TEXTAREA'?el.value:el.textContent;
+  if(el.dataset.fly){ S(DATA[cur]).flyerEdited=true; const fl=S(DATA[cur]).flyer, id=el.dataset.fly, i=+el.dataset.i, v=el.tagName==='TEXTAREA'?el.value:el.textContent;
     document.querySelectorAll(`#print-area [data-flv="${id}.${i}"]`).forEach(sp=>{ sp.textContent=v; });
     if(id==='key'||id==='avoid') fl[id][i]=v;
     else if(id==='weight') fl.weight.text=v;
@@ -3227,7 +3294,7 @@ if(QS.get('view')==='flyer'){
   let demoClosed=false; try{ demoClosed=sessionStorage.getItem('demoNoteClosed')==='1'; }catch(_){}
   setDemoNote(demoClosed);
   $('#rd').addEventListener('change',e=>{ try{localStorage.setItem('rdName',e.target.value)}catch(_){} render(); });
-  render();
+  render(); pmResumeLock();
 }
 
 </script>
