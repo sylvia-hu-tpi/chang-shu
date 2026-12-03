@@ -1,6 +1,6 @@
 # 彰秀智慧衛教與營養照護平台 — HIS 介接 API 規格（院方版 v2 草案）
 
-> 版本：v2 草案（2026-12-02）
+> 版本：v2 草案（2026-12-03）
 > 讀者：彰化秀傳紀念醫院資訊室、營養部、衛教中心；昕力資訊專案成員
 > 依據：2026-11-24 會議紀錄（以下稱「1124 會議紀錄」）為架構基礎；2026-11-24 需求架構簡報 v4（以下稱「v4」）的 API 範例僅作參考；11/16《營養師訪視病人流程》（以下稱「1116 流程」）為住院資料來源依據。
 > 所有範例資料均為**虛構**，病歷號、姓名、數值都不是真實病患。
@@ -94,7 +94,7 @@ AI 判讀與生成、紀錄儲存與歷史查詢、PDF 組成、簽名圖檔保�
 | 日期時間 | ISO 8601，含時區：`2026-11-18T09:20:00+08:00` |
 | 數值 | 檢驗值同時提供 `valueText`（原字串）與 `valueNumeric`（可轉才給，否則 `null`），因實際資料有 `(-)`、`4+`、`N/A` 等定性結果 |
 | 空值 | 沒有資料就給 `null`，不要省略欄位、不要用空字串 |
-| 單位 | 以院方現行單位字串為準；同一檢驗項目請固定同一種寫法（例如 eGFR 統一為 `mL/min/1.73m2`）|
+| 單位與值域 | 以院方現行單位字串為準；同一檢驗項目請固定同一種寫法（例如 eGFR 統一為 `mL/min/1.73m2`）；途徑（`route`）、頻次等值域也請全院統一寫法 |
 | 文字 | 護理摘要、DART、入院病摘等以文字原文為主（1124 會議紀錄：護理摘要及護理紀錄可提供文字內容，DART 內容可拆為各項欄位）。HIS 若已有分欄，可選填 `sections`；沒有分欄就給原文，由平台自行判讀 |
 
 ### 2.5 回應格式
@@ -127,10 +127,10 @@ AI 判讀與生成、紀錄儲存與歷史查詢、PDF 組成、簽名圖檔保�
 
 | HTTP | `code` | 時機 |
 |---|---|---|
-| 400 | `INVALID_PARAMETER` | 欄位缺漏、格式錯誤、日期區間顛倒（`details` 列出欄位） |
+| 400 | `INVALID_PARAMETER` | 欄位缺漏、格式錯誤、日期區間顛倒（回應另含 `details` 陣列，列出有問題的欄位名稱與原因） |
 | 401 | `UNAUTHORIZED` | token 缺漏或失效 |
 | 403 | `FORBIDDEN` | 呼叫者無權查詢此資源 |
-| 404 | `PATIENT_NOT_FOUND`／`ENCOUNTER_NOT_FOUND` | **病歷號或就診序號不存在**（有此病人但沒資料是 200 加空陣列，不是 404） |
+| 404 | `PATIENT_NOT_FOUND`／`ENCOUNTER_NOT_FOUND` | **病歷號或就診序號不存在**（有此病人但沒資料是 200 加空陣列，不是 404）。平台 PLT-02 另有 `LAUNCH_NOT_FOUND`（`launchId` 不存在） |
 | 422 | `VALIDATION_FAILED` | 欄位合法但組合不合理（例如就診序號不屬於該病人） |
 | 503 | `HIS_UNAVAILABLE` | HIS 暫時無法服務 |
 
@@ -171,7 +171,7 @@ AI 判讀與生成、紀錄儲存與歷史查詢、PDF 組成、簽名圖檔保�
 - 「病人」範圍：必帶 `patientId`；`encounterId` 與期間為選填篩選。
 - 「就診」範圍：必帶 `patientId` 與 `encounterId`，資料只屬於該次住院或門診。
 
-**不需要病人名單**：病人一律由 HIS 選定後啟動平台（PLT-01），或由使用者在平台輸入病歷號查詢（1124 會議紀錄），平台不要求院方提供住院或門診名單。
+**不需要病人名單**：營養師在 HIS 選定病人、按鍵啟動平台（PLT-01）後，平台自己記錄這次啟動；營養師之後帶平板進入平台，畫面上的名單就是「已被 HIS 啟動」的病人，來源是平台自己的啟動紀錄，不需要院方另外提供住院或門診名單。使用者也可以在平台輸入病歷號查詢（1124 會議紀錄）。
 
 **代碼與主檔**：院方的代碼表、檢驗參考範圍、藥品分類，由 HIS-12～HIS-14 提供，平台不自行維護院方的代碼。
 
@@ -242,7 +242,7 @@ AI 判讀與生成、紀錄儲存與歷史查詢、PDF 組成、簽名圖檔保�
 | `campus` | string\|null | 院區（彰秀、濱秀、竹秀…） |
 | `department` | object | `{ "code": "...", "name": "..." }` 科別 |
 | `doctor` | object\|null | `{ "code": "...", "name": "..." }`；住院為主治醫師，門診為看診醫師 |
-| `inpatient` | object\|null | 僅住院：`wardName`、`bedNo`、`insuranceType`、`lengthOfStayDays`（已住天數）、`standardLengthOfStayDays`（標準住院天數 ❓ 定義待確認） |
+| `inpatient` | object\|null | 僅住院：`wardName`、`bedNo`、`insuranceType`、`lengthOfStayDays`（已住天數） |
 | `outpatient` | object\|null | 僅門診：`clinicCode`、`clinicName`（門診別） |
 
 **範例**
@@ -263,8 +263,7 @@ AI 判讀與生成、紀錄儲存與歷史查詢、PDF 組成、簽名圖檔保�
         "wardName": "MICU",
         "bedNo": "MICU-07",
         "insuranceType": "健保",
-        "lengthOfStayDays": 6,
-        "standardLengthOfStayDays": 9
+        "lengthOfStayDays": 6
       },
       "outpatient": null
     }
@@ -342,7 +341,7 @@ BMI、理想體重由平台自行計算，**不需院方提供**。住院每日�
 | `recordedAt` | string | 紀錄時間（每日合計類以該日結算時間） |
 | `aggregation` | string | `DAILY_TOTAL`（每日合計）或 `POINT`（單次，例如指尖血糖） |
 
-> ❓ 體溫、脈搏、呼吸、血壓不在 1116 流程的抓取範圍，不列。1116 流程的「排出（含大小便）」若 HIS 只有排便量而非次數，請告知，改以 `OUTPUT_STOOL`（mL）提供。
+> 體溫、脈搏、呼吸、血壓不在 1116 流程的抓取範圍，不列。1116 流程的「排出（含大小便）」：HIS 有排便次數就提供 `STOOL_COUNT`；只有排便量則改以 `OUTPUT_STOOL`（mL）提供，兩者擇一即可。
 
 **範例**
 
@@ -368,7 +367,7 @@ BMI、理想體重由平台自行計算，**不需院方提供**。住院每日�
 | 欄位 | 型別 | 必填 | 說明 |
 |---|---|---|---|
 | `patientId` | string | 是 | |
-| `from`／`to` | string | 是 | 以採檢日篩選。平台預設往前 9 個月，亦可能指定更長期間（例如近 3 年）。1116 流程的「近期門診」範圍待確認，見 8.2 #15 |
+| `from`／`to` | string | 是 | 以採檢日篩選。平台預設往前 9 個月，亦可能指定更長期間（例如近 3 年） |
 | `encounterId` | string | 否 | 只取某次就診期間的檢驗 |
 | `standardCodes` | string[] | 否 | 限定項目（見 6.3）；不填回全部 |
 | `limit`／`cursor` | | 否 | 見 2.6 |
@@ -494,8 +493,8 @@ BMI、理想體重由平台自行計算，**不需院方提供**。住院每日�
 | `startDateTime` | string\|null | |
 | `endDateTime` | string\|null | DC 或到期時間 |
 | `status` | string | `ACTIVE`、`DISCONTINUED`、`EXPIRED` |
-| `isHighAlert` | boolean\|null | 高警訊藥品 ❓ |
-| `isSelfSupplied` | boolean\|null | 自備藥 ❓ |
+| `isHighAlert` | boolean\|null | 高警訊藥品；HIS 有就給，沒有給 `null` |
+| `isSelfSupplied` | boolean\|null | 自備藥；HIS 有就給，沒有給 `null` |
 | `drugClassCode` | string\|null | 院方現行的藥理分類代碼，代碼與名稱見 HIS-12 `DRUG_CLASS`，也可由 HIS-14 取得；不限於 1116 流程的 7 類（門診也會用到降血壓、降血脂等分類） |
 
 > ❓ 1116 流程要求特別呈現胰島素、降血糖藥、升壓劑、類固醇、抗生素、利尿劑、軟便劑這 7 類藥物，但未說明分類依據。請院方在 HIS-12 `DRUG_CLASS` 的 `attributes.highlightGroup` 標示哪些分類屬於這 7 類（`INSULIN`、`ANTIDIABETIC`、`VASOPRESSOR`、`STEROID`、`ANTIBIOTIC`、`DIURETIC`、`LAXATIVE`）；無法標示則由雙方對照。
@@ -561,8 +560,6 @@ BMI、理想體重由平台自行計算，**不需院方提供**。住院每日�
 | `saltG` | number\|null | 加鹽量（g／天） |
 | `updatedAt` | string | 最後異動時間 |
 
-> 1116 流程截圖另見搭餐時段（早餐、午餐、晚餐）、主食種類、主菜種類、家屬餐。原文抓取重點未列，目前不要求，是否需要見 8.6 #28。
-
 **範例**
 
 ```json
@@ -594,7 +591,7 @@ BMI、理想體重由平台自行計算，**不需院方提供**。住院每日�
 | `encounterId` | string | 是 | |
 | `noteTypes` | string[] | 否 | `ADMISSION_SUMMARY`（入院病摘）、`NURSING_TRANSFER_SUMMARY`（轉入護理摘要）、`NURSING_NOTE`（DART 護理紀錄）；不填回全部 |
 | `from`／`to` | string | 否 | 以紀錄日篩選 |
-| `latestN` | integer | 否 | 只取最近 N 筆，依 `recordedAt` 由新到舊。DART 要取「最新幾筆」時使用 ❓ 筆數待定 |
+| `latestN` | integer | 否 | 只取最近 N 筆，依 `recordedAt` 由新到舊。DART 要取「最新幾筆」時使用；平台預設 5 筆 |
 
 **回應 `data[]`**
 
@@ -788,9 +785,9 @@ HIS 若只有 `noteText`（自由文字），其餘欄位可為 `null`，平台�
 | PLT-04 | 紀錄簽名圖檔 | `GET /records/{recordId}/signatures/{signerRole}` | HIS 後端（若需要保存簽名圖） |
 | PLT-05 | 病人下載文件 | `GET /shared-documents/{shareToken}/pdf` | 病人掃描 QR Code，經院方對外入口轉接 |
 
-PLT-02 的路徑只有一支，以請求欄位 `recordTypes` 區分紀錄種類；HIS 不需要針對不同作業呼叫不同介面。
+PLT-02 的路徑只有一支，以請求欄位 `recordTypes` 區分紀錄種類；HIS 不需要針對不同作業呼叫不同介面。HIS 可在使用者完成後立即呼叫，也可定時輪詢，兩種方式平台都支援。
 
-**認證**：HIS 後端呼叫 PLT-02、PLT-04 時，使用 `Authorization: Bearer <token>`，token 由平台簽發給 HIS 的服務帳號，簽發方式待確認（見 8.7）。PLT-03 由使用者瀏覽器開啟，走院內網路與 SSO；PLT-05 以 `shareToken` 驗證。
+**認證**：HIS 後端呼叫 PLT-02、PLT-04 時，使用 `Authorization: Bearer <token>`，token 由平台簽發給 HIS 的服務帳號，簽發方式待確認（見 8.1 #1）。PLT-03 由使用者瀏覽器開啟，走院內網路與 SSO；PLT-05 以 `shareToken` 驗證。
 
 ### 4.2 紀錄狀態
 
@@ -800,7 +797,7 @@ PLT-02 的路徑只有一支，以請求欄位 `recordTypes` 區分紀錄種類�
 | `NOTE_COMPLETED` | 僅住院：營養師已確認訪視紀錄，但尚未審視完成衛教單張 | 回 `hisNoteText` 與 `content`（其中 `educationFlyer` 為 `null`），`documentUrl` 為 `null`。HIS 可先取回訪視紀錄 |
 | `COMPLETED` | 使用者已確認完成（門診與衛教紀錄一次完成；住院為單張審視完成） | 回完整內容、`documentUrl` |
 
-使用者的**暫存草稿不會對外提供內容**，HIS 只會看到 `IN_PROGRESS`。
+使用者的**暫存草稿不會對外提供內容**，HIS 只會看到 `IN_PROGRESS`；如有不同需求請告知。
 
 住院營養師只完成訪視紀錄、沒有走到衛教單張時，紀錄停在 `NOTE_COMPLETED`，**平台不會自動產生單張**（單張是發給病人的文件，須經營養師審視）。營養師日後補完單張，狀態變 `COMPLETED`，`recordId` 不變，`documentUrl` 才會出現。
 
@@ -826,6 +823,8 @@ https://<平台>/launch?token=<加密後的啟動參數>
 | `issuedAt` | string | 簽發時間；建議有效期 5 分鐘 |
 
 使用者也可以不經 HIS，直接在平台輸入病歷號查詢（1124 會議紀錄：衛教中心的第二個入口）；此時平台以 HIS-01、HIS-02 查詢病人與就診，不需要啟動連結。
+
+平台會保存每次啟動。營養師啟動後再帶平板進入平台（例如到病房訪視）時，名單區會列出已被 HIS 啟動的病人，以及各自的進度（進行中、待審、已完成）。
 
 > ❓ `token` 的簽發與加密方式（對稱金鑰、JWT/JWE 或其他）、是否另需 SSO 登入，由院方資訊室決定；平台依院方規格實作驗證。
 
@@ -984,7 +983,7 @@ https://<平台>/launch?token=<加密後的啟動參數>
 
 **修改與範本版本**
 - 紀錄經撤回更正後，**同一網址顯示最新修訂版**；舊版本內容保留在平台、不對外。
-- PDF 範本改版時，已完成的舊紀錄**仍以完成當時的範本版本呈現**（紀錄內存 `templateVersion`），確保內容與當時一致。
+- PDF 範本改版時，已完成的舊紀錄**仍以完成當時的範本版本呈現**（紀錄內存 `templateVersion`），確保內容與當時一致。以上如有不同需求請告知。
 
 ---
 
@@ -992,7 +991,7 @@ https://<平台>/launch?token=<加密後的啟動參數>
 
 `GET /records/{recordId}/signatures/{signerRole}`　`signerRole`：`PATIENT`、`EDUCATOR`
 
-回傳 `image/png`。HIS 需要取得簽名圖時才呼叫；簽名是否已簽見 `content.signatures`。呼叫者為 HIS 後端，認證同 PLT-02（服務 token，見 4.1）。
+回傳 `image/png`。HIS 需要取得簽名圖時才呼叫；簽名是否已簽見 `content.signatures`。呼叫者為 HIS 後端，認證同 PLT-02（服務 token，見 4.1）。HIS 不需要簽名圖時不必呼叫，不影響其他 API。
 
 ---
 
@@ -1008,7 +1007,7 @@ https://<平台>/launch?token=<加密後的啟動參數>
 |---|---|
 | `shareToken` | 與 `recordId` 不同的隨機值，專供病人下載，可個別撤銷 |
 | 回應 | 200 `application/pdf`；未就緒 202 `{ "status": "PROCESSING" }`；過期 410 |
-| 有效期 | 待院方確認 ❓（目前 QR 示範值為 14 分鐘，僅是示意） |
+| 有效期 | 預設 7 天，可個別撤銷；院方有不同要求可調整 |
 | 不開放 | AI 平台入口不直接對外網開放 |
 
 正式網域、路徑與轉接方式，待部署與整合測試時確認。
@@ -1170,7 +1169,7 @@ HIS 若有結構化欄位可使用，請改取 `content`。
 | `BILT`、`BILD` | 總膽紅素、直接膽紅素 | v4 |
 | `HCT`、`TP`、`CA`、`P`、`MG`、`RGT`、`INS`、`HOMA`、`PTH`、`TSAT`、`FER`、`IRON`、`B12`、`FOL`、`VITD`、`ANC`、`PLT` | 各專科門診用檢驗 | 門診營養表單 |
 
-> ❓ `UA` 在 v4 為「血中尿酸」，與 HIS 常見的 `U-` 開頭尿液項目易混淆，請院方確認各代碼的實際對應。
+> `UA` 在 v4 為「血中尿酸」，與 HIS 常見的 `U-` 開頭尿液項目易混淆，各代碼的實際對應併入 8.2 #5 確認。
 
 ### 6.4 檢驗參考範圍
 
@@ -1287,54 +1286,27 @@ v4 的啟動連結只列出參數構想（含 `admissionDate`、`visitDate`、`e
 
 ### 8.1 認證與連線
 
-1. API 認證方式（Bearer token 簽發機制）與 `X-Operator-Id` 稽核是否可行。（2.3）
-2. SSO 串接規格文件與測試資訊。（PLT-01、PLT-03）
-3. `launchId` 的產生、沿用、更新規則；啟動 `token` 的簽發與加密方式；`classId` 代碼值。（PLT-01，1124 會議紀錄預定 12/10）
-4. 院方 API 的實際主機位置、VPN 申請與測試環境。
+1. **認證與 SSO**（2.3、4.1、PLT-01、PLT-03）：
+   - 院方 API 的 Bearer token 如何簽發（OAuth 2.0 client credentials、API Key 或其他院方既有機制）。
+   - HIS 後端呼叫平台 PLT-02、PLT-04 的服務 token 如何簽發與交付（由平台簽發 client credentials，或沿用院方既有機制）。
+   - SSO 串接規格與測試資訊；HIS 使用者點擊 `documentUrl` 時，院內網路與 SSO 驗證流程能否達成。
+2. **啟動連結**（PLT-01，1124 會議紀錄預定 12/10）：`launchId` 的產生、沿用、更新規則；啟動 `token` 的簽發與加密方式；`classId` 代碼值。
+3. **院方 API 主機、VPN 與測試環境**：實際主機位置、VPN 申請、測試環境。
 
 ### 8.2 資料來源
 
-5. 門診是否有可唯一識別一次看診的就醫序號；若無，HIS-02 如何提供。（3.3）
-6. 住院「標準住院天數」的定義與來源。（HIS-02）
-7. 院區（彰秀、濱秀、竹秀）如何識別。（HIS-02）
-8. 檢驗：`abnormalFlag` 與參考範圍是否能逐筆提供；若不能，由 HIS-13 提供參考範圍。各檢驗代碼對照 6.3。
-9. 藥物 7 類的分類依據：HIS-12 `DRUG_CLASS` 與 HIS-14 能否提供藥理分類，並標示哪些屬於 7 類（`attributes.highlightGroup`）。高警訊藥品與自備藥旗標是否可得。
-10. 排出量中的「大小便」在 HIS 的欄位是次數還是量。（HIS-04）
-11. 過去病史在 HIS 是否為自由文字；若是，是否同意以 `rawText` 原文提供。（HIS-07）
-12. 代碼表（HIS-12）：飲食醫囑、飲食種類、飲食限制、營養醫令、門診別、個管系統衛教項目是否都能由 HIS 以 API 提供；`DIET_TYPE` 能否標示是否為管灌。
-13. 1116 流程基本資料中，病歷號、姓名、護理站、DRG、過敏卡、主治醫師是否都要提供（本版已含姓名、病房、床號、醫師、保險；過敏史由 HIS-07 提供；DRG 未列）。
-14. 護理 DART 要取「最新幾筆」的筆數；入院護理摘要核心段落是否由平台自行擷取（本版：由平台擷取，HIS 回原文）。
-15. 檢驗「近期門診」的期間範圍。
+4. **門診就醫序號**（3.3）：門診是否有可唯一識別一次看診的就醫序號；若無，HIS-02 如何提供。
+5. **檢驗**（HIS-05、HIS-13、6.3）：`abnormalFlag` 與參考範圍能否逐筆提供；若不能，能否由 HIS-13 提供含性別、年齡差異的參考範圍。各檢驗代碼（含 `UA` 與 `U-` 開頭尿液項目）對照 6.3。
+6. **藥物 7 類分類依據**（HIS-08、HIS-14）：HIS-12 `DRUG_CLASS` 與 HIS-14 能否提供藥理分類，並於 `attributes.highlightGroup` 標示哪些屬於 7 類。
+7. **代碼表**（HIS-12）：飲食醫囑、飲食種類、飲食限制、營養醫令、門診別、個管系統衛教項目是否都能由 HIS 以 API 提供；`DIET_TYPE` 能否標示是否為管灌（`isTubeFeeding`）。
 
 ### 8.3 歷史資料
 
-16. HIS-15、HIS-16 的欄位與院方既有紀錄是否相符；既有紀錄若只有自由文字（備註欄），請以 `noteText`、`remarks` 提供即可。
+8. **既有紀錄欄位**（HIS-15、HIS-16）：欄位與院方既有紀錄是否相符；既有紀錄若只有自由文字（備註欄），請以 `noteText`、`remarks` 提供即可。
 
-### 8.4 取回與檢視
+### 8.4 病人下載
 
-17. HIS 呼叫 PLT-02 的觸發時機：使用者按下完成後立即，或由 HIS 定時輪詢。
-18. 暫存草稿：本版不對外提供，HIS 只會看到 `IN_PROGRESS`；如有不同需求請告知。
-19. 撤回更正後：本版同一個 `documentUrl` 顯示最新版，平台保留所有修訂；PDF 範本改版後，舊紀錄仍以完成當時的範本呈現。如有不同需求請告知。（PLT-03）
-20. 是否會使用 PLT-04 取得簽名圖檔（不使用也不影響其他 API）。
-21. 病人 QR 下載連結的有效期、正式網域與路徑、採院方網頁程式轉呼叫或 APIM 轉接。（PLT-05）
-22. HIS 使用者點擊 `documentUrl` 時，院內網路與 SSO 驗證流程能否達成。
-
-### 8.5 一般
-
-23. 日期曆法：HIS 內部民國曆，同意由院方 API 轉為西元（2.4）。
-24. 單位與值域統一寫法（例 eGFR 單位、途徑 `PO`／`ORAL`）。
-25. 測試資料：請先提供約 10 筆代表性資料，涵蓋住院管灌、門診與糖尿病衛教各類型（1124 會議紀錄）。
-
-### 8.6 回寫範圍
-
-26. 院方舊營養記錄中，下列欄位是否仍需由平台回寫。本版 `content` 不含這些欄位：住院的病人來源、14 癌別、案別、身分、監測項目；門診的院區、住院號、水腫、血壓、腹膜透析平均葡萄糖濃度與容量。
-27. 是否需要營養風險篩檢（例如 NRS-2002、SGA）的資料或回寫。
-28. 伙食作業的搭餐時段、主食種類、主菜種類、家屬餐，營養師是否需要。（HIS-10）
-
-### 8.7 平台 API 認證
-
-29. HIS 後端呼叫 PLT-02、PLT-04 的服務 token 如何簽發與交付（由平台簽發 client credentials，或由院方既有機制簽發）。
+9. **QR 下載入口**（PLT-05）：正式網域與路徑，採院方網頁程式轉呼叫或 APIM 轉接。有效期預設 7 天，院方有不同要求再調整。
 
 ---
-
 *文件結束*
