@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "docs/his-api-brief/index.html"
+        ],
+        "createdAt": "2026-12-06T14:47:26.327Z",
+        "reason": "coordinator instruction: flat #7853A5 is the v4 deck outpatient brand color (v4 p.34-38); all gradients removed"
+      }
+    ]
+  }
+}
