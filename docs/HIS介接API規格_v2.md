@@ -12,7 +12,7 @@
 
 本文件說明平台要完整運作，**需要院方提供哪些查詢 API**，以及**平台開放哪些 API 供 HIS 主動呼叫**，並說明每支 API 的請求與回應欄位。
 
-- 院方只需開出**資源式的查詢 API**（第 3 章，共 15 支，其中 2 支為代碼與主檔類、2 支為既有紀錄類），依 HIS 既有的資料資源劃分（病人、就診、檢驗、用藥…），與平台內部如何使用這些資料無關。
+- 院方只需開出**資源式的查詢 API**（第 3 章，共 16 支，其中 2 支為代碼與主檔類、2 支為既有紀錄類），依 HIS 既有的資料資源劃分（病人、就診、檢驗、用藥…），與平台內部如何使用這些資料無關。
 - 平台開放的 API（第 4 章）供 HIS 在使用者完成操作時主動呼叫，取回結果與衛教單張的檢視網址。
 - 路徑、欄位名稱是我方提案；**院方若已有既有介面規則，以院方為準，由我方轉換**。
 - 與 v4 的對照見第 7 章。
@@ -158,7 +158,7 @@ AI 判讀與生成、紀錄儲存與歷史查詢、PDF 組成、簽名圖檔保�
 | HIS-05 | 檢驗結果 | `/lab-results/query` | 病人 | 檢驗數值與趨勢 |
 | HIS-06 | 診斷與 Problem List | `/diagnoses/query` | 病人 | 診斷與共病 |
 | HIS-07 | 疾病史、手術史、過敏史 | `/medical-histories/query` | 病人 | 慢性病營養評估依據 |
-| HIS-08 | 用藥 | `/medications/query` | 病人 | 目前用藥頁籤的全部藥品（含已 DC，以 `status` 判斷是否生效中） |
+| HIS-08 | 住院用藥 | `/medications/query` | 病人 | 住院目前用藥頁籤的全部藥品（含已 DC，以 `status` 判斷是否生效中） |
 | HIS-09 | 醫令（飲食醫囑、管灌處置、營養相關醫令） | `/orders/query` | 就診 | 飲食醫囑與管灌處置 |
 | HIS-10 | 伙食作業（實際供餐與管灌設定） | `/meal-services/query` | 就診 | 實際訂餐與管灌設定 |
 | HIS-11 | 文字型護理與病摘紀錄 | `/clinical-notes/query` | 就診 | 入院病摘、轉入護理摘要、DART |
@@ -166,12 +166,13 @@ AI 判讀與生成、紀錄儲存與歷史查詢、PDF 組成、簽名圖檔保�
 | HIS-13 | 檢驗項目主檔（含參考範圍） | `/lab-items/query` | 主檔 | 檢驗項目、單位、院內標準的偏高偏低判定 |
 | HIS-14 | 既有衛教紀錄 | `/education-histories/query` | 病人 | 前次衛教項目、上次需加強內容 |
 | HIS-15 | 既有營養紀錄 | `/nutrition-histories/query` | 病人 | 前次訪視紀錄、帶入上次紀錄 |
+| HIS-16 | 門診用藥 | `/opd-medications/query` | 病人 | 該次門診或最近一筆有效門診處方的藥品 |
 
 **範圍說明**
 - 「病人」範圍：必帶 `patientId`；`encounterId` 與期間為選填篩選。
-- 「就診」範圍：必帶 `patientId` 與 `encounterId`，資料只屬於該次住院或門診。
+- 「就診」範圍：必帶 `patientId` 與 `encounterId`，資料只屬於該次住院或門診。例外：HIS-09 門診查詢無就醫序號時可改帶 `visitDate`，見 HIS-09。
 
-**代碼與主檔**：院方的代碼表與檢驗參考範圍由 HIS-12、HIS-13 提供（藥理分類由 HIS-08 的 `drugClassCode` 與 HIS-12 `DRUG_CLASS` 提供），平台不自行維護院方的代碼。
+**代碼與主檔**：院方的代碼表與檢驗參考範圍由 HIS-12、HIS-13 提供（藥理分類由 HIS-08、HIS-16 的 `drugClassCode` 與 HIS-12 `DRUG_CLASS` 提供），平台不自行維護院方的代碼。
 
 **平台自有的參考資料**（食物代換表、營養品清單、熱量與蛋白質係數等）屬平台內部，依 1124 會議紀錄以設定檔維護，不需院方開 API。
 
@@ -180,13 +181,13 @@ AI 判讀與生成、紀錄儲存與歷史查詢、PDF 組成、簽名圖檔保�
 | 欄位 | 型別 | 說明 |
 |---|---|---|
 | `patientId` | string | 病歷號，必填 |
-| `encounterId` | string | 就診序號（住院序號或門診就醫序號）。就診範圍的 API 必填；病人範圍的 API 選填 |
+| `encounterId` | string | 就診序號（住院序號或門診就醫序號）。就診範圍的 API 必填（HIS-09 門診例外，見 HIS-09）；病人範圍的 API 選填 |
 | `from`／`to` | string（`YYYY-MM-DD`） | 期間，含起迄兩日。依各 API 說明為必填或選填；`from` 不得晚於 `to` |
 | `limit`／`cursor` | integer／string | 分頁，見 2.6 |
 
 ### 3.3 如何取得 `encounterId`
 
-住院序號由 HIS 開啟平台時一併帶入（1124 會議紀錄：院方確認每次住院有對應住院號）。若啟動時未帶，平台以 HIS-02 依病歷號查詢就診清單後取得。❓ 門診是否有可唯一識別一次看診的就醫序號，見第 8 章。
+住院序號由 HIS 開啟平台時一併帶入（1124 會議紀錄：院方確認每次住院有對應住院號）。若啟動時未帶，平台以 HIS-02 依病歷號查詢就診清單後取得。❓ 門診是否有可唯一識別一次看診的就醫序號，見第 8 章；門診無就醫序號時，HIS-09、HIS-16 以病歷號＋看診日期（`visitDate`）查詢。
 
 ---
 
@@ -297,7 +298,7 @@ AI 判讀與生成、紀錄儲存與歷史查詢、PDF 組成、簽名圖檔保�
 | `measuredAt` | string | 量測時間 |
 | `encounterId` | string\|null | 該量測所屬就診，無則 `null` |
 
-BMI、理想體重由平台自行計算，**不需院方提供**。住院每日體重與血壓（1116 流程的 TPR 表格）以 `WEIGHT`、`SBP`、`DBP` 取得，帶 `encounterId` 與期間即可。
+BMI、理想體重由平台自行計算，**不需院方提供**。住院每日體重（1116 流程的 TPR 表格）以 `WEIGHT` 取得，帶 `encounterId` 與期間即可。血壓 `SBP`／`DBP` 供衛教中心個管紀錄使用（出處：v4 p.4、p.29、p.36；1124 會議紀錄 p.3）。
 
 **範例（請求與回應）**
 
@@ -340,7 +341,7 @@ BMI、理想體重由平台自行計算，**不需院方提供**。住院每日�
 | `recordedAt` | string | 紀錄時間（每日合計類以該日結算時間） |
 | `aggregation` | string | `DAILY_TOTAL`（每日合計）或 `POINT`（單次，例如指尖血糖） |
 
-> 體溫、脈搏、呼吸不在 1116 流程的抓取範圍，不列；TPR 分頁中的血壓由 HIS-03 的 `SBP`、`DBP` 提供。1116 流程的「排出（含大小便）」：HIS 有排便次數就提供 `STOOL_COUNT`；只有排便量則改以 `OUTPUT_STOOL`（mL）提供，兩者擇一即可。
+> 體溫、脈搏、呼吸不在 1116 流程的抓取範圍，不列；1116 流程的 TPR 分頁也不抓血壓（血壓由 HIS-03 的 `SBP`、`DBP` 提供，供衛教中心個管紀錄）。1116 流程的「排出（含大小便）」：HIS 有排便次數就提供 `STOOL_COUNT`；只有排便量則改以 `OUTPUT_STOOL`（mL）提供，兩者擇一即可。
 
 **範例**
 
@@ -466,16 +467,16 @@ BMI、理想體重由平台自行計算，**不需院方提供**。住院每日�
 
 ---
 
-### HIS-08 用藥
+### HIS-08 住院用藥
 
-`POST /medications/query`　對應 1116 流程住院醫囑作業 IDRS1001「目前用藥」頁籤：請回該頁籤的**所有**藥品，並以 `status` 標示 DC 狀態（頁籤的「DC」欄未勾＝生效中），平台據此判斷；門診為最近一筆處方。
+`POST /medications/query`　僅負責住院用藥（對應 v4 IPD-06）。對應 1116 流程住院醫囑作業 IDRS1001「目前用藥」頁籤：請回該頁籤的**所有**藥品，並以 `status` 標示 DC 狀態（頁籤的「DC」欄未勾＝生效中），平台據此判斷。門診用藥見 HIS-16。
 
 **請求**
 
 | 欄位 | 型別 | 必填 | 說明 |
 |---|---|---|---|
 | `patientId` | string | 是 | |
-| `encounterId` | string | 否 | 建議帶：住院帶該次住院的就診序號、門診帶該次看診序號；不帶則回最近一筆有效門診處方 |
+| `encounterId` | string | 否 | 建議帶該次住院的就診序號；不帶則回最近一次住院的用藥 |
 | `status` | string | 否 | `ACTIVE`、`DISCONTINUED`、`EXPIRED`；**不填回全部**（含已 DC），平台依回應的 `status` 判斷是否生效中 |
 
 **回應 `data[]`**
@@ -501,7 +502,7 @@ BMI、理想體重由平台自行計算，**不需院方提供**。住院每日�
 | `isStarMarked` | boolean\|null | 頁籤中以黃底「★」標示的藥品；HIS 有就給，沒有給 `null`。標示含意由院方判斷 |
 | `isSelfSupplied` | boolean\|null | 自備藥；HIS 有就給，沒有給 `null` |
 | `isCrushed` | boolean\|null | 磨粉（頁籤「粉」欄）；HIS 有就給，沒有給 `null` |
-| `drugClassCode` | string\|null | 院方現行的藥理分類代碼，代碼與名稱見 HIS-12 `DRUG_CLASS`；不限於 1116 流程的 7 類（門診也會用到降血壓、降血脂等分類） |
+| `drugClassCode` | string\|null | 院方現行的藥理分類代碼，代碼與名稱見 HIS-12 `DRUG_CLASS`；不限於 1116 流程的 7 類 |
 
 > ❓ 1116 流程以舉例方式（「如：…」）列出胰島素、降血糖藥、升壓劑、類固醇、抗生素、利尿劑、軟便劑，要求特別呈現，但未說明分類依據；本規格暫以這 7 類處理。請院方在 HIS-12 `DRUG_CLASS` 的 `attributes.highlightGroup` 標示哪些分類屬於這 7 類（`INSULIN`、`ANTIDIABETIC`、`VASOPRESSOR`、`STEROID`、`ANTIBIOTIC`、`DIURETIC`、`LAXATIVE`）；無法標示則由雙方對照。
 
@@ -516,10 +517,13 @@ BMI、理想體重由平台自行計算，**不需院方提供**。住院每日�
 | 欄位 | 型別 | 必填 | 說明 |
 |---|---|---|---|
 | `patientId` | string | 是 | |
-| `encounterId` | string | 是 | |
+| `encounterId` | string | 否 | 住院必帶住院序號；門診有就醫序號時帶入 |
+| `visitDate` | string（`YYYY-MM-DD`） | 否 | 門診無就醫序號時以病歷號＋看診日期查詢 |
 | `orderCategories` | string[] | 否 | `DIET`（飲食醫囑）、`TUBE_FEEDING`（管灌處置）、`NUTRITION_SERVICE`（營養相關醫令，例如糖尿病營養衛教 LDM1～LDM5）；不填回全部 |
 | `status` | string | 否 | `ACTIVE`、`DISCONTINUED`；不填回全部 |
 | `from`／`to` | string | 否 | 以開立日篩選 |
+
+住院查詢必帶 `encounterId`；門診查詢須帶 `encounterId` 或 `visitDate` 其中之一。
 
 **回應 `data[]`**
 
@@ -655,7 +659,7 @@ BMI、理想體重由平台自行計算，**不需院方提供**。住院每日�
 | `TUBE_FEEDING_ORDER` | 管灌處置代碼（47018C…） | HIS-09 |
 | `NUTRITION_ORDER` | 營養相關醫令（LDM1～LDM5…） | HIS-09 |
 | `OUTPATIENT_CLINIC` | 門診別 | HIS-02 `outpatient.clinicCode` |
-| `DRUG_CLASS` | 藥理分類 | HIS-08 `drugClassCode` |
+| `DRUG_CLASS` | 藥理分類 | HIS-08、HIS-16 `drugClassCode` |
 | `EDUCATION_TOPIC` | 個管系統的衛教項目（核取方塊） | 平台回傳衛教項目時對照用，見 6.9 |
 
 **回應 `data[]`**
@@ -773,6 +777,69 @@ HIS 若只有 `noteText`（自由文字），其餘欄位可為 `null`，平台�
 
 ---
 
+### HIS-16 門診用藥
+
+`POST /opd-medications/query`　對應 v4 OPD-04：回傳該次門診的處方藥品；該次門診無處方時，回傳最近一筆有效門診處方。依 v4，本支**不與住院用藥（HIS-08）共用**。
+
+**請求**
+
+| 欄位 | 型別 | 必填 | 說明 |
+|---|---|---|---|
+| `patientId` | string | 是 | |
+| `visitDate` | string（`YYYY-MM-DD`） | 是 | 看診日期 |
+| `encounterId` | string | 否 | 門診就醫序號；帶了以此指定該次看診（門診就醫序號見 8.2 #4） |
+
+**回應 `data[]`**
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `drugCode` | string | 藥品代碼 |
+| `drugName` | string | 藥名 |
+| `genericName` | string\|null | 學名 |
+| `dose` | number\|null | 劑量 |
+| `doseUnit` | string\|null | 劑量單位 |
+| `route` | string\|null | 途徑，例 `PO`、`SC`（寫法同 HIS-08） |
+| `frequency` | string\|null | 頻次，例 `BID AC`、`QD PC` |
+| `drugClassCode` | string\|null | 藥理分類代碼，代碼與名稱見 HIS-12 `DRUG_CLASS`（比照 HIS-08；門診也會用到降血壓、降血脂等分類） |
+| `prescribedAt` | string\|null | 處方時間（比照 HIS-08）；平台據此判斷回傳的是否為該次門診的處方 |
+| `encounterId` | string\|null | 該處方所屬的門診就醫序號，無則 `null` |
+
+**範例**
+
+```json
+{
+  "data": [
+    {
+      "drugCode": "MET500",
+      "drugName": "Metformin 500mg",
+      "genericName": "Metformin",
+      "dose": 500,
+      "doseUnit": "mg",
+      "route": "PO",
+      "frequency": "BID AC",
+      "drugClassCode": "A10B",
+      "prescribedAt": "2026-11-22T10:15:00+08:00",
+      "encounterId": "OPD202611220001"
+    },
+    {
+      "drugCode": "GLI2",
+      "drugName": "Glimepiride 2mg",
+      "genericName": "Glimepiride",
+      "dose": 2,
+      "doseUnit": "mg",
+      "route": "PO",
+      "frequency": "QD PC",
+      "drugClassCode": "A10B",
+      "prescribedAt": "2026-11-22T10:15:00+08:00",
+      "encounterId": "OPD202611220001"
+    }
+  ],
+  "meta": { "requestId": "req-20261124-000208", "total": 2, "nextCursor": null }
+}
+```
+
+---
+
 ## 4. 平台提供的 API（HIS → 平台）
 
 使用者在平台完成操作後，**由 HIS 主動呼叫**取回結果（1124 會議紀錄）。平台不直接寫入 HIS。
@@ -831,7 +898,7 @@ PLT-02 的路徑只有一支，以請求欄位 `recordTypes` 區分紀錄種類�
 
 | 欄位 | 型別 | 必填 | 說明 |
 |---|---|---|---|
-| `classId` | string | 是 | 作業情境代碼（衛教中心、營養衛教、營養門診…）；代碼值待雙方確認 ❓ |
+| `classId` | string | 是 | 作業情境代碼：`"1"`＝衛教、`"2"`＝營養－住院、`"3"`＝營養－門診（出處：v4 p.44） |
 | `patientId` | string | 是 | 病歷號 |
 | `encounterId` | string\|null | 否 | 住院序號或門診序號 |
 | `operatorId` | string | 是 | 操作的院內員工代號（來自 SSO） |
@@ -858,7 +925,6 @@ HIS 以瀏覽器開啟 `launchUrl`。平台要求 SSO 登入，且登入者必�
 > 3. **平台暫時無法服務時**：步驟 1 會失敗，HIS 按鍵應如何處理（顯示錯誤、稍後重試）。
 > 4. **網址只含一次性隨機編號，不含任何識別資訊**，這樣是否符合院方「參數須依規範編碼或加密」的要求。
 > 5. **SSO**：平台要求登入者等於 `operatorId`，需院方提供 SSO 串接規格（見 8.1 #1）。
-> 6. **`classId` 代碼值**（見上表）。
 
 ---
 
@@ -1114,6 +1180,9 @@ HIS 若有結構化欄位可使用，請改取 `content`。
 | `lifestyle` | object | `{ smoking, alcohol, betelNut, exercise }`；`smoking`、`alcohol`、`betelNut`：`NONE`、`YES`、`QUIT`；`exercise`：`{ timesPerWeek, durationBand, types[], otherText, text }`，`text` 為平台依前四欄組成的一句話（例：「每週 3 次，每次 15-30 分，有氧、快走」），HIS 的「運動習慣說明」直接取用 |
 | `recall24hText` | string | 24 小時飲食紀錄（自由文字） |
 | `learningAssessment` | object | `{ willingness, comprehension, postEducationUnderstanding, behaviorChange }`，值為下表代碼（可為 `null` 表示未填）。❓ 院方新表單的選項較少（無「不適用」，「衛教後認知」只有 2 項），請院方自行對應或擴充 |
+| `interventions` | string[] | 營養教育及諮詢介入措施（複選，文字） |
+| `specialty` | object\|null | 依 `clinicType`：見下 |
+| `signatures` | object | `{ "patient": { "signed": true, "signedAt": "..." } }` |
 
 `learningAssessment` 值域：
 
@@ -1122,9 +1191,6 @@ HIS 若有結構化欄位可使用，請改取 `content`。
 | `willingness`（學習意願）、`comprehension`（理解力） | `GOOD`：佳；`FAIR`：可；`POOR`：差；`NOT_APPLICABLE`：不適用 |
 | `postEducationUnderstanding`（衛教後認知） | `FULL`：完全了解；`PARTIAL`：普通了解；`NONE`：完全不了解；`NOT_APPLICABLE`：不適用 |
 | `behaviorChange`（行為改變） | `GOOD_ACTION`：有意願執行力佳；`FAIR_ACTION`：有意願執行力可；`TRY_CHANGE`：有意願嘗試改變；`NOT_APPLICABLE`：不適用 |
-| `interventions` | string[] | 營養教育及諮詢介入措施（複選，文字） |
-| `specialty` | object\|null | 依 `clinicType`：見下 |
-| `signatures` | object | `{ "patient": { "signed": true, "signedAt": "..." } }` |
 
 `specialty`：
 
@@ -1282,7 +1348,7 @@ HIS 若有結構化欄位可使用，請改取 `content`。
 
 ## 7. 與 v4 的對照（對照用，開發可略過）
 
-v4（2026-11-24 需求架構簡報）的路徑與欄位僅作參考。本版改為資源式設計，同一類資料只開一支。
+v4（2026-11-24 需求架構簡報）的路徑與欄位僅作參考。本版改為資源式設計，同一類資料只開一支（例外：門診用藥依 v4 獨立為 HIS-16，不與住院用藥 HIS-08 共用）。
 
 ### 7.1 院方提供的查詢 API
 
@@ -1294,14 +1360,14 @@ v4（2026-11-24 需求架構簡報）的路徑與欄位僅作參考。本版改�
 | IPD-04 | 飲食／管灌醫囑 | HIS-09 | 加入停止時間與狀態 |
 | IPD-05 | 實際供餐／營養設定 | HIS-10 | 新增加鹽量、NG 有無、代碼 00～21／01～28；`restrictions` 由字串陣列改為 `{ code, name }` |
 | IPD-06 | 目前有效用藥 | HIS-08 | 新增 DC 狀態、藥物分類 |
-| IPD-07 | 護理監測／TPR／I-O／血糖 | HIS-03（體重、血壓）、HIS-04 | 只留 1116 流程要抓的項目；v4 的體溫、脈搏、呼吸、SpO2 不列 |
+| IPD-07 | 護理監測／TPR／I-O／血糖 | HIS-03（體重）、HIS-04 | 只留 1116 流程要抓的項目；v4 的體溫、脈搏、呼吸、SpO2 不列；血壓改供衛教個管（HIS-03） |
 | IPD-08 | 轉入護理摘要 | HIS-11 `NURSING_TRANSFER_SUMMARY` | 純文字原文，不分項 |
 | IPD-09 | DART 護理紀錄 | HIS-11 `NURSING_NOTE` | 新增 `focus` |
 | IPD-10 | 檢驗歷程 | HIS-05 | 三條原有路徑合併為一支；條件統一為 `patientId`＋期間 |
-| OPD-01 | 門診病人基本資料 | HIS-01 | 與住院、衛教共用 |
+| OPD-01 | 門診病人基本資料 | HIS-01 | 與住院、衛教共用；v4 p.35 不回傳身分證，本版例外回傳 `nationalId`，僅供 PLT-04 下載前核對身分，不保存、不顯示 |
 | OPD-02 | 門診就診內容 | HIS-02、HIS-03 | 看診資訊與量測分開 |
 | OPD-03 | 門診診斷與醫令 | HIS-06、HIS-09 | 診斷與醫令分開 |
-| OPD-04 | 門診用藥 | HIS-08 | v4 寫明「不與住院用藥 API 共用」；本版刻意改為與住院用藥共用同一支 |
+| OPD-04 | 門診用藥 | HIS-16 | 依 v4，門診用藥獨立一支 |
 | EC-01 | 基本資料與身體量測 | HIS-01、HIS-03 | `latestOnly` 取最近一筆；**BMI 由平台計算，不需 HIS 提供** |
 | EC-02 | 檢驗歷程 | HIS-05 | |
 | EC-03 | 檢驗項目 mapping | HIS-13、6.3 | 改由檢驗項目主檔 API 提供，含參考範圍 |
@@ -1334,20 +1400,20 @@ v4 的啟動連結只列出參數構想（含 `admissionDate`、`visitDate`、`e
    - 院方 API 的 Bearer token 如何簽發（OAuth 2.0 client credentials、API Key 或其他院方既有機制）。
    - HIS 後端呼叫平台 PLT-01、PLT-02 的服務 token 如何簽發與交付（由平台簽發 client credentials，或沿用院方既有機制）。
    - SSO 串接規格與測試資訊；HIS 使用者點擊 `documentUrl` 時，院內網路與 SSO 驗證流程能否達成。
-2. **啟動連結**（PLT-01，1124 會議紀錄預定 12/10）：`launchId` 的沿用、更新規則；HIS 按鍵時能否由後端呼叫平台；平台無法服務時的處理；網址只含一次性隨機編號是否符合院方規範；`classId` 代碼值。細節見 PLT-01 的 ❓ 清單。
+2. **啟動連結**（PLT-01，1124 會議紀錄預定 12/10）：`launchId` 的沿用、更新規則；HIS 按鍵時能否由後端呼叫平台；平台無法服務時的處理；網址只含一次性隨機編號是否符合院方規範。細節見 PLT-01 的 ❓ 清單。
 3. **院方 API 主機、VPN 與測試環境**：實際主機位置、VPN 申請、測試環境。
 
 ### 8.2 資料來源
 
 4. **門診就醫序號**（3.3）：門診是否有可唯一識別一次看診的就醫序號；若無，HIS-02 如何提供。
 5. **檢驗**（HIS-05、HIS-13、6.3）：建議 HIS-05 逐筆提供 `abnormalFlag` 與參考範圍；無法逐筆提供時，建議由 HIS-13 提供含性別、年齡差異的參考範圍。請院方視 HIS 有無資料自行評估，無法提供的部分請告知。各檢驗代碼（含 `UA` 與 `U-` 開頭尿液項目）對照 6.3。
-6. **藥物 7 類分類依據**（HIS-08）：建議 HIS-08 逐筆提供藥理分類（`drugClassCode`），HIS-12 `DRUG_CLASS` 提供名稱，並於 `attributes.highlightGroup` 標示哪些屬於 7 類。請院方視 HIS 有無資料自行評估，無法提供的部分請告知，由雙方對照。
+6. **藥物 7 類分類依據**（HIS-08、HIS-16）：建議 HIS-08、HIS-16 逐筆提供藥理分類（`drugClassCode`），HIS-12 `DRUG_CLASS` 提供名稱，並於 `attributes.highlightGroup` 標示哪些屬於 7 類。請院方視 HIS 有無資料自行評估，無法提供的部分請告知，由雙方對照。
 7. **代碼表**（HIS-12）：飲食醫囑、飲食種類、飲食限制、營養醫令、門診別、個管系統衛教項目，建議都由 HIS 以 API 提供；`DIET_TYPE` 建議標示是否為管灌（`isTubeFeeding`），我方預填的建議種類見 6.7，請院方確認或修正。門診癌別（5.3 `cancerTypes`）：新表單標題為「14 大癌別」，但範例畫面只列出 8 項（口腔癌、鼻咽癌、肝癌、胃癌、大腸直腸癌、乳癌、肺癌、非14癌），請提供完整 14 項清單與代碼。請院方視 HIS 有無資料自行評估，無法提供的部分請告知。
 
 8. **糖尿病門診營養醫令 LDM1～LDM5**（HIS-09、HIS-12 `NUTRITION_ORDER`、5.3 `nutritionOrderCode`）：營養部流程表示糖尿病門診由醫令帶入 LDM1～LDM5（營養部資料亦見「階段別 LDM2」，來源為門診醫令查詢 M0511040），但各代碼的名稱與意義、完整代碼清單，目前沒有任何來源。請院方確認：
    - LDM1～LDM5 各代表什麼（名稱、是否為收案階段）；是否還有其他需要的營養相關醫令。
    - 這些代碼與名稱已列入 HIS-12 `NUTRITION_ORDER`，請院方視 HIS 有無資料、能否提供自行評估，無法提供的部分請告知。
-   - 門診以 HIS-09 查詢這些醫令時，`encounterId` 用哪個值（與 #4 連動）；同一次看診有多筆時，平台應取哪一筆。
+   - 門診以 HIS-09 查詢這些醫令時，有就醫序號則帶 `encounterId`（與 #4 連動），無則以 `visitDate` 查詢；同一天有多筆時平台取哪一筆，請院方確認。
 
 ### 8.3 歷史資料
 
