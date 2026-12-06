@@ -1,0 +1,3985 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="doc-version" content="v2 草案">
+<meta name="doc-date" content="2026-12-03">
+<title>HIS 介接 API 規格（詳細版）</title>
+<!-- 本檔由 build.js 自動產生，請勿手改；改樣式請改 template/style.css，改內容請改 HIS介接API規格_v2.md 後重跑 build。 -->
+<style>
+/* HIS 介接 API 規格（詳細版）— A4 直式列印樣式
+   色彩與標籤沿用 docs/his-api-brief/index.html（簡明版） */
+@page { size: A4; margin: 16mm 14mm 18mm; }
+
+:root{
+  --navy:#1F3D62; --steel:#2C5D9B; --teal:#228B8B; --teal-ink:#1B6F6F; --purple:#7853A5; --orange:#D9822B;
+  --bg-blue:#EFF5FC; --bg-green:#ECF8EB; --bg-purple:#F6F1FB; --bg-orange:#FDF6ED; --bg-teal:#E9F6F6;
+  --line:#D5E2F1; --ink:#26323F; --muted:#5A6572; --zebra:#F5F8FC;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;
+  color:var(--ink); font-size:10pt; line-height:1.6;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+code,pre,.mono{font-family:Consolas,"Microsoft JhengHei","Noto Sans TC",monospace}
+@media screen{
+  body{background:#9AA4AE}
+  .sheet{max-width:182mm;margin:24px auto;background:#fff;padding:16mm 14mm;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+}
+
+/* ---------- 通用元件（同簡明版） ---------- */
+.chip{display:inline-block;padding:0 7px;border-radius:9px;font-size:8pt;line-height:15pt;color:#fff;font-weight:700;white-space:nowrap}
+.u-ipd{background:var(--steel)} .u-opd{background:var(--purple)} .u-ec{background:var(--teal-ink)} .u-all{background:#5F6A76}
+.q{font-weight:700;color:#A3460F}
+
+/* ---------- 封面 ---------- */
+.cover{height:258mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;break-after:page;padding:0 6mm}
+.cover .topbar{position:absolute;left:0;right:0;top:0;height:5mm;background:var(--navy);border-radius:2mm}
+.cover .botbar{position:absolute;left:0;right:0;bottom:0;height:3mm;background:var(--teal);border-radius:2mm}
+.cover .kicker{font-size:12pt;color:var(--teal-ink);font-weight:700;letter-spacing:1px;margin-bottom:6mm}
+.cover h1.ttl{font-size:28pt;line-height:1.3;color:var(--navy);margin:0 0 5mm;letter-spacing:1px}
+.cover .src-h1{font-size:12.5pt;color:var(--muted);font-weight:700;margin:0 0 9mm}
+.cover .vd{display:flex;gap:6mm;justify-content:center;margin-bottom:8mm}
+.cover .vd div{border:1.5px solid var(--steel);background:var(--bg-blue);border-radius:10px;padding:2mm 6mm;font-size:11pt}
+.cover .vd b{color:var(--navy);margin-right:3mm}
+.cover .annex{font-size:11pt;color:#fff;background:var(--teal-ink);border-radius:20px;padding:2mm 8mm;margin-bottom:10mm;font-weight:700}
+.cover .meta{background:var(--bg-green);border:1.5px solid var(--teal);border-radius:14px;padding:4mm 7mm;font-size:9.5pt;line-height:1.75;text-align:left;width:100%}
+.cover .meta blockquote{margin:0;padding:0;border:0;background:none}
+.cover .meta p{margin:0}
+
+/* ---------- 目錄 ---------- */
+.toc{break-after:page}
+.toc h2.toc-h{break-before:auto;margin-top:0}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li a{display:flex;align-items:baseline;gap:4px;color:var(--ink);text-decoration:none;line-height:1.55}
+.toc li a .t{flex:none;max-width:88%}
+.toc li a .dots{flex:1;border-bottom:1px dotted #9AA6B2;transform:translateY(-3px);min-width:8mm}
+.toc li a .pg{flex:none;width:2.6em;text-align:right;font-variant-numeric:tabular-nums;color:var(--steel);font-weight:700}
+.toc li.l2{margin-top:5px;font-weight:700;font-size:10.5pt}
+.toc li.l2 a{color:var(--navy)}
+.toc li.l3{padding-left:6mm;font-size:9.3pt}
+.toc li.l3.api .t .id{display:inline-block;min-width:4.6em;font-family:Consolas,monospace;font-weight:700;color:var(--steel)}
+.toc li.l3.api.plt .t .id{color:var(--teal-ink)}
+.toc code{background:none;padding:0;color:inherit}
+
+/* ---------- 章節標題 ---------- */
+h2{break-before:page;break-after:avoid;font-size:16pt;line-height:1.35;color:var(--navy);margin:0 0 4mm;padding-bottom:2mm;border-bottom:3px solid var(--teal)}
+h3{break-after:avoid;font-size:12pt;color:var(--steel);margin:6mm 0 2.5mm;padding-bottom:1mm;border-bottom:1px solid var(--line);line-height:1.4}
+/* 小標題（h4～h6 與「**請求**」這類粗體標籤段落）黏住後面的表格或段落 */
+h4,h5,h6{break-after:avoid;break-inside:avoid;color:var(--navy)}
+/* 引導段落＋表格／JSON（build.js 包裝）：短的整組不拆；長的讓引導段落與表格開頭（約表頭＋3 列）同頁 */
+div.keep{break-inside:avoid}
+div.keep-head > p.keep-lead{break-inside:avoid;padding-bottom:26mm;margin-bottom:-24.5mm}
+div.keep-head > p.keep-lead + table,div.keep-head > p.keep-lead + pre{position:relative;margin-top:0}
+p{margin:0 0 2.5mm;orphans:2;widows:2}
+p.lbl{break-after:avoid;margin:4mm 0 1.5mm;color:var(--navy)}
+p.lbl strong{font-weight:700}
+strong{color:#1A2F4C}
+ul,ol{margin:0 0 3mm;padding-left:6mm}
+li{margin:1mm 0}
+hr{display:none}
+a{color:var(--steel)}
+
+/* ---------- 單支 API ---------- */
+/* 只有 ## 章節換頁；API 不強制換頁，色帶標題與 method 膠囊黏在一起，避免標題落在頁尾 */
+section.api{break-before:auto;margin-top:8mm}
+section.api > p:first-of-type:has(code.mp){break-after:avoid}
+h3.api-h{break-after:avoid;display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin:0 0 4mm;padding:3mm 4mm;border:0;border-radius:10px;
+  background:linear-gradient(90deg,var(--navy),var(--steel));color:#fff;font-size:14pt;line-height:1.35}
+h3.api-h .id{background:#fff;color:var(--navy);font-family:Consolas,monospace;font-weight:700;font-size:11.5pt;border-radius:7px;padding:0 8px}
+h3.api-h .nm{font-weight:700}
+h3.api-h .sp{flex:1}
+h3.api-h .chips{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+h3.api-h .chip{border:1px solid rgba(255,255,255,.75)}
+h3.api-h .scope{display:inline-block;font-size:8pt;line-height:15pt;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.75);border-radius:9px;padding:0 7px;white-space:nowrap}
+section.api.plt h3.api-h{background:linear-gradient(90deg,#14504F,var(--teal-ink))}
+section.api.plt h3.api-h .id{color:var(--teal-ink)}
+
+/* method + path 膠囊 */
+code.mp{display:inline-flex;align-items:stretch;padding:0;border:1.5px solid var(--steel);border-radius:8px;background:#fff;overflow:hidden;font-size:9pt;vertical-align:baseline;color:var(--navy);white-space:normal}
+code.mp .m{background:var(--steel);color:#fff;font-weight:700;padding:0 6px}
+code.mp .p{padding:0 7px;overflow-wrap:anywhere}
+code.mp.mp-get{border-color:var(--teal-ink)} code.mp.mp-get .m{background:var(--teal-ink)}
+section.api > p:first-of-type code.mp, section.api p.lead code.mp{font-size:10.5pt;border-radius:9px}
+section.api > p:first-of-type code.mp .m, section.api > p:first-of-type code.mp .p{padding-top:1px;padding-bottom:1px}
+
+/* ---------- inline code ---------- */
+code{font-size:.9em;background:#EEF3F9;color:#1F3D62;border-radius:4px;padding:0 3px;overflow-wrap:anywhere}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;margin:1.5mm 0 4mm;font-size:8.8pt;line-height:1.5}
+thead{display:table-header-group}
+tr,th,td{break-inside:avoid}
+th{background:var(--navy);color:#fff;text-align:left;font-weight:700;padding:1.6mm 2mm;border:1px solid var(--navy);vertical-align:bottom}
+th code{background:rgba(255,255,255,.16);color:#fff}
+td{padding:1.4mm 2mm;border:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+td code,th code{overflow-wrap:anywhere;word-break:normal}
+th.c-req,td.c-req{width:3.6em;white-space:nowrap;text-align:center}
+th.c-type,td.c-type{width:8.5em}
+th.c-key{width:24%}
+/* 欄位名稱欄：code 不在字中間斷行，欄寬依最長的欄位名稱自動放寬 */
+td.c-key code,th.c-key code{overflow-wrap:normal;word-break:keep-all;white-space:nowrap}
+/* 短值欄（範圍、誰開發、章節）：不拆字 */
+th.c-short,td.c-short{white-space:nowrap;width:1%}
+th.c-http,td.c-http{width:5.2em;white-space:nowrap}
+th.c-id,td.c-id{width:5.6em;white-space:nowrap}
+td.c-id{font-weight:700;color:var(--steel)}
+
+/* ---------- JSON 程式碼區塊 ---------- */
+pre{margin:1.5mm 0 4mm;padding:2.5mm 3.5mm;background:#F5F8FB;border:1px solid var(--line);border-radius:8px;break-inside:auto;orphans:3;widows:3;
+  font-size:8pt;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow:visible}
+pre code{background:none;padding:0;color:#1E2B38;font-size:inherit;white-space:inherit}
+
+/* ---------- 引言：提示卡 ---------- */
+blockquote.note{margin:2mm 0 4mm;padding:2.5mm 4mm;background:var(--bg-blue);border:1px solid #BCD0E8;border-radius:10px;break-inside:avoid}
+blockquote.note.long{break-inside:auto;orphans:3;widows:3}
+blockquote.note::before{content:"提示";display:inline-block;margin-bottom:1.5mm;padding:0 7px;border-radius:9px;background:var(--steel);color:#fff;font-size:8pt;line-height:15pt;font-weight:700}
+blockquote.note p:last-child,blockquote.note ol:last-child,blockquote.note ul:last-child{margin-bottom:0}
+blockquote.note.ask{background:var(--bg-orange);border-color:#E9B57E}
+blockquote.note.ask::before{content:"❓ 待確認";background:#A3460F}
+blockquote.note.ask strong{color:#8A4A0E}
+
+/* 文末 */
+.doc-end{text-align:center;color:var(--muted)}
+
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<section class="cover">
+  <div class="topbar"></div>
+  <h1 class="ttl x-added">HIS 介接 API 規格（詳細版）</h1>
+  <div class="src-h1">彰秀智慧衛教與營養照護平台 — HIS 介接 API 規格</div>
+  <div class="annex x-added">本文件為簡明版之附件</div>
+  <div class="meta"><blockquote>
+<p>依據：2026-11-24 會議紀錄（以下稱「1124 會議紀錄」）為架構基礎；2026-11-24 需求架構簡報 v4（以下稱「v4」）的 API 範例僅作參考；11/16《營養師訪視病人流程》（以下稱「1116 流程」）為住院資料來源依據。<br>
+所有範例資料均為<strong>虛構</strong>，病歷號、姓名、數值都不是真實病患。<br>
+標示 <span class="q">❓</span> 者表示需院方確認或決定，彙整於第 8 章。</p>
+</blockquote>
+</div>
+  <div class="botbar"></div>
+</section>
+
+<nav class="toc x-added">
+  <h2 class="toc-h">目錄</h2>
+  <ol>
+    <li class="l2"><a href="#sec-0"><span class="t">0. 本文件的用途與閱讀方式</span><span class="dots"></span><span class="pg" data-for="sec-0"></span></a></li>
+    <li class="l3"><a href="#sec-0-1"><span class="t">0.1 名詞</span><span class="dots"></span><span class="pg" data-for="sec-0-1"></span></a></li>
+    <li class="l2"><a href="#sec-1"><span class="t">1. 整合概觀</span><span class="dots"></span><span class="pg" data-for="sec-1"></span></a></li>
+    <li class="l3"><a href="#sec-1-1"><span class="t">1.1 兩個方向</span><span class="dots"></span><span class="pg" data-for="sec-1-1"></span></a></li>
+    <li class="l3"><a href="#sec-1-2"><span class="t">1.2 資料流（以住院營養師訪視為例）</span><span class="dots"></span><span class="pg" data-for="sec-1-2"></span></a></li>
+    <li class="l3"><a href="#sec-1-3"><span class="t">1.3 資料保存</span><span class="dots"></span><span class="pg" data-for="sec-1-3"></span></a></li>
+    <li class="l3"><a href="#sec-1-4"><span class="t">1.4 平台不需院方開發的部分</span><span class="dots"></span><span class="pg" data-for="sec-1-4"></span></a></li>
+    <li class="l2"><a href="#sec-2"><span class="t">2. 通則</span><span class="dots"></span><span class="pg" data-for="sec-2"></span></a></li>
+    <li class="l3"><a href="#sec-2-1"><span class="t">2.1 協定與位置</span><span class="dots"></span><span class="pg" data-for="sec-2-1"></span></a></li>
+    <li class="l3"><a href="#sec-2-2"><span class="t">2.2 為何查詢 API 用 POST</span><span class="dots"></span><span class="pg" data-for="sec-2-2"></span></a></li>
+    <li class="l3"><a href="#sec-2-3"><span class="t">2.3 認證與稽核 <span class="q">❓</span></span><span class="dots"></span><span class="pg" data-for="sec-2-3"></span></a></li>
+    <li class="l3"><a href="#sec-2-4"><span class="t">2.4 資料格式</span><span class="dots"></span><span class="pg" data-for="sec-2-4"></span></a></li>
+    <li class="l3"><a href="#sec-2-5"><span class="t">2.5 回應格式</span><span class="dots"></span><span class="pg" data-for="sec-2-5"></span></a></li>
+    <li class="l3"><a href="#sec-2-6"><span class="t">2.6 分頁</span><span class="dots"></span><span class="pg" data-for="sec-2-6"></span></a></li>
+    <li class="l3"><a href="#sec-2-7"><span class="t">2.7 效能</span><span class="dots"></span><span class="pg" data-for="sec-2-7"></span></a></li>
+    <li class="l2"><a href="#sec-3"><span class="t">3. 院方提供的查詢 API（平台 → HIS）</span><span class="dots"></span><span class="pg" data-for="sec-3"></span></a></li>
+    <li class="l3"><a href="#sec-3-1"><span class="t">3.1 總覽</span><span class="dots"></span><span class="pg" data-for="sec-3-1"></span></a></li>
+    <li class="l3"><a href="#sec-3-2"><span class="t">3.2 共通請求欄位</span><span class="dots"></span><span class="pg" data-for="sec-3-2"></span></a></li>
+    <li class="l3"><a href="#sec-3-3"><span class="t">3.3 如何取得 <code>encounterId</code></span><span class="dots"></span><span class="pg" data-for="sec-3-3"></span></a></li>
+    <li class="l3 api his"><a href="#his-01"><span class="t"><span class="id">HIS-01</span>病人基本資料</span><span class="dots"></span><span class="pg" data-for="his-01"></span></a></li>
+    <li class="l3 api his"><a href="#his-02"><span class="t"><span class="id">HIS-02</span>就診</span><span class="dots"></span><span class="pg" data-for="his-02"></span></a></li>
+    <li class="l3 api his"><a href="#his-03"><span class="t"><span class="id">HIS-03</span>身體量測</span><span class="dots"></span><span class="pg" data-for="his-03"></span></a></li>
+    <li class="l3 api his"><a href="#his-04"><span class="t"><span class="id">HIS-04</span>護理觀察</span><span class="dots"></span><span class="pg" data-for="his-04"></span></a></li>
+    <li class="l3 api his"><a href="#his-05"><span class="t"><span class="id">HIS-05</span>檢驗結果</span><span class="dots"></span><span class="pg" data-for="his-05"></span></a></li>
+    <li class="l3 api his"><a href="#his-06"><span class="t"><span class="id">HIS-06</span>診斷</span><span class="dots"></span><span class="pg" data-for="his-06"></span></a></li>
+    <li class="l3 api his"><a href="#his-07"><span class="t"><span class="id">HIS-07</span>疾病史、手術史、過敏史</span><span class="dots"></span><span class="pg" data-for="his-07"></span></a></li>
+    <li class="l3 api his"><a href="#his-08"><span class="t"><span class="id">HIS-08</span>住院用藥</span><span class="dots"></span><span class="pg" data-for="his-08"></span></a></li>
+    <li class="l3 api his"><a href="#his-09"><span class="t"><span class="id">HIS-09</span>醫令</span><span class="dots"></span><span class="pg" data-for="his-09"></span></a></li>
+    <li class="l3 api his"><a href="#his-10"><span class="t"><span class="id">HIS-10</span>伙食作業</span><span class="dots"></span><span class="pg" data-for="his-10"></span></a></li>
+    <li class="l3 api his"><a href="#his-11"><span class="t"><span class="id">HIS-11</span>文字型護理與病摘紀錄</span><span class="dots"></span><span class="pg" data-for="his-11"></span></a></li>
+    <li class="l3 api his"><a href="#his-12"><span class="t"><span class="id">HIS-12</span>代碼表</span><span class="dots"></span><span class="pg" data-for="his-12"></span></a></li>
+    <li class="l3 api his"><a href="#his-13"><span class="t"><span class="id">HIS-13</span>檢驗項目主檔</span><span class="dots"></span><span class="pg" data-for="his-13"></span></a></li>
+    <li class="l3 api his"><a href="#his-14"><span class="t"><span class="id">HIS-14</span>既有衛教紀錄</span><span class="dots"></span><span class="pg" data-for="his-14"></span></a></li>
+    <li class="l3 api his"><a href="#his-15"><span class="t"><span class="id">HIS-15</span>既有營養紀錄</span><span class="dots"></span><span class="pg" data-for="his-15"></span></a></li>
+    <li class="l3 api his"><a href="#his-16"><span class="t"><span class="id">HIS-16</span>門診用藥</span><span class="dots"></span><span class="pg" data-for="his-16"></span></a></li>
+    <li class="l2"><a href="#sec-4"><span class="t">4. 平台提供的 API（HIS → 平台）</span><span class="dots"></span><span class="pg" data-for="sec-4"></span></a></li>
+    <li class="l3"><a href="#sec-4-1"><span class="t">4.1 總覽</span><span class="dots"></span><span class="pg" data-for="sec-4-1"></span></a></li>
+    <li class="l3"><a href="#sec-4-2"><span class="t">4.2 紀錄狀態</span><span class="dots"></span><span class="pg" data-for="sec-4-2"></span></a></li>
+    <li class="l3 api plt"><a href="#plt-01"><span class="t"><span class="id">PLT-01</span>開啟平台（建立啟動並取得啟動網址）</span><span class="dots"></span><span class="pg" data-for="plt-01"></span></a></li>
+    <li class="l3 api plt"><a href="#plt-02"><span class="t"><span class="id">PLT-02</span>取回紀錄</span><span class="dots"></span><span class="pg" data-for="plt-02"></span></a></li>
+    <li class="l3 api plt"><a href="#plt-03"><span class="t"><span class="id">PLT-03</span>紀錄文件（PDF）檢視網址</span><span class="dots"></span><span class="pg" data-for="plt-03"></span></a></li>
+    <li class="l3 api plt"><a href="#plt-04"><span class="t"><span class="id">PLT-04</span>病人下載文件</span><span class="dots"></span><span class="pg" data-for="plt-04"></span></a></li>
+    <li class="l2"><a href="#sec-5"><span class="t">5. 紀錄內容（PLT-02 的 <code>hisNoteText</code> 與 <code>content</code>）</span><span class="dots"></span><span class="pg" data-for="sec-5"></span></a></li>
+    <li class="l3"><a href="#sec-5-1"><span class="t">5.1 <code>hisNoteText</code></span><span class="dots"></span><span class="pg" data-for="sec-5-1"></span></a></li>
+    <li class="l3"><a href="#sec-5-2"><span class="t">5.2 <code>content</code>：營養照護紀錄（住院，<code>NUTRITION_INPATIENT</code>）</span><span class="dots"></span><span class="pg" data-for="sec-5-2"></span></a></li>
+    <li class="l3"><a href="#sec-5-3"><span class="t">5.3 <code>content</code>：營養照護紀錄（門診，<code>NUTRITION_OUTPATIENT</code>）</span><span class="dots"></span><span class="pg" data-for="sec-5-3"></span></a></li>
+    <li class="l3"><a href="#sec-5-4"><span class="t">5.4 <code>content</code>：衛教紀錄（<code>EDUCATION</code>）</span><span class="dots"></span><span class="pg" data-for="sec-5-4"></span></a></li>
+    <li class="l2"><a href="#sec-6"><span class="t">6. 代碼表與參考資料</span><span class="dots"></span><span class="pg" data-for="sec-6"></span></a></li>
+    <li class="l3"><a href="#sec-6-1"><span class="t">6.1 紀錄種類與狀態</span><span class="dots"></span><span class="pg" data-for="sec-6-1"></span></a></li>
+    <li class="l3"><a href="#sec-6-2"><span class="t">6.2 食物類別與餐次</span><span class="dots"></span><span class="pg" data-for="sec-6-2"></span></a></li>
+    <li class="l3"><a href="#sec-6-3"><span class="t">6.3 檢驗標準代碼</span><span class="dots"></span><span class="pg" data-for="sec-6-3"></span></a></li>
+    <li class="l3"><a href="#sec-6-4"><span class="t">6.4 檢驗參考範圍</span><span class="dots"></span><span class="pg" data-for="sec-6-4"></span></a></li>
+    <li class="l3"><a href="#sec-6-5"><span class="t">6.5 藥物 7 類分類</span><span class="dots"></span><span class="pg" data-for="sec-6-5"></span></a></li>
+    <li class="l3"><a href="#sec-6-6"><span class="t">6.6 飲食醫囑與管灌處置代碼（已知值，以 HIS-12 為準）</span><span class="dots"></span><span class="pg" data-for="sec-6-6"></span></a></li>
+    <li class="l3"><a href="#sec-6-7"><span class="t">6.7 飲食種類 00～21（已知值，以 HIS-12 <code>DIET_TYPE</code> 為準）</span><span class="dots"></span><span class="pg" data-for="sec-6-7"></span></a></li>
+    <li class="l3"><a href="#sec-6-8"><span class="t">6.8 飲食限制類別 01～28（已知值，以 HIS-12 <code>MEAL_RESTRICTION</code> 為準）</span><span class="dots"></span><span class="pg" data-for="sec-6-8"></span></a></li>
+    <li class="l3"><a href="#sec-6-9"><span class="t">6.9 衛教項目（<code>EDUCATION</code> 的 <code>topics</code>，共 23 項）</span><span class="dots"></span><span class="pg" data-for="sec-6-9"></span></a></li>
+    <li class="l3"><a href="#sec-6-10"><span class="t">6.10 認知與遵從度評估（10 題）</span><span class="dots"></span><span class="pg" data-for="sec-6-10"></span></a></li>
+    <li class="l2"><a href="#sec-7"><span class="t">7. 與 v4 的對照（對照用，開發可略過）</span><span class="dots"></span><span class="pg" data-for="sec-7"></span></a></li>
+    <li class="l3"><a href="#sec-7-1"><span class="t">7.1 院方提供的查詢 API</span><span class="dots"></span><span class="pg" data-for="sec-7-1"></span></a></li>
+    <li class="l3"><a href="#sec-7-2"><span class="t">7.2 設計差異摘要</span><span class="dots"></span><span class="pg" data-for="sec-7-2"></span></a></li>
+    <li class="l3"><a href="#sec-7-3"><span class="t">7.3 本版新增的院方 API</span><span class="dots"></span><span class="pg" data-for="sec-7-3"></span></a></li>
+    <li class="l3"><a href="#sec-7-4"><span class="t">7.4 平台提供的 API</span><span class="dots"></span><span class="pg" data-for="sec-7-4"></span></a></li>
+    <li class="l2"><a href="#sec-8"><span class="t">8. 待院方確認事項</span><span class="dots"></span><span class="pg" data-for="sec-8"></span></a></li>
+    <li class="l3"><a href="#sec-8-1"><span class="t">8.1 認證與連線</span><span class="dots"></span><span class="pg" data-for="sec-8-1"></span></a></li>
+    <li class="l3"><a href="#sec-8-2"><span class="t">8.2 資料來源</span><span class="dots"></span><span class="pg" data-for="sec-8-2"></span></a></li>
+    <li class="l3"><a href="#sec-8-3"><span class="t">8.3 歷史資料</span><span class="dots"></span><span class="pg" data-for="sec-8-3"></span></a></li>
+    <li class="l3"><a href="#sec-8-4"><span class="t">8.4 病人下載</span><span class="dots"></span><span class="pg" data-for="sec-8-4"></span></a></li>
+  </ol>
+</nav>
+
+<main class="doc">
+<hr>
+<h2 id="sec-0">0. 本文件的用途與閱讀方式</h2>
+<p>本文件說明平台要完整運作，<strong>需要院方提供哪些查詢 API</strong>，以及<strong>平台開放哪些 API 供 HIS 主動呼叫</strong>，並說明每支 API 的請求與回應欄位。</p>
+<ul>
+<li>院方只需開出<strong>資源式的查詢 API</strong>（第 3 章，共 16 支，其中 2 支為代碼與主檔類、2 支為既有紀錄類），依 HIS 既有的資料資源劃分（病人、就診、檢驗、用藥…），與平台內部如何使用這些資料無關。</li>
+<li>平台開放的 API（第 4 章）供 HIS 在使用者完成操作時主動呼叫，取回結果與衛教單張的檢視網址。</li>
+<li>路徑、欄位名稱是我方提案；<strong>院方若已有既有介面規則，以院方為準，由我方轉換</strong>。</li>
+<li>與 v4 的對照見第 7 章。</li>
+</ul>
+<h3 id="sec-0-1">0.1 名詞</h3>
+<table>
+<thead>
+<tr>
+<th class="c-key">名詞</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key">HIS</td>
+<td>院內資訊系統，含護理資訊、LIS、伙食作業、個管系統等</td>
+</tr>
+<tr>
+<td class="c-key">平台</td>
+<td>本專案的衛教與營養照護平台（昕力開發，部署於院內 AI 伺服器）</td>
+</tr>
+<tr>
+<td class="c-key">就診</td>
+<td>一次住院或一次門診，以 <code>encounterId</code> 識別</td>
+</tr>
+<tr>
+<td class="c-key">紀錄</td>
+<td>平台產出的衛教或營養照護紀錄，以 <code>recordId</code> 識別</td>
+</tr>
+<tr>
+<td class="c-key">DC</td>
+<td>Discontinue，醫師開立停藥醫囑，藥物停止使用；未 DC 即處方有效、使用中</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="sec-1">1. 整合概觀</h2>
+<h3 id="sec-1-1">1.1 兩個方向</h3>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>說明</th>
+<th class="c-short">誰開發</th>
+<th class="c-short">章節</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>讀取：平台 → HIS</td>
+<td>平台向 HIS 查詢病人與臨床資料，供 AI 判讀與畫面顯示</td>
+<td class="c-short"><strong>院方</strong>開發</td>
+<td class="c-short">第 3 章</td>
+</tr>
+<tr>
+<td>取回：HIS → 平台</td>
+<td>使用者在平台完成操作後，HIS 主動呼叫平台取回結果；平台不直接寫入 HIS</td>
+<td class="c-short"><strong>昕力</strong>開發</td>
+<td class="c-short">第 4 章</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-1-2">1.2 資料流（以住院營養師訪視為例）</h3>
+<ol>
+<li>營養師在 HIS 選定病人，按鍵開啟平台（啟動方式見 4.1），帶入病歷號與住院序號。</li>
+<li>平台呼叫第 3 章的查詢 API，取得病人、診斷、醫囑、用藥、護理紀錄、檢驗等資料。</li>
+<li>平台 AI 產生訪視紀錄初稿，營養師依實際訪視補充，並產生衛教單張。</li>
+<li>營養師完成後，HIS 呼叫 <code class="mp mp-post"><span class="m">POST</span> <span class="p">/records/query</span></code>（PLT-02，<code>recordTypes</code> 填 <code>NUTRITION_INPATIENT</code>）取回結果。訪視紀錄確認後即可取回 <code>hisNoteText</code>；營養師審視完衛教單張後，結果才內含<strong>衛教單張網址</strong>（兩段式，見 4.2）。</li>
+<li>院方把該網址存入 HIS。之後 HIS 使用者點擊網址，平台即時從保存的紀錄動態產生 PDF 顯示，<strong>平台不保存 PDF 檔</strong>。</li>
+</ol>
+<h3 id="sec-1-3">1.3 資料保存</h3>
+<ul>
+<li>衛教與營養照護紀錄保存於 AI 伺服器內的 Elasticsearch，<strong>保存 5 年</strong>。</li>
+<li>PDF 於平台收到請求時動態組成，不以完整 PDF 檔作為保存方式。</li>
+<li>平台暫存（未完成的草稿）存於平台，不屬於 HIS 的紀錄，詳見 4.2。</li>
+</ul>
+<h3 id="sec-1-4">1.4 平台不需院方開發的部分</h3>
+<p>AI 判讀與生成、紀錄儲存與歷史查詢、PDF 組成、簽名圖檔保存、登入 session 與權限，都在平台內，<strong>不在本文件的院方開發範圍</strong>。</p>
+<hr>
+<h2 id="sec-2">2. 通則</h2>
+<h3 id="sec-2-1">2.1 協定與位置</h3>
+<table>
+<thead>
+<tr>
+<th class="c-key">項目</th>
+<th>約定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key">傳輸</td>
+<td>HTTPS；僅限院內網路或 VPN，不對外網開放</td>
+</tr>
+<tr>
+<td class="c-key">格式</td>
+<td>JSON、UTF-8；請求標頭 <code>Content-Type: application/json</code></td>
+</tr>
+<tr>
+<td class="c-key">基底路徑</td>
+<td>院方 API：<code>https://&lt;院方 API 主機&gt;/api/v1</code>；平台 API：<code>https://&lt;平台&gt;/api/v1</code></td>
+</tr>
+<tr>
+<td class="c-key">版本</td>
+<td>路徑含 <code>/v1</code>；欄位只增不改，破壞性變更升版</td>
+</tr>
+<tr>
+<td class="c-key">欄位命名</td>
+<td>英文 camelCase；中文只放在值裡；列舉值用大寫底線（例 <code>ACTIVE</code>、<code>TUBE_FEEDING</code>）；檢驗標準代碼沿用檢驗室慣用寫法，可含連字號（例 <code>U-GLU</code>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-2-2">2.2 為何查詢 API 用 POST</h3>
+<p>院方資訊室規定病歷號不得出現在 URL（避免進入 WAF／APIM 的存取日誌）。因此院方提供的查詢 API 一律：</p>
+<ul>
+<li>使用 <code>POST</code>，路徑為 <code>/{資源名稱}/query</code>，<strong>路徑內不含任何病人識別</strong>。</li>
+<li>病歷號、就診序號、期間等<strong>全放在 JSON 請求本文</strong>。</li>
+<li>這些 API 只做查詢，不改變 HIS 資料（可重複呼叫，結果相同）。</li>
+</ul>
+<h3 id="sec-2-3">2.3 認證與稽核 <span class="q">❓</span></h3>
+<table>
+<thead>
+<tr>
+<th class="c-key">項目</th>
+<th>提案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key">認證</td>
+<td><code>Authorization: Bearer &lt;token&gt;</code>，由院方簽發、院方 API 驗證。簽發方式（OAuth 2.0 client credentials、API Key 或其他）以院方既有機制為準 <span class="q">❓</span></td>
+</tr>
+<tr>
+<td class="c-key">操作者稽核</td>
+<td>平台在每次請求帶 <code>X-Operator-Id</code>（操作的院內員工代號，來自 SSO）與 <code>X-Request-Id</code>（平台產生的請求代碼，院方可記入日誌，雙方對帳用）</td>
+</tr>
+<tr>
+<td class="c-key">權限</td>
+<td>院方 API 應依 token 的角色限制可查詢的資料範圍；我方只呼叫第 3 章列出的資源</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-2-4">2.4 資料格式</h3>
+<table>
+<thead>
+<tr>
+<th class="c-key">項目</th>
+<th>約定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key">病歷號</td>
+<td><strong>字串</strong>，保留前導零（<code>&quot;0123456&quot;</code>），不可當數字處理</td>
+</tr>
+<tr>
+<td class="c-key">日期</td>
+<td><code>YYYY-MM-DD</code>（西元）。HIS 內部若為民國曆，由院方 API 轉換後再回傳</td>
+</tr>
+<tr>
+<td class="c-key">日期時間</td>
+<td>ISO 8601，含時區：<code>2026-11-18T09:20:00+08:00</code></td>
+</tr>
+<tr>
+<td class="c-key">數值</td>
+<td>檢驗值同時提供 <code>valueText</code>（原字串）與 <code>valueNumeric</code>（可轉才給，否則 <code>null</code>），因實際資料有 <code>(-)</code>、<code>4+</code>、<code>N/A</code> 等定性結果</td>
+</tr>
+<tr>
+<td class="c-key">空值</td>
+<td>沒有資料就給 <code>null</code>，不要省略欄位、不要用空字串</td>
+</tr>
+<tr>
+<td class="c-key">單位與值域</td>
+<td>以院方現行單位字串為準；同一檢驗項目請固定同一種寫法（例如 eGFR 統一為 <code>mL/min/1.73m2</code>）；途徑（<code>route</code>）、頻次等值域也請全院統一寫法</td>
+</tr>
+<tr>
+<td class="c-key">文字</td>
+<td>護理摘要、DART、入院病摘等以文字原文為主（1124 會議紀錄：護理摘要及護理紀錄可提供文字內容，DART 內容可拆為各項欄位）。HIS 若已有分欄，可選填 <code>sections</code>；沒有分欄就給原文，由平台自行判讀</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-2-5">2.5 回應格式</h3>
+<div class="keep">
+<p><strong>成功</strong>：HTTP 200，本文為</p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [],
+  &quot;meta&quot;: { &quot;requestId&quot;: &quot;req-20261202-000123&quot;, &quot;total&quot;: 0, &quot;nextCursor&quot;: null }
+}
+</code></pre>
+</div>
+<ul>
+<li><code>data</code> 為各 API 回應欄位表所述的物件陣列（上例僅示意結構，內容為空）。</li>
+<li>單一物件類資源（例如病人基本資料）<code>data</code> 也是陣列，查到一筆就一個元素。</li>
+<li><strong>查詢成功但沒有符合資料</strong>：HTTP 200，<code>&quot;data&quot;: []</code>。</li>
+</ul>
+<div class="keep">
+<p><strong>失敗</strong>：HTTP 狀態碼對應錯誤類型，本文為 <code>application/problem+json</code>（RFC 9457）：</p>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;about:blank&quot;,
+  &quot;title&quot;: &quot;Patient not found&quot;,
+  &quot;status&quot;: 404,
+  &quot;code&quot;: &quot;PATIENT_NOT_FOUND&quot;,
+  &quot;detail&quot;: &quot;查無此病歷號&quot;,
+  &quot;requestId&quot;: &quot;req-20261202-000124&quot;
+}
+</code></pre>
+</div>
+<table>
+<thead>
+<tr>
+<th class="c-http">HTTP</th>
+<th class="c-key"><code>code</code></th>
+<th>時機</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-http">400</td>
+<td class="c-key"><code>INVALID_PARAMETER</code></td>
+<td>欄位缺漏、格式錯誤、日期區間顛倒（回應另含 <code>details</code> 陣列，列出有問題的欄位名稱與原因）</td>
+</tr>
+<tr>
+<td class="c-http">401</td>
+<td class="c-key"><code>UNAUTHORIZED</code></td>
+<td>token 缺漏或失效</td>
+</tr>
+<tr>
+<td class="c-http">403</td>
+<td class="c-key"><code>FORBIDDEN</code></td>
+<td>呼叫者無權查詢此資源</td>
+</tr>
+<tr>
+<td class="c-http">404</td>
+<td class="c-key"><code>PATIENT_NOT_FOUND</code>／<code>ENCOUNTER_NOT_FOUND</code></td>
+<td><strong>病歷號或就診序號不存在</strong>（有此病人但沒資料是 200 加空陣列，不是 404）。平台 PLT-02 另有 <code>LAUNCH_NOT_FOUND</code>（<code>launchId</code> 不存在）。PLT-01 的 <code>launchUrl</code> 逾時或已使用為 410 <code>LAUNCH_URL_EXPIRED</code></td>
+</tr>
+<tr>
+<td class="c-http">422</td>
+<td class="c-key"><code>VALIDATION_FAILED</code></td>
+<td>欄位合法但組合不合理（例如就診序號不屬於該病人）</td>
+</tr>
+<tr>
+<td class="c-http">503</td>
+<td class="c-key"><code>HIS_UNAVAILABLE</code></td>
+<td>HIS 暫時無法服務</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-2-6">2.6 分頁</h3>
+<p>多數資源資料量小，預設一次回傳全部。檢驗與護理紀錄可能量大，請求可帶 <code>limit</code>（預設 500，上限 2000）與 <code>cursor</code>；回應 <code>meta.nextCursor</code> 非 <code>null</code> 表示還有下一頁。</p>
+<h3 id="sec-2-7">2.7 效能</h3>
+<p>單次查詢建議 5 秒內回應。</p>
+<hr>
+<h2 id="sec-3">3. 院方提供的查詢 API（平台 → HIS）</h2>
+<h3 id="sec-3-1">3.1 總覽</h3>
+<table>
+<thead>
+<tr>
+<th class="c-id">編號</th>
+<th>資源</th>
+<th>路徑（POST）</th>
+<th class="c-short">範圍</th>
+<th>平台用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-id">HIS-01</td>
+<td>病人基本資料</td>
+<td><code>/patients/query</code></td>
+<td class="c-short">病人</td>
+<td>辨識病人（姓名、性別、年齡）</td>
+</tr>
+<tr>
+<td class="c-id">HIS-02</td>
+<td>就診（住院／門診）</td>
+<td><code>/encounters/query</code></td>
+<td class="c-short">病人</td>
+<td>取得就診序號、病房床號、科別、醫師</td>
+</tr>
+<tr>
+<td class="c-id">HIS-03</td>
+<td>身體量測（身高、體重、血壓）</td>
+<td><code>/body-measurements/query</code></td>
+<td class="c-short">病人</td>
+<td>營養評估與體位計算</td>
+</tr>
+<tr>
+<td class="c-id">HIS-04</td>
+<td>護理觀察（攝入、排出、指尖血糖）</td>
+<td><code>/nursing-observations/query</code></td>
+<td class="c-short">就診</td>
+<td>住院期間進食與排泄狀況</td>
+</tr>
+<tr>
+<td class="c-id">HIS-05</td>
+<td>檢驗結果</td>
+<td><code>/lab-results/query</code></td>
+<td class="c-short">病人</td>
+<td>檢驗數值與趨勢</td>
+</tr>
+<tr>
+<td class="c-id">HIS-06</td>
+<td>診斷與 Problem List</td>
+<td><code>/diagnoses/query</code></td>
+<td class="c-short">病人</td>
+<td>診斷與共病</td>
+</tr>
+<tr>
+<td class="c-id">HIS-07</td>
+<td>疾病史、手術史、過敏史</td>
+<td><code>/medical-histories/query</code></td>
+<td class="c-short">病人</td>
+<td>慢性病營養評估依據</td>
+</tr>
+<tr>
+<td class="c-id">HIS-08</td>
+<td>住院用藥</td>
+<td><code>/medications/query</code></td>
+<td class="c-short">病人</td>
+<td>住院目前用藥頁籤的全部藥品（含已 DC，以 <code>status</code> 判斷是否生效中）</td>
+</tr>
+<tr>
+<td class="c-id">HIS-09</td>
+<td>醫令（飲食醫囑、管灌處置、營養相關醫令）</td>
+<td><code>/orders/query</code></td>
+<td class="c-short">就診</td>
+<td>飲食醫囑與管灌處置</td>
+</tr>
+<tr>
+<td class="c-id">HIS-10</td>
+<td>伙食作業（實際供餐與管灌設定）</td>
+<td><code>/meal-services/query</code></td>
+<td class="c-short">就診</td>
+<td>實際訂餐與管灌設定</td>
+</tr>
+<tr>
+<td class="c-id">HIS-11</td>
+<td>文字型護理與病摘紀錄</td>
+<td><code>/clinical-notes/query</code></td>
+<td class="c-short">就診</td>
+<td>入院病摘、轉入護理摘要、DART</td>
+</tr>
+<tr>
+<td class="c-id">HIS-12</td>
+<td>代碼表（飲食種類、飲食限制、醫令代碼、衛教項目…）</td>
+<td><code>/code-sets/query</code></td>
+<td class="c-short">主檔</td>
+<td>取得院方現行代碼與名稱</td>
+</tr>
+<tr>
+<td class="c-id">HIS-13</td>
+<td>檢驗項目主檔（含參考範圍）</td>
+<td><code>/lab-items/query</code></td>
+<td class="c-short">主檔</td>
+<td>檢驗項目、單位、院內標準的偏高偏低判定</td>
+</tr>
+<tr>
+<td class="c-id">HIS-14</td>
+<td>既有衛教紀錄</td>
+<td><code>/education-histories/query</code></td>
+<td class="c-short">病人</td>
+<td>前次衛教項目、上次需加強內容</td>
+</tr>
+<tr>
+<td class="c-id">HIS-15</td>
+<td>既有營養紀錄</td>
+<td><code>/nutrition-histories/query</code></td>
+<td class="c-short">病人</td>
+<td>前次訪視紀錄、帶入上次紀錄</td>
+</tr>
+<tr>
+<td class="c-id">HIS-16</td>
+<td>門診用藥</td>
+<td><code>/opd-medications/query</code></td>
+<td class="c-short">病人</td>
+<td>該次門診或最近一筆有效門診處方的藥品</td>
+</tr>
+</tbody>
+</table>
+<p class="lbl"><strong>範圍說明</strong></p>
+<ul>
+<li>「病人」範圍：必帶 <code>patientId</code>；<code>encounterId</code> 與期間為選填篩選。</li>
+<li>「就診」範圍：必帶 <code>patientId</code> 與 <code>encounterId</code>，資料只屬於該次住院或門診。例外：HIS-09 門診查詢無就醫序號時可改帶 <code>visitDate</code>，見 HIS-09。</li>
+</ul>
+<p><strong>代碼與主檔</strong>：院方的代碼表與檢驗參考範圍由 HIS-12、HIS-13 提供（藥理分類由 HIS-08、HIS-16 的 <code>drugClassCode</code> 與 HIS-12 <code>DRUG_CLASS</code> 提供），平台不自行維護院方的代碼。</p>
+<p><strong>平台自有的參考資料</strong>（食物代換表、營養品清單、熱量與蛋白質係數等）屬平台內部，依 1124 會議紀錄以設定檔維護，不需院方開 API。</p>
+<h3 id="sec-3-2">3.2 共通請求欄位</h3>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td>病歷號，必填</td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string</td>
+<td>就診序號（住院序號或門診就醫序號）。就診範圍的 API 必填（HIS-09 門診例外，見 HIS-09）；病人範圍的 API 選填</td>
+</tr>
+<tr>
+<td class="c-key"><code>from</code>／<code>to</code></td>
+<td class="c-type">string（<code>YYYY-MM-DD</code>）</td>
+<td>期間，含起迄兩日。依各 API 說明為必填或選填；<code>from</code> 不得晚於 <code>to</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>limit</code>／<code>cursor</code></td>
+<td class="c-type">integer／string</td>
+<td>分頁，見 2.6</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-3-3">3.3 如何取得 <code>encounterId</code></h3>
+<p>住院序號由 HIS 開啟平台時一併帶入（1124 會議紀錄：院方確認每次住院有對應住院號）。若啟動時未帶，平台以 HIS-02 依病歷號查詢就診清單後取得。<span class="q">❓</span> 門診是否有可唯一識別一次看診的就醫序號，見第 8 章；門診無就醫序號時，HIS-09、HIS-16 以病歷號＋看診日期（<code>visitDate</code>）查詢。</p>
+<hr>
+<section class="api his">
+<h3 id="his-01" class="api-h"><span class="id">HIS-01</span><span class="nm"> 病人基本資料</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/patients/query</span></code></p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td>病歷號</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p class="lbl"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td>病歷號</td>
+</tr>
+<tr>
+<td class="c-key"><code>name</code></td>
+<td class="c-type">string</td>
+<td>姓名</td>
+</tr>
+<tr>
+<td class="c-key"><code>gender</code></td>
+<td class="c-type">string</td>
+<td><code>M</code>、<code>F</code>、<code>U</code>（未知）</td>
+</tr>
+<tr>
+<td class="c-key"><code>birthDate</code></td>
+<td class="c-type">string|null</td>
+<td><code>YYYY-MM-DD</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>age</code></td>
+<td class="c-type">integer</td>
+<td>實足年齡（由 HIS 計算）</td>
+</tr>
+<tr>
+<td class="c-key"><code>nationalId</code></td>
+<td class="c-type">string|null</td>
+<td>身分證字號（無身分證者請提供居留證號等可識別證號，見 8.4 #14）。<strong>僅供 PLT-04 病人下載 PDF 前的身分核對使用</strong>：平台於核對時取用，不保存、不顯示於畫面</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>不需要地址、電話等本流程用不到的個資。</p>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-02" class="api-h"><span class="id">HIS-02</span><span class="nm"> 就診</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/encounters/query</span></code>　查詢病人的住院或門診就診清單，亦用於以日期查出就診序號。</p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>指定時只回該筆</td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterType</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td><code>INPATIENT</code>、<code>OUTPATIENT</code>；不填兩者都回</td>
+</tr>
+<tr>
+<td class="c-key"><code>from</code>／<code>to</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>以住院日或看診日篩選</td>
+</tr>
+<tr>
+<td class="c-key"><code>status</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td><code>ADMITTED</code>（住院中）、<code>DISCHARGED</code>（已出院）、<code>VISITED</code>（門診已看診）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p class="lbl"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string</td>
+<td>就診序號</td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterType</code></td>
+<td class="c-type">string</td>
+<td><code>INPATIENT</code>／<code>OUTPATIENT</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>status</code></td>
+<td class="c-type">string</td>
+<td>見上</td>
+</tr>
+<tr>
+<td class="c-key"><code>startDateTime</code></td>
+<td class="c-type">string</td>
+<td>住院：入院時間；門診：看診時間</td>
+</tr>
+<tr>
+<td class="c-key"><code>endDateTime</code></td>
+<td class="c-type">string|null</td>
+<td>出院時間；門診為 <code>null</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>campus</code></td>
+<td class="c-type">string|null</td>
+<td>院區（彰秀、濱秀、竹秀…）</td>
+</tr>
+<tr>
+<td class="c-key"><code>department</code></td>
+<td class="c-type">object</td>
+<td><code>{ &quot;code&quot;: &quot;...&quot;, &quot;name&quot;: &quot;...&quot; }</code> 科別</td>
+</tr>
+<tr>
+<td class="c-key"><code>doctor</code></td>
+<td class="c-type">object|null</td>
+<td><code>{ &quot;code&quot;: &quot;...&quot;, &quot;name&quot;: &quot;...&quot; }</code>；住院為主治醫師，門診為看診醫師</td>
+</tr>
+<tr>
+<td class="c-key"><code>inpatient</code></td>
+<td class="c-type">object|null</td>
+<td>僅住院：<code>wardName</code>、<code>bedNo</code>、<code>insuranceType</code>、<code>lengthOfStayDays</code>（已住天數）</td>
+</tr>
+<tr>
+<td class="c-key"><code>outpatient</code></td>
+<td class="c-type">object|null</td>
+<td>僅門診：<code>clinicCode</code>、<code>clinicName</code>（門診別）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p class="lbl"><strong>範例</strong></p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    {
+      &quot;encounterId&quot;: &quot;IPD202611180007&quot;,
+      &quot;encounterType&quot;: &quot;INPATIENT&quot;,
+      &quot;status&quot;: &quot;ADMITTED&quot;,
+      &quot;startDateTime&quot;: &quot;2026-11-18T09:20:00+08:00&quot;,
+      &quot;endDateTime&quot;: null,
+      &quot;campus&quot;: &quot;彰秀&quot;,
+      &quot;department&quot;: { &quot;code&quot;: &quot;CHEST&quot;, &quot;name&quot;: &quot;胸腔內科&quot; },
+      &quot;doctor&quot;: { &quot;code&quot;: &quot;D0123&quot;, &quot;name&quot;: &quot;陳大文&quot; },
+      &quot;inpatient&quot;: {
+        &quot;wardName&quot;: &quot;MICU&quot;,
+        &quot;bedNo&quot;: &quot;MICU-07&quot;,
+        &quot;insuranceType&quot;: &quot;健保&quot;,
+        &quot;lengthOfStayDays&quot;: 6
+      },
+      &quot;outpatient&quot;: null
+    }
+  ],
+  &quot;meta&quot;: { &quot;requestId&quot;: &quot;req-20261124-000201&quot;, &quot;total&quot;: 1, &quot;nextCursor&quot;: null }
+}
+</code></pre>
+</div>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-03" class="api-h"><span class="id">HIS-03</span><span class="nm"> 身體量測</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/body-measurements/query</span></code></p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>限定某次就診</td>
+</tr>
+<tr>
+<td class="c-key"><code>types</code></td>
+<td class="c-type">string[]</td>
+<td class="c-req">否</td>
+<td><code>HEIGHT</code>、<code>WEIGHT</code>、<code>SBP</code>（收縮壓）、<code>DBP</code>（舒張壓）；不填回全部</td>
+</tr>
+<tr>
+<td class="c-key"><code>from</code>／<code>to</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>期間；不填則不限</td>
+</tr>
+<tr>
+<td class="c-key"><code>latestOnly</code></td>
+<td class="c-type">boolean</td>
+<td class="c-req">否</td>
+<td><code>true</code>＝每個 <code>type</code> 只回最近一筆（預設 <code>false</code>）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p class="lbl"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>type</code></td>
+<td class="c-type">string</td>
+<td>同請求列舉</td>
+</tr>
+<tr>
+<td class="c-key"><code>valueNumeric</code></td>
+<td class="c-type">number</td>
+<td>數值</td>
+</tr>
+<tr>
+<td class="c-key"><code>unit</code></td>
+<td class="c-type">string</td>
+<td><code>cm</code>、<code>kg</code>、<code>mmHg</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>measuredAt</code></td>
+<td class="c-type">string</td>
+<td>量測時間</td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string|null</td>
+<td>該量測所屬就診，無則 <code>null</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>BMI、理想體重由平台自行計算，<strong>不需院方提供</strong>。住院每日體重（1116 流程的 TPR 表格）以 <code>WEIGHT</code> 取得，帶 <code>encounterId</code> 與期間即可。血壓 <code>SBP</code>／<code>DBP</code> 供衛教中心個管紀錄使用（出處：v4 p.4、p.29、p.36；1124 會議紀錄 p.3）。</p>
+<div class="keep">
+<p class="lbl"><strong>範例（請求與回應）</strong></p>
+<pre><code class="language-json">{ &quot;patientId&quot;: &quot;9000001&quot;, &quot;encounterId&quot;: &quot;IPD202611180007&quot;, &quot;types&quot;: [&quot;WEIGHT&quot;], &quot;from&quot;: &quot;2026-11-18&quot;, &quot;to&quot;: &quot;2026-11-23&quot; }
+</code></pre>
+</div>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    { &quot;type&quot;: &quot;WEIGHT&quot;, &quot;valueNumeric&quot;: 70.2, &quot;unit&quot;: &quot;kg&quot;, &quot;measuredAt&quot;: &quot;2026-11-18T06:30:00+08:00&quot;, &quot;encounterId&quot;: &quot;IPD202611180007&quot; },
+    { &quot;type&quot;: &quot;WEIGHT&quot;, &quot;valueNumeric&quot;: 68.8, &quot;unit&quot;: &quot;kg&quot;, &quot;measuredAt&quot;: &quot;2026-11-23T06:30:00+08:00&quot;, &quot;encounterId&quot;: &quot;IPD202611180007&quot; }
+  ],
+  &quot;meta&quot;: { &quot;requestId&quot;: &quot;req-20261124-000202&quot;, &quot;total&quot;: 2, &quot;nextCursor&quot;: null }
+}
+</code></pre>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-04" class="api-h"><span class="id">HIS-04</span><span class="nm"> 護理觀察</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：就診</span><span class="chip u-ipd">住院</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/nursing-observations/query</span></code>　對應 1116 流程的 TPR 表格（NISQ1015）下方每日數值。<strong>不需要折線圖。</strong></p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>from</code>／<code>to</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td>期間</td>
+</tr>
+<tr>
+<td class="c-key"><code>types</code></td>
+<td class="c-type">string[]</td>
+<td class="c-req">否</td>
+<td><code>INTAKE</code>（攝入量 mL）、<code>OUTPUT_TOTAL</code>（排出總量 mL）、<code>OUTPUT_URINE</code>（尿量 mL）、<code>STOOL_COUNT</code>（排便次數）、<code>OUTPUT_STOOL</code>（排便量 mL，與 <code>STOOL_COUNT</code> 擇一）、<code>CAPILLARY_GLUCOSE</code>（指尖血糖 mg/dL）；不填回全部</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p class="lbl"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>type</code></td>
+<td class="c-type">string</td>
+<td>同上</td>
+</tr>
+<tr>
+<td class="c-key"><code>valueNumeric</code></td>
+<td class="c-type">number</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>unit</code></td>
+<td class="c-type">string</td>
+<td><code>mL</code>、<code>times</code>、<code>mg/dL</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>recordedAt</code></td>
+<td class="c-type">string</td>
+<td>紀錄時間（每日合計類以該日結算時間）</td>
+</tr>
+<tr>
+<td class="c-key"><code>aggregation</code></td>
+<td class="c-type">string</td>
+<td><code>DAILY_TOTAL</code>（每日合計）或 <code>POINT</code>（單次，例如指尖血糖）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote class="note">
+<p>體溫、脈搏、呼吸不在 1116 流程的抓取範圍，不列；1116 流程的 TPR 分頁也不抓血壓（血壓由 HIS-03 的 <code>SBP</code>、<code>DBP</code> 提供，供衛教中心個管紀錄）。1116 流程的「排出（含大小便）」：HIS 有排便次數就提供 <code>STOOL_COUNT</code>；只有排便量則改以 <code>OUTPUT_STOOL</code>（mL）提供，兩者擇一即可。</p>
+</blockquote>
+<div class="keep">
+<p class="lbl"><strong>範例</strong></p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    { &quot;type&quot;: &quot;INTAKE&quot;, &quot;valueNumeric&quot;: 1650, &quot;unit&quot;: &quot;mL&quot;, &quot;recordedAt&quot;: &quot;2026-11-18T23:59:00+08:00&quot;, &quot;aggregation&quot;: &quot;DAILY_TOTAL&quot; },
+    { &quot;type&quot;: &quot;OUTPUT_TOTAL&quot;, &quot;valueNumeric&quot;: 1200, &quot;unit&quot;: &quot;mL&quot;, &quot;recordedAt&quot;: &quot;2026-11-18T23:59:00+08:00&quot;, &quot;aggregation&quot;: &quot;DAILY_TOTAL&quot; },
+    { &quot;type&quot;: &quot;CAPILLARY_GLUCOSE&quot;, &quot;valueNumeric&quot;: 212, &quot;unit&quot;: &quot;mg/dL&quot;, &quot;recordedAt&quot;: &quot;2026-11-18T07:00:00+08:00&quot;, &quot;aggregation&quot;: &quot;POINT&quot; }
+  ],
+  &quot;meta&quot;: { &quot;requestId&quot;: &quot;req-20261124-000203&quot;, &quot;total&quot;: 3, &quot;nextCursor&quot;: null }
+}
+</code></pre>
+</div>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-05" class="api-h"><span class="id">HIS-05</span><span class="nm"> 檢驗結果</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/lab-results/query</span></code></p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>from</code>／<code>to</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td>以採檢日篩選。平台預設往前 9 個月，亦可能指定更長期間（例如近 3 年）</td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>只取某次就診期間的檢驗</td>
+</tr>
+<tr>
+<td class="c-key"><code>standardCodes</code></td>
+<td class="c-type">string[]</td>
+<td class="c-req">否</td>
+<td>限定項目（見 6.3）；不填回全部</td>
+</tr>
+<tr>
+<td class="c-key"><code>limit</code>／<code>cursor</code></td>
+<td class="c-type"></td>
+<td class="c-req">否</td>
+<td>見 2.6</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep-head">
+<p class="lbl keep-lead"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>standardCode</code></td>
+<td class="c-type">string|null</td>
+<td>平台標準代碼（見 6.3），HIS 無對應則 <code>null</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>itemCode</code></td>
+<td class="c-type">string</td>
+<td>院方原始檢驗代碼</td>
+</tr>
+<tr>
+<td class="c-key"><code>nameZh</code></td>
+<td class="c-type">string</td>
+<td>檢驗名稱</td>
+</tr>
+<tr>
+<td class="c-key"><code>valueText</code></td>
+<td class="c-type">string</td>
+<td>結果原字串</td>
+</tr>
+<tr>
+<td class="c-key"><code>valueNumeric</code></td>
+<td class="c-type">number|null</td>
+<td>可轉數值才給</td>
+</tr>
+<tr>
+<td class="c-key"><code>unit</code></td>
+<td class="c-type">string|null</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>referenceRangeText</code></td>
+<td class="c-type">string|null</td>
+<td>參考範圍原字串，例 <code>0.70-1.20</code>、<code>&lt;5.7</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>referenceLow</code>／<code>referenceHigh</code></td>
+<td class="c-type">number|null</td>
+<td>參考下限／上限</td>
+</tr>
+<tr>
+<td class="c-key"><code>abnormalFlag</code></td>
+<td class="c-type">string|null</td>
+<td><code>HIGH</code>、<code>LOW</code>、<code>NORMAL</code>；無法判定 <code>null</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>specimenDateTime</code></td>
+<td class="c-type">string</td>
+<td>採檢時間</td>
+</tr>
+<tr>
+<td class="c-key"><code>reportedAt</code></td>
+<td class="c-type">string|null</td>
+<td>報告時間</td>
+</tr>
+<tr>
+<td class="c-key"><code>sourceEncounterType</code></td>
+<td class="c-type">string</td>
+<td><code>INPATIENT</code>、<code>OUTPATIENT</code>、<code>OTHER</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string|null</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>remark</code></td>
+<td class="c-type">string|null</td>
+<td>備註、提示訊息</td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote class="note ask">
+<p><span class="q">❓</span> <code>referenceRangeText</code>、<code>abnormalFlag</code> 請盡量提供：1116 流程要求顯示院內標準的顏色（正常黑、偏低藍、偏高紅）。若 HIS 無法逐筆提供，請由 HIS-13 提供參考範圍（含性別、年齡差異），平台自行判定。</p>
+</blockquote>
+<div class="keep">
+<p class="lbl"><strong>範例</strong></p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    {
+      &quot;standardCode&quot;: &quot;HBA1C&quot;, &quot;itemCode&quot;: &quot;LIS-HBA1C&quot;, &quot;nameZh&quot;: &quot;糖化血色素&quot;,
+      &quot;valueText&quot;: &quot;6.5&quot;, &quot;valueNumeric&quot;: 6.5, &quot;unit&quot;: &quot;%&quot;,
+      &quot;referenceRangeText&quot;: &quot;&lt;5.7&quot;, &quot;referenceLow&quot;: null, &quot;referenceHigh&quot;: 5.7, &quot;abnormalFlag&quot;: &quot;HIGH&quot;,
+      &quot;specimenDateTime&quot;: &quot;2026-06-02T07:40:00+08:00&quot;, &quot;reportedAt&quot;: &quot;2026-06-02T11:15:00+08:00&quot;,
+      &quot;sourceEncounterType&quot;: &quot;OUTPATIENT&quot;, &quot;encounterId&quot;: &quot;OPD202606020045&quot;, &quot;remark&quot;: null
+    },
+    {
+      &quot;standardCode&quot;: &quot;U-GLU&quot;, &quot;itemCode&quot;: &quot;LIS-UGLU&quot;, &quot;nameZh&quot;: &quot;尿糖&quot;,
+      &quot;valueText&quot;: &quot;4+&quot;, &quot;valueNumeric&quot;: null, &quot;unit&quot;: null,
+      &quot;referenceRangeText&quot;: &quot;(-)&quot;, &quot;referenceLow&quot;: null, &quot;referenceHigh&quot;: null, &quot;abnormalFlag&quot;: &quot;HIGH&quot;,
+      &quot;specimenDateTime&quot;: &quot;2026-06-02T07:40:00+08:00&quot;, &quot;reportedAt&quot;: null,
+      &quot;sourceEncounterType&quot;: &quot;OUTPATIENT&quot;, &quot;encounterId&quot;: &quot;OPD202606020045&quot;, &quot;remark&quot;: null
+    }
+  ],
+  &quot;meta&quot;: { &quot;requestId&quot;: &quot;req-20261124-000204&quot;, &quot;total&quot;: 2, &quot;nextCursor&quot;: null }
+}
+</code></pre>
+</div>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-06" class="api-h"><span class="id">HIS-06</span><span class="nm"> 診斷</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/diagnoses/query</span></code></p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>限定某次就診</td>
+</tr>
+<tr>
+<td class="c-key"><code>diagnosisTypes</code></td>
+<td class="c-type">string[]</td>
+<td class="c-req">否</td>
+<td><code>ADMISSION</code>（入院診斷）、<code>PROBLEM_LIST</code>、<code>OUTPATIENT_MAIN</code>（門診主診斷）、<code>COMORBIDITY</code>（共病）；不填回全部</td>
+</tr>
+<tr>
+<td class="c-key"><code>status</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td><code>ACTIVE</code>、<code>INACTIVE</code>；不填回全部</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p class="lbl"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>diagnosisType</code></td>
+<td class="c-type">string</td>
+<td>同上</td>
+</tr>
+<tr>
+<td class="c-key"><code>status</code></td>
+<td class="c-type">string</td>
+<td><code>ACTIVE</code>／<code>INACTIVE</code>（1116 流程：入院病摘 IDRS1002 的 Active problem、Inactive problem）</td>
+</tr>
+<tr>
+<td class="c-key"><code>icdCode</code></td>
+<td class="c-type">string|null</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>nameZh</code></td>
+<td class="c-type">string|null</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>nameEn</code></td>
+<td class="c-type">string|null</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>isPrimary</code></td>
+<td class="c-type">boolean</td>
+<td>是否主診斷</td>
+</tr>
+<tr>
+<td class="c-key"><code>recordedAt</code></td>
+<td class="c-type">string|null</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string|null</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-07" class="api-h"><span class="id">HIS-07</span><span class="nm"> 疾病史、手術史、過敏史</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/medical-histories/query</span></code>　對應 1116 流程的入院病摘 Past History。</p>
+<p><strong>請求</strong>：<code>patientId</code>（必填）、<code>encounterId</code>（選填）</p>
+<div class="keep">
+<p class="lbl"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>historyType</code></td>
+<td class="c-type">string</td>
+<td><code>SYSTEMIC_DISEASE</code>（系統性疾病史）、<code>SURGERY</code>（手術史）、<code>ALLERGY</code>（過敏史）</td>
+</tr>
+<tr>
+<td class="c-key"><code>code</code></td>
+<td class="c-type">string|null</td>
+<td>疾病、術式或過敏原代碼（ICD 或 HIS 自有碼），無則 <code>null</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>nameZh</code></td>
+<td class="c-type">string|null</td>
+<td>疾病、術式或過敏原名稱</td>
+</tr>
+<tr>
+<td class="c-key"><code>status</code></td>
+<td class="c-type">string|null</td>
+<td>疾病史狀態：<code>PRESENT</code>、<code>DENIED</code>（否認）、<code>ON_MEDICATION</code>（用藥控制）、<code>UNKNOWN</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>detail</code></td>
+<td class="c-type">string|null</td>
+<td>備註，例如 <code>CKD 3b</code>；過敏者可放反應描述</td>
+</tr>
+<tr>
+<td class="c-key"><code>surgeryDate</code></td>
+<td class="c-type">string|null</td>
+<td>手術日期</td>
+</tr>
+<tr>
+<td class="c-key"><code>rawText</code></td>
+<td class="c-type">string|null</td>
+<td>HIS 若只有自由文字，請回一筆該 <code>historyType</code> 的原文於此，其餘欄位 <code>null</code>（平台自行判讀）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-08" class="api-h"><span class="id">HIS-08</span><span class="nm"> 住院用藥</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/medications/query</span></code>　僅負責住院用藥（對應 v4 IPD-06）。對應 1116 流程住院醫囑作業 IDRS1001「目前用藥」頁籤：請回該頁籤的<strong>所有</strong>藥品，並以 <code>status</code> 標示 DC 狀態（頁籤的「DC」欄未勾＝生效中），平台據此判斷。門診用藥見 HIS-16。</p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>建議帶該次住院的就診序號；不帶則回最近一次住院的用藥</td>
+</tr>
+<tr>
+<td class="c-key"><code>status</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td><code>ACTIVE</code>、<code>DISCONTINUED</code>、<code>EXPIRED</code>；<strong>不填回全部</strong>（含已 DC），平台依回應的 <code>status</code> 判斷是否生效中</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep-head">
+<p class="lbl keep-lead"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>drugCode</code></td>
+<td class="c-type">string</td>
+<td>藥品代碼</td>
+</tr>
+<tr>
+<td class="c-key"><code>drugName</code></td>
+<td class="c-type">string</td>
+<td>藥名</td>
+</tr>
+<tr>
+<td class="c-key"><code>genericName</code></td>
+<td class="c-type">string|null</td>
+<td>學名</td>
+</tr>
+<tr>
+<td class="c-key"><code>dose</code></td>
+<td class="c-type">number|null</td>
+<td>次劑量</td>
+</tr>
+<tr>
+<td class="c-key"><code>doseUnit</code></td>
+<td class="c-type">string|null</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>route</code></td>
+<td class="c-type">string|null</td>
+<td>途徑，例 <code>PO</code>、<code>SC</code>、<code>IV</code>、<code>NG</code>（請全院統一寫法）</td>
+</tr>
+<tr>
+<td class="c-key"><code>frequency</code></td>
+<td class="c-type">string|null</td>
+<td>頻次，例 <code>BID</code>、<code>Q6H</code>、<code>BID AC</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>totalQuantity</code></td>
+<td class="c-type">number|null</td>
+<td>總量（單位同 <code>doseUnit</code>）</td>
+</tr>
+<tr>
+<td class="c-key"><code>instructionText</code></td>
+<td class="c-type">string|null</td>
+<td>醫囑指示（頁籤「指示」欄，例如 Hold 指示）</td>
+</tr>
+<tr>
+<td class="c-key"><code>prescribedAt</code></td>
+<td class="c-type">string|null</td>
+<td>處方時間</td>
+</tr>
+<tr>
+<td class="c-key"><code>startDateTime</code></td>
+<td class="c-type">string|null</td>
+<td>起始時間</td>
+</tr>
+<tr>
+<td class="c-key"><code>endDateTime</code></td>
+<td class="c-type">string|null</td>
+<td>處方到期時間（頁籤「到期日」）；與 DC 時間不同</td>
+</tr>
+<tr>
+<td class="c-key"><code>discontinuedAt</code></td>
+<td class="c-type">string|null</td>
+<td>DC 時間（頁籤「DC時間」）；未 DC 為 <code>null</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>changedBy</code></td>
+<td class="c-type">object|null</td>
+<td>異動者：<code>{ &quot;employeeId&quot;: &quot;...&quot;, &quot;name&quot;: &quot;...&quot; }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>status</code></td>
+<td class="c-type">string</td>
+<td><code>ACTIVE</code>（未 DC、處方有效）、<code>DISCONTINUED</code>（已 DC）、<code>EXPIRED</code>（已到期，無 DC 醫囑）</td>
+</tr>
+<tr>
+<td class="c-key"><code>isHighAlert</code></td>
+<td class="c-type">boolean|null</td>
+<td>高警訊藥品；HIS 有就給，沒有給 <code>null</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>isStarMarked</code></td>
+<td class="c-type">boolean|null</td>
+<td>頁籤中以黃底「★」標示的藥品；HIS 有就給，沒有給 <code>null</code>。標示含意由院方判斷</td>
+</tr>
+<tr>
+<td class="c-key"><code>isSelfSupplied</code></td>
+<td class="c-type">boolean|null</td>
+<td>自備藥；HIS 有就給，沒有給 <code>null</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>isCrushed</code></td>
+<td class="c-type">boolean|null</td>
+<td>磨粉（頁籤「粉」欄）；HIS 有就給，沒有給 <code>null</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>drugClassCode</code></td>
+<td class="c-type">string|null</td>
+<td>院方現行的藥理分類代碼，代碼與名稱見 HIS-12 <code>DRUG_CLASS</code>；不限於 1116 流程的 7 類</td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote class="note ask">
+<p><span class="q">❓</span> 1116 流程以舉例方式（「如：…」）列出胰島素、降血糖藥、升壓劑、類固醇、抗生素、利尿劑、軟便劑，要求特別呈現，但未說明分類依據；本規格暫以這 7 類處理。請院方在 HIS-12 <code>DRUG_CLASS</code> 的 <code>attributes.highlightGroup</code> 標示哪些分類屬於這 7 類（<code>INSULIN</code>、<code>ANTIDIABETIC</code>、<code>VASOPRESSOR</code>、<code>STEROID</code>、<code>ANTIBIOTIC</code>、<code>DIURETIC</code>、<code>LAXATIVE</code>）；無法標示則由雙方對照。</p>
+</blockquote>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-09" class="api-h"><span class="id">HIS-09</span><span class="nm"> 醫令</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：就診</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/orders/query</span></code>　飲食醫囑、管灌處置與營養相關醫令。對應 1116 流程住院醫囑作業 IDRS1001 的「護理處置」頁籤（1116 第 6 頁標題寫「護理指示」，截圖為護理處置，以截圖為準）。</p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>住院必帶住院序號；門診有就醫序號時帶入</td>
+</tr>
+<tr>
+<td class="c-key"><code>visitDate</code></td>
+<td class="c-type">string（<code>YYYY-MM-DD</code>）</td>
+<td class="c-req">否</td>
+<td>門診無就醫序號時以病歷號＋看診日期查詢</td>
+</tr>
+<tr>
+<td class="c-key"><code>orderCategories</code></td>
+<td class="c-type">string[]</td>
+<td class="c-req">否</td>
+<td><code>DIET</code>（飲食醫囑）、<code>TUBE_FEEDING</code>（管灌處置）、<code>NUTRITION_SERVICE</code>（營養相關醫令，例如糖尿病營養衛教 LDM1～LDM5）；不填回全部</td>
+</tr>
+<tr>
+<td class="c-key"><code>status</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td><code>ACTIVE</code>、<code>DISCONTINUED</code>；不填回全部</td>
+</tr>
+<tr>
+<td class="c-key"><code>from</code>／<code>to</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>以開立日篩選</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>住院查詢必帶 <code>encounterId</code>；門診查詢須帶 <code>encounterId</code> 或 <code>visitDate</code> 其中之一。</p>
+<div class="keep">
+<p class="lbl"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>orderCategory</code></td>
+<td class="c-type">string</td>
+<td>同上</td>
+</tr>
+<tr>
+<td class="c-key"><code>orderCode</code></td>
+<td class="c-type">string</td>
+<td>醫令代碼，例 <code>DIET2</code>、<code>47018C</code>、<code>LDM2</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>orderName</code></td>
+<td class="c-type">string</td>
+<td>醫令名稱</td>
+</tr>
+<tr>
+<td class="c-key"><code>instructionText</code></td>
+<td class="c-type">string|null</td>
+<td>說明或指示</td>
+</tr>
+<tr>
+<td class="c-key"><code>route</code></td>
+<td class="c-type">string|null</td>
+<td>管灌途徑，例 <code>NG</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>orderedAt</code></td>
+<td class="c-type">string</td>
+<td>開立時間</td>
+</tr>
+<tr>
+<td class="c-key"><code>startDateTime</code></td>
+<td class="c-type">string|null</td>
+<td>開始時間</td>
+</tr>
+<tr>
+<td class="c-key"><code>endDateTime</code></td>
+<td class="c-type">string|null</td>
+<td>停止時間；<code>null</code> 表示生效中</td>
+</tr>
+<tr>
+<td class="c-key"><code>status</code></td>
+<td class="c-type">string</td>
+<td><code>ACTIVE</code>／<code>DISCONTINUED</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>飲食醫囑代碼表由 HIS-12 提供（<code>DIET_ORDER</code>、<code>TUBE_FEEDING_ORDER</code>、<code>NUTRITION_ORDER</code>），飲食與管灌的已知值見 6.6。<span class="q">❓</span> 糖尿病門診的營養醫令 LDM1～LDM5 的名稱與意義，見 8.2 #8。完整處方歷程請回該就診下<strong>所有</strong>飲食與管灌醫囑（含已停止），平台依 <code>status</code> 與時間自行判斷最新一筆。</p>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-10" class="api-h"><span class="id">HIS-10</span><span class="nm"> 伙食作業</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：就診</span><span class="chip u-ipd">住院</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/meal-services/query</span></code>　對應 1116 流程伙食作業 INPS3001（管灌飲食）的實際訂餐資料。</p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>from</code>／<code>to</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>期間</td>
+</tr>
+<tr>
+<td class="c-key"><code>latestOnly</code></td>
+<td class="c-type">boolean</td>
+<td class="c-req">否</td>
+<td>預設 <code>true</code>，只回最近一筆設定</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep-head">
+<p class="lbl keep-lead"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>dietType</code></td>
+<td class="c-type">object</td>
+<td><code>{ &quot;code&quot;: &quot;07&quot;, &quot;name&quot;: &quot;營養調整灌食≤2500卡&quot; }</code>，代碼 00～21，完整清單由 HIS-12 <code>DIET_TYPE</code> 提供（已知值見 6.7）</td>
+</tr>
+<tr>
+<td class="c-key"><code>restrictions</code></td>
+<td class="c-type">object[]</td>
+<td><code>[{ &quot;code&quot;: &quot;03&quot;, &quot;name&quot;: &quot;糖尿病飲食&quot; }]</code>，代碼 01～28，完整清單由 HIS-12 <code>MEAL_RESTRICTION</code> 提供（已知值見 6.8），可多項</td>
+</tr>
+<tr>
+<td class="c-key"><code>ngStatus</code></td>
+<td class="c-type">string|null</td>
+<td>對應 1116 畫面的 NG 單選：<code>NG_NHI</code>（有 NG（健保））、<code>NO_NG_SELF_PAID</code>（無 NG（自費））；畫面未選時為 <code>null</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>jejunostomy</code></td>
+<td class="c-type">boolean|null</td>
+<td>空腸造口</td>
+</tr>
+<tr>
+<td class="c-key"><code>formulaName</code></td>
+<td class="c-type">string|null</td>
+<td>灌食配方名稱（選填）</td>
+</tr>
+<tr>
+<td class="c-key"><code>calorieKcal</code></td>
+<td class="c-type">number|null</td>
+<td>設定熱量（kcal／天）</td>
+</tr>
+<tr>
+<td class="c-key"><code>proteinG</code></td>
+<td class="c-type">number|null</td>
+<td>設定蛋白質（g／天）</td>
+</tr>
+<tr>
+<td class="c-key"><code>saltG</code></td>
+<td class="c-type">number|null</td>
+<td>加鹽量（g／天）</td>
+</tr>
+<tr>
+<td class="c-key"><code>mealSchedule</code></td>
+<td class="c-type">string[]|null</td>
+<td>搭餐時段（例：早、午、晚餐）</td>
+</tr>
+<tr>
+<td class="c-key"><code>stapleType</code></td>
+<td class="c-type">string|null</td>
+<td>主食種類</td>
+</tr>
+<tr>
+<td class="c-key"><code>mainDishType</code></td>
+<td class="c-type">string|null</td>
+<td>主菜種類</td>
+</tr>
+<tr>
+<td class="c-key"><code>extraOrders</code></td>
+<td class="c-type">string[]|null</td>
+<td>病患加點</td>
+</tr>
+<tr>
+<td class="c-key"><code>specialTubeBlend</code></td>
+<td class="c-type">string|null</td>
+<td>管灌特調</td>
+</tr>
+<tr>
+<td class="c-key"><code>otherMealInfo</code></td>
+<td class="c-type">string|null</td>
+<td>其他餐點資訊</td>
+</tr>
+<tr>
+<td class="c-key"><code>updatedAt</code></td>
+<td class="c-type">string</td>
+<td>最後異動時間</td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote class="note ask">
+<p><span class="q">❓</span> <code>mealSchedule</code> 起至 <code>otherMealInfo</code> 對應 1116 第 7 頁伙食作業畫面紅框內的資訊，欄位名稱與格式為我方提案，請院方依 HIS 現有欄位調整。</p>
+</blockquote>
+<div class="keep">
+<p class="lbl"><strong>範例</strong></p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    {
+      &quot;dietType&quot;: { &quot;code&quot;: &quot;07&quot;, &quot;name&quot;: &quot;營養調整灌食≤2500卡&quot; },
+      &quot;restrictions&quot;: [ { &quot;code&quot;: &quot;03&quot;, &quot;name&quot;: &quot;糖尿病飲食&quot; }, { &quot;code&quot;: &quot;07&quot;, &quot;name&quot;: &quot;低鹽飲食&quot; } ],
+      &quot;ngStatus&quot;: &quot;NG_NHI&quot;, &quot;jejunostomy&quot;: false,
+      &quot;calorieKcal&quot;: 1400, &quot;proteinG&quot;: 56, &quot;saltG&quot;: 3,
+      &quot;updatedAt&quot;: &quot;2026-11-21T09:12:00+08:00&quot;
+    }
+  ],
+  &quot;meta&quot;: { &quot;requestId&quot;: &quot;req-20261124-000205&quot;, &quot;total&quot;: 1, &quot;nextCursor&quot;: null }
+}
+</code></pre>
+</div>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-11" class="api-h"><span class="id">HIS-11</span><span class="nm"> 文字型護理與病摘紀錄</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：就診</span><span class="chip u-ipd">住院</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/clinical-notes/query</span></code>　入院病摘、轉入護理摘要與 DART 護理紀錄，都是<strong>純文字</strong>，直接給原文即可。</p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>noteTypes</code></td>
+<td class="c-type">string[]</td>
+<td class="c-req">否</td>
+<td><code>ADMISSION_SUMMARY</code>（入院病摘）、<code>NURSING_TRANSFER_SUMMARY</code>（轉入護理摘要）、<code>NURSING_NOTE</code>（DART 護理紀錄）；不填回全部</td>
+</tr>
+<tr>
+<td class="c-key"><code>from</code>／<code>to</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>以紀錄日篩選</td>
+</tr>
+<tr>
+<td class="c-key"><code>latestN</code></td>
+<td class="c-type">integer</td>
+<td class="c-req">否</td>
+<td>只取最近 N 筆，依 <code>recordedAt</code> 由新到舊。DART 要取「最新幾筆」時使用；平台預設 5 筆</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p class="lbl"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>noteType</code></td>
+<td class="c-type">string</td>
+<td>同上</td>
+</tr>
+<tr>
+<td class="c-key"><code>recordedAt</code></td>
+<td class="c-type">string</td>
+<td>紀錄時間</td>
+</tr>
+<tr>
+<td class="c-key"><code>shift</code></td>
+<td class="c-type">string|null</td>
+<td>班別 <code>DAY</code>、<code>EVENING</code>、<code>NIGHT</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>focus</code></td>
+<td class="c-type">string|null</td>
+<td>DART 的 Focus（例如「消化差」）</td>
+</tr>
+<tr>
+<td class="c-key"><code>text</code></td>
+<td class="c-type">string</td>
+<td>原文全文（不過濾交班冗長文字，由平台擷取核心段落）</td>
+</tr>
+<tr>
+<td class="c-key"><code>sections</code></td>
+<td class="c-type">object[]|null</td>
+<td>選填，HIS 已有分段或分欄時提供：<code>[{ &quot;name&quot;: &quot;...&quot;, &quot;text&quot;: &quot;...&quot; }]</code>。入院病摘的 <code>name</code> 為 <code>PRESENT_ILLNESS</code>、<code>IMPRESSION</code>、<code>PLAN</code>；DART 的 <code>name</code> 為 <code>DATA</code>、<code>ACTION</code>、<code>RESPONSE</code>、<code>TEACHING</code>。入院病摘的 <code>PRESENT_ILLNESS</code>、<code>PLAN</code> 取自 v4 IPD-02，1116 流程只要求 <code>IMPRESSION</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p class="lbl"><strong>範例</strong></p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    {
+      &quot;noteType&quot;: &quot;NURSING_NOTE&quot;, &quot;recordedAt&quot;: &quot;2026-11-22T14:00:00+08:00&quot;,
+      &quot;shift&quot;: &quot;DAY&quot;, &quot;focus&quot;: &quot;消化差&quot;,
+      &quot;text&quot;: &quot;灌食前反抽 80 mL，予暫停 1 小時後續灌；無嘔吐，今日排便 1 次。&quot;,
+      &quot;sections&quot;: null
+    }
+  ],
+  &quot;meta&quot;: { &quot;requestId&quot;: &quot;req-20261124-000206&quot;, &quot;total&quot;: 1, &quot;nextCursor&quot;: null }
+}
+</code></pre>
+</div>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-12" class="api-h"><span class="id">HIS-12</span><span class="nm"> 代碼表</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：主檔</span><span class="chip u-all">共用</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/code-sets/query</span></code>　院方現行的代碼與名稱清單。<strong>平台不寫死院方的代碼與名稱</strong>，一律依此 API 回傳的內容顯示與判斷。</p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>codeSets</code></td>
+<td class="c-type">string[]</td>
+<td class="c-req">是</td>
+<td>要取得的代碼表，見下表</td>
+</tr>
+<tr>
+<td class="c-key"><code>activeOnly</code></td>
+<td class="c-type">boolean</td>
+<td class="c-req">否</td>
+<td>預設 <code>true</code>，只回目前使用中的代碼</td>
+</tr>
+</tbody>
+</table>
+</div>
+<table>
+<thead>
+<tr>
+<th class="c-key"><code>codeSets</code> 值</th>
+<th>內容</th>
+<th>對應的資料</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>DIET_TYPE</code></td>
+<td>飲食種類（伙食作業，00～21）</td>
+<td>HIS-10 <code>dietType</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>MEAL_RESTRICTION</code></td>
+<td>飲食限制類別（伙食作業，01～28）</td>
+<td>HIS-10 <code>restrictions</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>DIET_ORDER</code></td>
+<td>飲食醫囑代碼（DIET1～DIET5…）</td>
+<td>HIS-09</td>
+</tr>
+<tr>
+<td class="c-key"><code>TUBE_FEEDING_ORDER</code></td>
+<td>管灌處置代碼（47018C…）</td>
+<td>HIS-09</td>
+</tr>
+<tr>
+<td class="c-key"><code>NUTRITION_ORDER</code></td>
+<td>營養相關醫令（LDM1～LDM5…）</td>
+<td>HIS-09</td>
+</tr>
+<tr>
+<td class="c-key"><code>OUTPATIENT_CLINIC</code></td>
+<td>門診別</td>
+<td>HIS-02 <code>outpatient.clinicCode</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>DRUG_CLASS</code></td>
+<td>藥理分類</td>
+<td>HIS-08、HIS-16 <code>drugClassCode</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>EDUCATION_TOPIC</code></td>
+<td>個管系統的衛教項目（核取方塊）</td>
+<td>平台回傳衛教項目時對照用，見 6.9</td>
+</tr>
+</tbody>
+</table>
+<div class="keep">
+<p class="lbl"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>codeSet</code></td>
+<td class="c-type">string</td>
+<td>同請求</td>
+</tr>
+<tr>
+<td class="c-key"><code>code</code></td>
+<td class="c-type">string</td>
+<td>代碼，保留前導零（<code>&quot;07&quot;</code>）</td>
+</tr>
+<tr>
+<td class="c-key"><code>name</code></td>
+<td class="c-type">string</td>
+<td>名稱</td>
+</tr>
+<tr>
+<td class="c-key"><code>isActive</code></td>
+<td class="c-type">boolean</td>
+<td>是否使用中</td>
+</tr>
+<tr>
+<td class="c-key"><code>sortOrder</code></td>
+<td class="c-type">integer|null</td>
+<td>HIS 畫面的顯示順序</td>
+</tr>
+<tr>
+<td class="c-key"><code>attributes</code></td>
+<td class="c-type">object|null</td>
+<td>選填的附加屬性。例如 <code>DIET_TYPE</code> 可標示 <code>{ &quot;isTubeFeeding&quot;: true }</code>，供平台判斷是管灌或口進食 <span class="q">❓</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p class="lbl"><strong>範例</strong></p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    { &quot;codeSet&quot;: &quot;DIET_TYPE&quot;, &quot;code&quot;: &quot;07&quot;, &quot;name&quot;: &quot;營養調整灌食≤2500卡&quot;, &quot;isActive&quot;: true, &quot;sortOrder&quot;: 7, &quot;attributes&quot;: { &quot;isTubeFeeding&quot;: true } },
+    { &quot;codeSet&quot;: &quot;MEAL_RESTRICTION&quot;, &quot;code&quot;: &quot;03&quot;, &quot;name&quot;: &quot;糖尿病飲食&quot;, &quot;isActive&quot;: true, &quot;sortOrder&quot;: 3, &quot;attributes&quot;: null }
+  ],
+  &quot;meta&quot;: { &quot;requestId&quot;: &quot;req-20261124-000207&quot;, &quot;total&quot;: 2, &quot;nextCursor&quot;: null }
+}
+</code></pre>
+</div>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-13" class="api-h"><span class="id">HIS-13</span><span class="nm"> 檢驗項目主檔</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：主檔</span><span class="chip u-all">共用</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/lab-items/query</span></code>　院方的檢驗項目、單位與參考範圍。平台用它決定要抓哪些項目，以及用院內標準判定偏高、偏低（正常黑、偏低藍、偏高紅）。</p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>itemCodes</code></td>
+<td class="c-type">string[]</td>
+<td class="c-req">否</td>
+<td>限定項目；不填回全部使用中的項目</td>
+</tr>
+<tr>
+<td class="c-key"><code>activeOnly</code></td>
+<td class="c-type">boolean</td>
+<td class="c-req">否</td>
+<td>預設 <code>true</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p class="lbl"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>itemCode</code></td>
+<td class="c-type">string</td>
+<td>院方檢驗代碼，與 HIS-05 的 <code>itemCode</code> 一致</td>
+</tr>
+<tr>
+<td class="c-key"><code>nameZh</code>／<code>nameEn</code></td>
+<td class="c-type">string|null</td>
+<td>名稱</td>
+</tr>
+<tr>
+<td class="c-key"><code>standardCode</code></td>
+<td class="c-type">string|null</td>
+<td>若院方已有對應平台標準代碼（見 6.3）則提供，否則 <code>null</code>，由雙方對照</td>
+</tr>
+<tr>
+<td class="c-key"><code>unit</code></td>
+<td class="c-type">string|null</td>
+<td>預設單位</td>
+</tr>
+<tr>
+<td class="c-key"><code>referenceRanges</code></td>
+<td class="c-type">object[]</td>
+<td>參考範圍，可依性別、年齡不同：<code>{ &quot;sex&quot;: &quot;M|F|ALL&quot;, &quot;ageFromYears&quot;: 0, &quot;ageToYears&quot;: 120, &quot;low&quot;: 0.7, &quot;high&quot;: 1.2, &quot;text&quot;: &quot;0.70-1.20&quot; }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>sortOrder</code></td>
+<td class="c-type">integer|null</td>
+<td>HIS 顯示順序</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-14" class="api-h"><span class="id">HIS-14</span><span class="nm"> 既有衛教紀錄</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：病人</span><span class="chip u-ec">衛教</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/education-histories/query</span></code>　個管系統或 HIS 中，平台上線前已存在的衛教紀錄。用於顯示前次衛教項目與上次需加強的內容。</p>
+<blockquote class="note">
+<p>本支表示平台需要這類資料。以下欄位是我方依平台畫面推導出的建議，供院方參考；實際提供哪些欄位、格式為何，由院方依 HIS 既有資料自行判斷，無法提供的部分請告知。</p>
+</blockquote>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>from</code>／<code>to</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>以衛教日期篩選</td>
+</tr>
+<tr>
+<td class="c-key"><code>latestN</code></td>
+<td class="c-type">integer</td>
+<td class="c-req">否</td>
+<td>只取最近 N 筆（依衛教日期由新到舊）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p class="lbl"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>historyId</code></td>
+<td class="c-type">string</td>
+<td>紀錄識別</td>
+</tr>
+<tr>
+<td class="c-key"><code>educationDate</code>／<code>educationTime</code></td>
+<td class="c-type">string</td>
+<td>衛教日期、時間（時間可為 <code>null</code>），與 5.4 相同</td>
+</tr>
+<tr>
+<td class="c-key"><code>educator</code></td>
+<td class="c-type">object|null</td>
+<td><code>{ &quot;employeeId&quot;: &quot;...&quot;, &quot;name&quot;: &quot;...&quot; }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>topics</code></td>
+<td class="c-type">string[]</td>
+<td>衛教項目代碼，與 5.4 相同（代碼同 HIS-12 <code>EDUCATION_TOPIC</code>，見 6.9）</td>
+</tr>
+<tr>
+<td class="c-key"><code>assessments</code></td>
+<td class="c-type">object</td>
+<td>認知與遵從度評估，與 5.4 相同：鍵為 6.10 的 10 題、值為該題選項文字，例 <code>{ &quot;dmAwareness&quot;: &quot;了解&quot; }</code>；沒有的題目省略</td>
+</tr>
+<tr>
+<td class="c-key"><code>nextFocus</code></td>
+<td class="c-type">string|null</td>
+<td>下次需加強的內容</td>
+</tr>
+<tr>
+<td class="c-key"><code>lifestyle</code></td>
+<td class="c-type">object|null</td>
+<td><code>{ smoking, alcohol, betelNut, exercise }</code>，值域同 5.3</td>
+</tr>
+<tr>
+<td class="c-key"><code>remarks</code></td>
+<td class="c-type">string|null</td>
+<td>備註全文</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-15" class="api-h"><span class="id">HIS-15</span><span class="nm"> 既有營養紀錄</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/nutrition-histories/query</span></code>　HIS 中，平台上線前已存在的營養紀錄（營養評估單、營養師訪視紀錄）。用於住院追蹤個案顯示前次訪視紀錄，以及門診帶入上次紀錄。</p>
+<blockquote class="note">
+<p>本支表示平台需要這類資料。以下欄位是我方依平台畫面推導出的建議，供院方參考；實際提供哪些欄位、格式為何，由院方依 HIS 既有資料自行判斷，無法提供的部分請告知。</p>
+</blockquote>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterType</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td><code>INPATIENT</code>、<code>OUTPATIENT</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>from</code>／<code>to</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>以紀錄日期篩選</td>
+</tr>
+<tr>
+<td class="c-key"><code>latestN</code></td>
+<td class="c-type">integer</td>
+<td class="c-req">否</td>
+<td>只取最近 N 筆</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep-head">
+<p class="lbl keep-lead"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>historyId</code></td>
+<td class="c-type">string</td>
+<td>紀錄識別</td>
+</tr>
+<tr>
+<td class="c-key"><code>visitDate</code></td>
+<td class="c-type">string</td>
+<td>紀錄日期（訪視日或看診日），與 5.2／5.3 同名</td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterType</code></td>
+<td class="c-type">string</td>
+<td><code>INPATIENT</code>／<code>OUTPATIENT</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string|null</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>dietitian</code></td>
+<td class="c-type">object|null</td>
+<td><code>{ &quot;employeeId&quot;: &quot;...&quot;, &quot;name&quot;: &quot;...&quot; }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>noteText</code></td>
+<td class="c-type">string</td>
+<td>營養紀錄原文（HIS 備註欄或營養評估單的文字）</td>
+</tr>
+<tr>
+<td class="c-key"><code>clinicType</code></td>
+<td class="c-type">string|null</td>
+<td>門診種類</td>
+</tr>
+<tr>
+<td class="c-key"><code>recall24hText</code></td>
+<td class="c-type">string|null</td>
+<td>24 小時飲食紀錄</td>
+</tr>
+<tr>
+<td class="c-key"><code>actualIntake</code></td>
+<td class="c-type">object|null</td>
+<td><code>{ kcal, proteinG, carbPercent, fatPercent }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>target</code></td>
+<td class="c-type">object|null</td>
+<td>建議攝取量，與 5.2／5.3 同名，只取其中 <code>{ kcal, proteinG, mealsPerDay }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>nutritionDiagnoses</code></td>
+<td class="c-type">object[]|null</td>
+<td><code>{ category, problem, etiology, signsSymptoms }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>interventions</code></td>
+<td class="c-type">string[]|null</td>
+<td>營養教育與介入措施</td>
+</tr>
+<tr>
+<td class="c-key"><code>followUpText</code></td>
+<td class="c-type">string|null</td>
+<td>追蹤事項</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>HIS 若只有 <code>noteText</code>（自由文字），其餘欄位可為 <code>null</code>，平台自行判讀。</p>
+<hr>
+</section>
+<section class="api his">
+<h3 id="his-16" class="api-h"><span class="id">HIS-16</span><span class="nm"> 門診用藥</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">範圍：病人</span><span class="chip u-opd">門診</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/opd-medications/query</span></code>　對應 v4 OPD-04：回傳該次門診的處方藥品；該次門診無處方時，回傳最近一筆有效門診處方。依 v4，本支<strong>不與住院用藥（HIS-08）共用</strong>。</p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>visitDate</code></td>
+<td class="c-type">string（<code>YYYY-MM-DD</code>）</td>
+<td class="c-req">是</td>
+<td>看診日期</td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">否</td>
+<td>門診就醫序號；帶了以此指定該次看診（門診就醫序號見 8.2 #4）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p class="lbl"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>drugCode</code></td>
+<td class="c-type">string</td>
+<td>藥品代碼</td>
+</tr>
+<tr>
+<td class="c-key"><code>drugName</code></td>
+<td class="c-type">string</td>
+<td>藥名</td>
+</tr>
+<tr>
+<td class="c-key"><code>genericName</code></td>
+<td class="c-type">string|null</td>
+<td>學名</td>
+</tr>
+<tr>
+<td class="c-key"><code>dose</code></td>
+<td class="c-type">number|null</td>
+<td>劑量</td>
+</tr>
+<tr>
+<td class="c-key"><code>doseUnit</code></td>
+<td class="c-type">string|null</td>
+<td>劑量單位</td>
+</tr>
+<tr>
+<td class="c-key"><code>route</code></td>
+<td class="c-type">string|null</td>
+<td>途徑，例 <code>PO</code>、<code>SC</code>（寫法同 HIS-08）</td>
+</tr>
+<tr>
+<td class="c-key"><code>frequency</code></td>
+<td class="c-type">string|null</td>
+<td>頻次，例 <code>BID AC</code>、<code>QD PC</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>drugClassCode</code></td>
+<td class="c-type">string|null</td>
+<td>藥理分類代碼，代碼與名稱見 HIS-12 <code>DRUG_CLASS</code>（比照 HIS-08；門診也會用到降血壓、降血脂等分類）</td>
+</tr>
+<tr>
+<td class="c-key"><code>prescribedAt</code></td>
+<td class="c-type">string|null</td>
+<td>處方時間（比照 HIS-08）；平台據此判斷回傳的是否為該次門診的處方</td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string|null</td>
+<td>該處方所屬的門診就醫序號，無則 <code>null</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep-head">
+<p class="lbl keep-lead"><strong>範例</strong></p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    {
+      &quot;drugCode&quot;: &quot;MET500&quot;,
+      &quot;drugName&quot;: &quot;Metformin 500mg&quot;,
+      &quot;genericName&quot;: &quot;Metformin&quot;,
+      &quot;dose&quot;: 500,
+      &quot;doseUnit&quot;: &quot;mg&quot;,
+      &quot;route&quot;: &quot;PO&quot;,
+      &quot;frequency&quot;: &quot;BID AC&quot;,
+      &quot;drugClassCode&quot;: &quot;A10B&quot;,
+      &quot;prescribedAt&quot;: &quot;2026-11-22T10:15:00+08:00&quot;,
+      &quot;encounterId&quot;: &quot;OPD202611220001&quot;
+    },
+    {
+      &quot;drugCode&quot;: &quot;GLI2&quot;,
+      &quot;drugName&quot;: &quot;Glimepiride 2mg&quot;,
+      &quot;genericName&quot;: &quot;Glimepiride&quot;,
+      &quot;dose&quot;: 2,
+      &quot;doseUnit&quot;: &quot;mg&quot;,
+      &quot;route&quot;: &quot;PO&quot;,
+      &quot;frequency&quot;: &quot;QD PC&quot;,
+      &quot;drugClassCode&quot;: &quot;A10B&quot;,
+      &quot;prescribedAt&quot;: &quot;2026-11-22T10:15:00+08:00&quot;,
+      &quot;encounterId&quot;: &quot;OPD202611220001&quot;
+    }
+  ],
+  &quot;meta&quot;: { &quot;requestId&quot;: &quot;req-20261124-000208&quot;, &quot;total&quot;: 2, &quot;nextCursor&quot;: null }
+}
+</code></pre>
+</div>
+<hr>
+</section>
+<h2 id="sec-4">4. 平台提供的 API（HIS → 平台）</h2>
+<p>使用者在平台完成操作後，<strong>由 HIS 主動呼叫</strong>取回結果（1124 會議紀錄）。平台不直接寫入 HIS。</p>
+<h3 id="sec-4-1">4.1 總覽</h3>
+<table>
+<thead>
+<tr>
+<th class="c-id">編號</th>
+<th>名稱</th>
+<th>方法與路徑</th>
+<th>呼叫者</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-id">PLT-01</td>
+<td>開啟平台（建立啟動、取得啟動網址）</td>
+<td><code class="mp mp-post"><span class="m">POST</span> <span class="p">/launches</span></code>，再以瀏覽器開啟回傳的 <code>launchUrl</code></td>
+<td>HIS 畫面按鍵：HIS 後端先呼叫，再開瀏覽器</td>
+</tr>
+<tr>
+<td class="c-id">PLT-02</td>
+<td>取回紀錄</td>
+<td><code class="mp mp-post"><span class="m">POST</span> <span class="p">/records/query</span></code></td>
+<td>HIS 後端</td>
+</tr>
+<tr>
+<td class="c-id">PLT-03</td>
+<td>紀錄文件（PDF）檢視網址</td>
+<td><code class="mp mp-get"><span class="m">GET</span> <span class="p">/records/{recordId}/pdf</span></code></td>
+<td>HIS 使用者在瀏覽器點擊（網址存於 HIS）</td>
+</tr>
+<tr>
+<td class="c-id">PLT-04</td>
+<td>病人下載文件</td>
+<td><code class="mp mp-get"><span class="m">GET</span> <span class="p">/shared-documents/{shareToken}</span></code>（驗證頁）、<code class="mp mp-post"><span class="m">POST</span> <span class="p">/shared-documents/{shareToken}/pdf</span></code>（驗證後取得 PDF）</td>
+<td>病人掃描 QR Code，經院方對外入口轉接</td>
+</tr>
+</tbody>
+</table>
+<p>PLT-02 的路徑只有一支，以請求欄位 <code>recordTypes</code> 區分紀錄種類；HIS 不需要針對不同作業呼叫不同介面。HIS 可在使用者完成後立即呼叫，也可定時輪詢，兩種方式平台都支援。</p>
+<p><strong>認證</strong>：HIS 後端呼叫 PLT-01、PLT-02 時，使用 <code>Authorization: Bearer &lt;token&gt;</code>，token 由平台簽發給 HIS 的服務帳號，簽發方式待確認（見 8.1 #1）。PLT-03 由使用者瀏覽器開啟，走院內網路與 SSO；PLT-04 以 <code>shareToken</code> 加病人的身分證字號驗證。</p>
+<h3 id="sec-4-2">4.2 紀錄狀態</h3>
+<table>
+<thead>
+<tr>
+<th class="c-key"><code>status</code></th>
+<th>意義</th>
+<th>回應內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>IN_PROGRESS</code></td>
+<td>平台仍在生成、編輯、簽名，或使用者暫存尚未完成</td>
+<td>只回識別與狀態，<code>content</code>、<code>documentUrl</code>、<code>hisNoteText</code> 皆為 <code>null</code>。HIS 應稍後再取（即 1124 會議紀錄的「處理中」）</td>
+</tr>
+<tr>
+<td class="c-key"><code>NOTE_COMPLETED</code></td>
+<td>僅住院：營養師已確認訪視紀錄，但尚未審視完成衛教單張</td>
+<td>回 <code>hisNoteText</code> 與 <code>content</code>（其中 <code>educationFlyer</code> 為 <code>null</code>），<code>documentUrl</code> 為 <code>null</code>。HIS 可先取回訪視紀錄</td>
+</tr>
+<tr>
+<td class="c-key"><code>COMPLETED</code></td>
+<td>使用者已確認完成（門診與衛教紀錄一次完成；住院為單張審視完成）</td>
+<td>回完整內容、<code>documentUrl</code></td>
+</tr>
+</tbody>
+</table>
+<p>使用者的<strong>暫存草稿不會對外提供內容</strong>，HIS 只會看到 <code>IN_PROGRESS</code>。</p>
+<p>住院營養師只完成訪視紀錄、沒有走到衛教單張時，紀錄停在 <code>NOTE_COMPLETED</code>，<strong>平台不會自動產生單張</strong>（單張是發給病人的文件，須經營養師審視）。營養師日後補完單張，狀態變 <code>COMPLETED</code>，<code>recordId</code> 不變，<code>documentUrl</code> 才會出現。</p>
+<div class="keep">
+<p class="lbl"><strong>住院各狀態的欄位規則</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th><code>IN_PROGRESS</code></th>
+<th><code>NOTE_COMPLETED</code></th>
+<th><code>COMPLETED</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>revision</code></td>
+<td>0</td>
+<td>1</td>
+<td>與 <code>NOTE_COMPLETED</code> 相同（單張審視完成不遞增）</td>
+</tr>
+<tr>
+<td class="c-key"><code>author</code></td>
+<td><code>null</code></td>
+<td>確認訪視紀錄的營養師</td>
+<td>審視完成單張的營養師</td>
+</tr>
+<tr>
+<td class="c-key"><code>noteCompletedAt</code></td>
+<td><code>null</code></td>
+<td>訪視紀錄確認時間</td>
+<td>保留 <code>NOTE_COMPLETED</code> 時的值</td>
+</tr>
+<tr>
+<td class="c-key"><code>completedAt</code></td>
+<td><code>null</code></td>
+<td><code>null</code></td>
+<td>單張審視完成時間</td>
+</tr>
+<tr>
+<td class="c-key"><code>hisNoteText</code></td>
+<td><code>null</code></td>
+<td>有</td>
+<td>與 <code>NOTE_COMPLETED</code> 相同</td>
+</tr>
+<tr>
+<td class="c-key"><code>content.educationFlyer</code></td>
+<td><code>null</code></td>
+<td><code>null</code></td>
+<td>有</td>
+</tr>
+<tr>
+<td class="c-key"><code>documentUrl</code></td>
+<td><code>null</code></td>
+<td><code>null</code></td>
+<td>有</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>HIS 覆寫備註欄的判斷</strong>：<code>revision</code> 比 HIS 已存的大，才用新的 <code>hisNoteText</code> 覆寫備註欄；<code>revision</code> 相同就不動。因此單張審視完成（<code>NOTE_COMPLETED</code> → <code>COMPLETED</code>）時，備註欄不會被重寫，HIS 只需要補存 <code>documentUrl</code>。</li>
+<li><strong>單張審視前再改訪視紀錄</strong>：營養師可直接修改，不算「撤回更正」，<code>status</code> 維持 <code>NOTE_COMPLETED</code>、內容維持上一次確認的版本，重新確認後 <code>revision</code> 加 1、<code>noteCompletedAt</code> 更新。</li>
+<li>門診與衛教紀錄一次完成，沒有 <code>NOTE_COMPLETED</code>，<code>noteCompletedAt</code> 為 <code>null</code>。</li>
+<li><strong>撤回更正</strong>：已 <code>COMPLETED</code> 的紀錄，使用者在平台重新開啟修改內容。更正期間 <code>pendingRevision</code> 為 <code>true</code>，<code>status</code>、<code>revision</code>、<code>documentUrl</code> 維持最後完成的版本；更正完成後 <code>revision</code> 加 1，<code>documentUrl</code> 不變（同一網址顯示最新版）。</li>
+</ul>
+<hr>
+<section class="api plt">
+<h3 id="plt-01" class="api-h"><span class="id">PLT-01</span><span class="nm"> 開啟平台（建立啟動並取得啟動網址）</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">呼叫者：HIS 後端</span></span><!--/x--></h3>
+<p>使用者在 HIS 按鍵開啟平台時，分兩步：<strong>HIS 後端先 POST 到平台建立這次啟動，平台回傳 <code>launchId</code> 與 <code>launchUrl</code>；HIS 再用瀏覽器開啟 <code>launchUrl</code>。</strong> 病歷號只出現在 HIS 後端對平台的 POST 本文，<strong>網址不含病歷號與任何識別資訊</strong>（院方要求：網址參數須依規範編碼或加密；院方規定病歷號不得出現在 URL）。規格待院方確認（1124 會議紀錄：12/10）。</p>
+<p class="lbl"><strong>步驟 1：建立啟動（HIS 後端 → 平台）</strong></p>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/launches</span></code>　認證同 PLT-02（服務 token，見 4.1）。</p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>classId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td>作業情境代碼：<code>&quot;1&quot;</code>＝衛教、<code>&quot;2&quot;</code>＝營養－住院、<code>&quot;3&quot;</code>＝營養－門診（出處：v4 p.44）</td>
+</tr>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td>病歷號</td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string|null</td>
+<td class="c-req">否</td>
+<td>住院序號或門診序號</td>
+</tr>
+<tr>
+<td class="c-key"><code>operatorId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">是</td>
+<td>操作的院內員工代號（來自 SSO）</td>
+</tr>
+</tbody>
+</table>
+<div class="keep">
+<p><strong>回應 <code>data[]</code></strong>（單一元素）</p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>launchId</code></td>
+<td class="c-type">string</td>
+<td>本次作業識別，由平台產生的隨機值（不含病人資訊、猜不到）。用來串聯本次作業與其產生的紀錄，<strong>長期有效</strong>，HIS 之後以此值呼叫 PLT-02。產生、沿用與更新規則見下方 <span class="q">❓</span></td>
+</tr>
+<tr>
+<td class="c-key"><code>launchUrl</code></td>
+<td class="c-type">string</td>
+<td>啟動網址，<strong>短效</strong>（建議 5 分鐘、單次使用），平台直接組好，HIS 不需自行拼接。形式例：<code>https://&lt;平台&gt;/launch?ticket=&lt;隨機值&gt;</code>，<code>ticket</code> 與 <code>launchId</code> 是不同的值</td>
+</tr>
+<tr>
+<td class="c-key"><code>launchUrlExpiresAt</code></td>
+<td class="c-type">string</td>
+<td><code>launchUrl</code> 失效時間</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="lbl"><strong>步驟 2：開啟平台（瀏覽器）</strong></p>
+<p>HIS 以瀏覽器開啟 <code>launchUrl</code>。平台要求 SSO 登入，且登入者必須等於步驟 1 的 <code>operatorId</code>，驗證通過後才開啟該病人的作業畫面。<code>launchUrl</code> 逾時或已使用 → 410 <code>LAUNCH_URL_EXPIRED</code>，HIS 重新呼叫步驟 1 即可取得新的 <code>launchUrl</code>。</p>
+<p>使用者也可以不經 HIS，直接在平台輸入病歷號查詢（1124 會議紀錄：衛教中心的第二個入口）；此時平台以 HIS-01、HIS-02 查詢病人與就診，不需要啟動連結。</p>
+<p>平台會保存每次啟動紀錄。</p>
+<blockquote class="note ask long">
+<p><span class="q">❓</span> <strong>待與院方確認（12/10）</strong></p>
+<ol>
+<li><strong><code>launchId</code> 沿用規則</strong>：同一病人、同一次就診、同一個 <code>classId</code> 再按一次按鍵，回傳原來的 <code>launchId</code> 還是新產一個？我方提案：該次作業未完成就沿用，已完成（或門診換新的看診）才新產。重新產生衛教內容、僅檢視歷史紀錄時是否沿用，也請一併確認。</li>
+<li><strong>HIS 能否在按鍵時由後端呼叫平台</strong>：這是此做法的前提。請院方確認該畫面可以發出後端呼叫，並取得 <code>launchUrl</code> 後開啟瀏覽器。</li>
+<li><strong>平台暫時無法服務時</strong>：步驟 1 會失敗，HIS 按鍵應如何處理（顯示錯誤、稍後重試）。</li>
+<li><strong>網址只含一次性隨機編號，不含任何識別資訊</strong>，這樣是否符合院方「參數須依規範編碼或加密」的要求。</li>
+<li><strong>SSO</strong>：平台要求登入者等於 <code>operatorId</code>，需院方提供 SSO 串接規格（見 8.1 #1）。</li>
+</ol>
+</blockquote>
+<hr>
+</section>
+<section class="api plt">
+<h3 id="plt-02" class="api-h"><span class="id">PLT-02</span><span class="nm"> 取回紀錄</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">呼叫者：HIS 後端</span></span><!--/x--></h3>
+<p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/records/query</span></code></p>
+<div class="keep">
+<p class="lbl"><strong>請求</strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th class="c-req">必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>launchId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">擇一</td>
+<td>以啟動時的 <code>launchId</code> 取回該次作業產生的紀錄（建議）</td>
+</tr>
+<tr>
+<td class="c-key"><code>patientId</code>＋<code>encounterId</code></td>
+<td class="c-type">string</td>
+<td class="c-req">擇一</td>
+<td>無 <code>launchId</code> 時，以病人與就診取回；<code>encounterId</code> 可省略</td>
+</tr>
+<tr>
+<td class="c-key"><code>recordTypes</code></td>
+<td class="c-type">string[]</td>
+<td class="c-req">否</td>
+<td><code>NUTRITION_INPATIENT</code>、<code>NUTRITION_OUTPATIENT</code>、<code>EDUCATION</code>；不填回全部</td>
+</tr>
+<tr>
+<td class="c-key"><code>includeContent</code></td>
+<td class="c-type">boolean</td>
+<td class="c-req">否</td>
+<td>預設 <code>true</code>；<code>false</code> 時只回狀態與網址，不回 <code>content</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep-head">
+<p class="lbl keep-lead"><strong>回應 <code>data[]</code></strong></p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>recordId</code></td>
+<td class="c-type">string</td>
+<td>紀錄識別，不可猜測的隨機值（非病歷號、非流水號）</td>
+</tr>
+<tr>
+<td class="c-key"><code>recordType</code></td>
+<td class="c-type">string</td>
+<td>同上</td>
+</tr>
+<tr>
+<td class="c-key"><code>status</code></td>
+<td class="c-type">string</td>
+<td><code>IN_PROGRESS</code>／<code>NOTE_COMPLETED</code>／<code>COMPLETED</code>，見 4.2</td>
+</tr>
+<tr>
+<td class="c-key"><code>launchId</code></td>
+<td class="c-type">string|null</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>patientId</code></td>
+<td class="c-type">string</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>encounterId</code></td>
+<td class="c-type">string|null</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-key"><code>revision</code></td>
+<td class="c-type">integer</td>
+<td>修訂序號。未完成（<code>IN_PROGRESS</code>）為 0；住院訪視紀錄確認（<code>NOTE_COMPLETED</code>）、門診與衛教初次完成為 1；之後每次內容更正完成加 1；住院單張審視完成（<code>NOTE_COMPLETED</code> → <code>COMPLETED</code>）不遞增。<code>recordId</code> 不變。HIS 以此判斷是否覆寫備註欄，規則見 4.2</td>
+</tr>
+<tr>
+<td class="c-key"><code>pendingRevision</code></td>
+<td class="c-type">boolean</td>
+<td>已完成的紀錄正被撤回更正中為 <code>true</code>。此時 <code>status</code> 仍為 <code>COMPLETED</code>、<code>revision</code> 與 <code>documentUrl</code> 維持最後完成的版本，更正完成後 <code>revision</code> 加 1</td>
+</tr>
+<tr>
+<td class="c-key"><code>createdAt</code>／<code>updatedAt</code>／<code>completedAt</code></td>
+<td class="c-type">string|null</td>
+<td><code>completedAt</code> 只有 <code>COMPLETED</code> 才有值</td>
+</tr>
+<tr>
+<td class="c-key"><code>noteCompletedAt</code></td>
+<td class="c-type">string|null</td>
+<td>僅住院：訪視紀錄確認時間（<code>NOTE_COMPLETED</code> 起有值）；門診、衛教為 <code>null</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>author</code></td>
+<td class="c-type">object|null</td>
+<td><code>{ &quot;employeeId&quot;: &quot;...&quot;, &quot;name&quot;: &quot;...&quot; }</code> 最近一次完成該階段的營養師或衛教師（<code>NOTE_COMPLETED</code> 為確認訪視紀錄者，<code>COMPLETED</code> 為審視完成者）；<code>IN_PROGRESS</code> 為 <code>null</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>documentUrl</code></td>
+<td class="c-type">string|null</td>
+<td><strong>HIS 應保存此網址</strong>（<code>IN_PROGRESS</code>、<code>NOTE_COMPLETED</code> 時為 <code>null</code>）；使用者點擊時由平台動態產生 PDF（見 PLT-03）</td>
+</tr>
+<tr>
+<td class="c-key"><code>hisNoteText</code></td>
+<td class="c-type">string|null</td>
+<td>可直接存入 HIS 備註欄的純文字，內容規則見 5.1</td>
+</tr>
+<tr>
+<td class="c-key"><code>content</code></td>
+<td class="c-type">object|null</td>
+<td>結構化內容，依 <code>recordType</code> 見第 5 章</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p class="lbl"><strong>範例（已完成）</strong></p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    {
+      &quot;recordId&quot;: &quot;rec_7f3c9a1e4b2d4c8f&quot;,
+      &quot;recordType&quot;: &quot;NUTRITION_INPATIENT&quot;,
+      &quot;status&quot;: &quot;COMPLETED&quot;,
+      &quot;launchId&quot;: &quot;L-20261124-0001&quot;,
+      &quot;patientId&quot;: &quot;9000001&quot;,
+      &quot;encounterId&quot;: &quot;IPD202611180007&quot;,
+      &quot;revision&quot;: 1,
+      &quot;createdAt&quot;: &quot;2026-11-23T09:05:00+08:00&quot;,
+      &quot;updatedAt&quot;: &quot;2026-11-23T10:12:00+08:00&quot;,
+      &quot;noteCompletedAt&quot;: &quot;2026-11-23T09:50:00+08:00&quot;,
+      &quot;completedAt&quot;: &quot;2026-11-23T10:12:00+08:00&quot;,
+      &quot;author&quot;: { &quot;employeeId&quot;: &quot;N0456&quot;, &quot;name&quot;: &quot;林營養師&quot; },
+      &quot;documentUrl&quot;: &quot;https://platform.example.local/api/v1/records/rec_7f3c9a1e4b2d4c8f/pdf&quot;,
+      &quot;hisNoteText&quot;: &quot;（見 5.1）&quot;,
+      &quot;content&quot;: { &quot;…&quot;: &quot;見第 5 章&quot; }
+    }
+  ],
+  &quot;meta&quot;: { &quot;requestId&quot;: &quot;req-20261124-000301&quot;, &quot;total&quot;: 1, &quot;nextCursor&quot;: null }
+}
+</code></pre>
+</div>
+<div class="keep-head">
+<p class="lbl keep-lead"><strong><code>content</code> 範例（<code>NUTRITION_INPATIENT</code>，管灌個案）</strong></p>
+<pre><code class="language-json">{
+  &quot;visitDate&quot;: &quot;2026-11-23&quot;,
+  &quot;anthropometrics&quot;: { &quot;heightCm&quot;: 168.0, &quot;weightKg&quot;: 68.8, &quot;bmi&quot;: 24.4, &quot;idealBodyWeightKg&quot;: 62 },
+  &quot;visitNoteText&quot;: &quot;72 歲男性，吸入性肺炎併急性呼吸衰竭，插管中，NG 灌食。灌食前反抽 80 mL，今日排便 1 次……（營養師審視後全文）&quot;,
+  &quot;intake&quot;: {
+    &quot;route&quot;: &quot;TUBE_FEEDING&quot;,
+    &quot;tubeFeeding&quot;: { &quot;volumeMl&quot;: 1050, &quot;kcal&quot;: 1050, &quot;proteinG&quot;: 42 },
+    &quot;recall24h&quot;: [],
+    &quot;supplements&quot;: [],
+    &quot;totals&quot;: { &quot;kcal&quot;: 1050, &quot;proteinG&quot;: 42, &quot;fatG&quot;: null, &quot;carbG&quot;: null }
+  },
+  &quot;target&quot;: {
+    &quot;weightBasis&quot;: &quot;IBW&quot;,
+    &quot;kcal&quot;: 1600,
+    &quot;proteinG&quot;: 75,
+    &quot;mealsPerDay&quot;: 4,
+    &quot;includeMilk&quot;: false,
+    &quot;portionPlan&quot;: [],
+    &quot;supplementsPlan&quot;: []
+  },
+  &quot;nutritionDiagnoses&quot;: [
+    { &quot;category&quot;: &quot;NI&quot;, &quot;problem&quot;: &quot;NI-1.2 熱量攝取不足&quot;, &quot;etiology&quot;: &quot;灌食耐受不佳（反抽量多、腹瀉）&quot;, &quot;signsSymptoms&quot;: &quot;攝取 1050 大卡，約建議量 66%&quot; }
+  ],
+  &quot;labsReferenced&quot;: [
+    { &quot;standardCode&quot;: &quot;ALB&quot;, &quot;valueText&quot;: &quot;2.6&quot;, &quot;unit&quot;: &quot;g/dL&quot;, &quot;specimenDateTime&quot;: &quot;2026-11-23T06:10:00+08:00&quot; }
+  ],
+  &quot;educationFlyer&quot;: {
+    &quot;educationGoals&quot;: [ &quot;飲食攝取量達75%建議量&quot;, &quot;改善營養相關生理問題&quot; ],
+    &quot;sections&quot;: [
+      { &quot;key&quot;: &quot;KEY_REMINDERS&quot;, &quot;title&quot;: &quot;給您的重點提醒&quot;, &quot;visible&quot;: true, &quot;text&quot;: &quot;灌食時請抬高床頭 30 度以上……&quot; },
+      { &quot;key&quot;: &quot;WEIGHT&quot;, &quot;title&quot;: &quot;體重控制&quot;, &quot;visible&quot;: false, &quot;text&quot;: &quot;&quot; }
+    ],
+    &quot;generatedAt&quot;: &quot;2026-11-23T10:05:00+08:00&quot;
+  },
+  &quot;templateVersion&quot;: &quot;flyer-2026.12.1&quot;
+}
+</code></pre>
+</div>
+<div class="keep">
+<p class="lbl"><strong>範例（未完成）</strong></p>
+<pre><code class="language-json">{
+  &quot;data&quot;: [
+    {
+      &quot;recordId&quot;: &quot;rec_7f3c9a1e4b2d4c8f&quot;,
+      &quot;recordType&quot;: &quot;NUTRITION_INPATIENT&quot;,
+      &quot;status&quot;: &quot;IN_PROGRESS&quot;,
+      &quot;launchId&quot;: &quot;L-20261124-0001&quot;,
+      &quot;patientId&quot;: &quot;9000001&quot;,
+      &quot;encounterId&quot;: &quot;IPD202611180007&quot;,
+      &quot;revision&quot;: 0,
+      &quot;createdAt&quot;: &quot;2026-11-23T09:05:00+08:00&quot;,
+      &quot;updatedAt&quot;: &quot;2026-11-23T09:40:00+08:00&quot;,
+      &quot;noteCompletedAt&quot;: null,
+      &quot;completedAt&quot;: null,
+      &quot;author&quot;: null,
+      &quot;documentUrl&quot;: null,
+      &quot;hisNoteText&quot;: null,
+      &quot;content&quot;: null
+    }
+  ],
+  &quot;meta&quot;: { &quot;requestId&quot;: &quot;req-20261124-000302&quot;, &quot;total&quot;: 1, &quot;nextCursor&quot;: null }
+}
+</code></pre>
+</div>
+<p><strong>錯誤</strong>：<code>launchId</code> 不存在 → 404 <code>LAUNCH_NOT_FOUND</code>；同時缺少 <code>launchId</code> 與 <code>patientId</code> → 400 <code>INVALID_PARAMETER</code>。</p>
+<hr>
+</section>
+<section class="api plt">
+<h3 id="plt-03" class="api-h"><span class="id">PLT-03</span><span class="nm"> 紀錄文件（PDF）檢視網址</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">呼叫者：HIS 使用者的瀏覽器</span></span><!--/x--></h3>
+<p><code class="mp mp-get"><span class="m">GET</span> <span class="p">/records/{recordId}/pdf</span></code></p>
+<p class="lbl"><strong>這個網址由 PLT-02 的 <code>documentUrl</code> 提供，HIS 把它存入病歷；日後使用者在 HIS 內點擊即可開啟。</strong></p>
+<ul>
+<li>平台依 <code>recordId</code> 從保存的紀錄<strong>即時組成 PDF</strong>，不保存 PDF 檔。</li>
+<li>網址只含不可猜測的 <code>recordId</code>，<strong>不含病歷號</strong>，也不夾帶會過期的憑證，因此可長期保存（紀錄保存 5 年）。</li>
+<li>身份驗證：僅限院內網路；使用者瀏覽器未登入時導向院方 SSO。平台不接受匿名存取。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th class="c-http">HTTP</th>
+<th>時機</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-http">200</td>
+<td><code>Content-Type: application/pdf</code>，<code>Content-Disposition: inline</code>，<code>Cache-Control: no-store</code></td>
+</tr>
+<tr>
+<td class="c-http">202</td>
+<td>紀錄尚在生成中，本文 <code>{ &quot;status&quot;: &quot;PROCESSING&quot; }</code>，使用者稍後重新整理</td>
+</tr>
+<tr>
+<td class="c-http">401／403</td>
+<td>未登入／無權限</td>
+</tr>
+<tr>
+<td class="c-http">404</td>
+<td><code>recordId</code> 不存在</td>
+</tr>
+<tr>
+<td class="c-http">410</td>
+<td>超過保存期限（5 年），已刪除</td>
+</tr>
+</tbody>
+</table>
+<p><strong>文件內容</strong>：營養照護紀錄對應「個人化營養衛教單」；衛教紀錄對應「衛教紀錄單」。</p>
+<p class="lbl"><strong>修改與範本版本</strong></p>
+<ul>
+<li>紀錄經撤回更正後，<strong>同一網址顯示最新修訂版</strong>；舊版本內容保留在平台、不對外。</li>
+<li>PDF 範本改版時，已完成的舊紀錄<strong>仍以完成當時的範本版本呈現</strong>（紀錄內存 <code>templateVersion</code>），確保內容與當時一致。</li>
+</ul>
+<hr>
+</section>
+<section class="api plt">
+<h3 id="plt-04" class="api-h"><span class="id">PLT-04</span><span class="nm"> 病人下載文件</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">呼叫者：病人手機（經院方對外入口）</span></span><!--/x--></h3>
+<p><code class="mp mp-get"><span class="m">GET</span> <span class="p">/shared-documents/{shareToken}</span></code>（驗證頁）<br>
+<code class="mp mp-post"><span class="m">POST</span> <span class="p">/shared-documents/{shareToken}/pdf</span></code>（驗證後取得 PDF）</p>
+<p>病人掃描衛教單張上的 QR Code，先在驗證頁輸入自己的身分證字號，平台核對通過才提供 PDF。流程依 1124 會議紀錄：</p>
+<blockquote class="note">
+<p>病人手機 → 院方對外入口 → 反向代理／WAF → APIM（或院方網頁程式轉呼叫）→ 平台</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th class="c-key">項目</th>
+<th>約定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>shareToken</code></td>
+<td>與 <code>recordId</code> 不同的隨機值，專供病人下載，可個別撤銷。<strong>每份紀錄一個固定的 <code>shareToken</code></strong>，PDF 上的 QR Code 每次組成都是同一個</td>
+</tr>
+<tr>
+<td class="c-key">驗證</td>
+<td><code>POST</code> 本文為 <code>{ &quot;nationalId&quot;: &quot;...&quot; }</code>（身分證字號不放在網址）。平台向 HIS-01 取得該病人的 <code>nationalId</code> 核對，不保存</td>
+</tr>
+<tr>
+<td class="c-key">回應</td>
+<td>200 <code>application/pdf</code>；未就緒 202 <code>{ &quot;status&quot;: &quot;PROCESSING&quot; }</code>；過期 410；身分證字號不符 403 <code>VERIFICATION_FAILED</code>；連續錯誤達上限 429 <code>TOO_MANY_ATTEMPTS</code></td>
+</tr>
+<tr>
+<td class="c-key">次數限制</td>
+<td>同一 <code>shareToken</code> 連續核對失敗 5 次，鎖定 30 分鐘（我方提案，院方有資安要求可調整）。PDF 本身不加密</td>
+</tr>
+<tr>
+<td class="c-key">有效期</td>
+<td>與紀錄保存期限相同（5 年），可個別撤銷；院方有不同要求可調整</td>
+</tr>
+<tr>
+<td class="c-key">不開放</td>
+<td>AI 平台入口不直接對外網開放</td>
+</tr>
+</tbody>
+</table>
+<p><strong>與 PLT-03 的差別</strong>：HIS 使用者經 PLT-03 取得 PDF，由院方 SSO 驗證，只有通過 SSO 的帳號才能開啟；病人經 PLT-04 取得 PDF 不經 SSO，改以身分證字號核對並限制嘗試次數。兩者是同一份紀錄、同一個範本。</p>
+<p>正式網域、路徑與轉接方式，待部署與整合測試時確認。</p>
+<hr>
+</section>
+<h2 id="sec-5">5. 紀錄內容（PLT-02 的 <code>hisNoteText</code> 與 <code>content</code>）</h2>
+<h3 id="sec-5-1">5.1 <code>hisNoteText</code></h3>
+<p>供 HIS 直接存入既有備註欄的純文字，由平台把結構化內容組成：</p>
+<ul>
+<li><strong>營養照護紀錄（住院）</strong>：整合後的營養師訪視紀錄全文，後接一行「營養診斷：問題，病因（病徵）」（有幾組列幾組），並視情況附飲食攝取與建議攝取量一行。</li>
+<li><strong>營養照護紀錄（門診）</strong>：依序為「24 小時飲食紀錄」文字、一行「營養診斷：問題，病因（病徵）」（有幾組列幾組）、「營養教育及諮詢介入措施」，並附飲食攝取與建議攝取量一行。<span class="q">❓</span> 門診的組法為我方提案，尚待營養部對照現行 HIS 備註欄的寫法確認（見 8.3 #10）。</li>
+<li><strong>衛教紀錄</strong>：依序為「【衛教項目】」「【認知與遵從度評估】」「【下次需加強】」「【區間內異常值提醒】」及衛教師手寫備註。</li>
+</ul>
+<p>HIS 若有結構化欄位可使用，請改取 <code>content</code>。</p>
+<h3 id="sec-5-2">5.2 <code>content</code>：營養照護紀錄（住院，<code>NUTRITION_INPATIENT</code>）</h3>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>visitDate</code></td>
+<td class="c-type">string</td>
+<td>訪視日期</td>
+</tr>
+<tr>
+<td class="c-key"><code>visitType</code></td>
+<td class="c-type">string</td>
+<td>訪視類型：<code>INITIAL</code>（首次）、<code>FOLLOW_UP</code>（追蹤；平台依該住院是否已有前次營養紀錄判定）</td>
+</tr>
+<tr>
+<td class="c-key"><code>anthropometrics</code></td>
+<td class="c-type">object</td>
+<td><code>{ heightCm, weightKg, bmi, idealBodyWeightKg }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>visitNoteText</code></td>
+<td class="c-type">string</td>
+<td>整合後的營養師訪視紀錄全文（營養師審視後），已包含訪視所見與建議、衛教內容，不另提供分段欄位</td>
+</tr>
+<tr>
+<td class="c-key"><code>intake</code></td>
+<td class="c-type">object</td>
+<td>實際攝取，見下表</td>
+</tr>
+<tr>
+<td class="c-key"><code>target</code></td>
+<td class="c-type">object</td>
+<td>建議攝取量，見下表</td>
+</tr>
+<tr>
+<td class="c-key"><code>nutritionDiagnoses</code></td>
+<td class="c-type">object[]</td>
+<td>最多 2 組：<code>{ category, problem, etiology, signsSymptoms }</code>。<code>category</code>：<code>NI</code>（攝取）、<code>NC</code>（臨床）、<code>NB</code>（行為與環境）；<code>problem</code> 為診斷全文，例 <code>&quot;NI-1.2 熱量攝取不足&quot;</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>labsReferenced</code></td>
+<td class="c-type">object[]</td>
+<td>營養師勾選供判讀的檢驗：<code>{ standardCode, valueText, unit, specimenDateTime }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>educationFlyer</code></td>
+<td class="c-type">object|null</td>
+<td>衛教單張，見下表；<code>NOTE_COMPLETED</code> 時為 <code>null</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>templateVersion</code></td>
+<td class="c-type">string</td>
+<td>PDF 範本版本</td>
+</tr>
+</tbody>
+</table>
+<div class="keep">
+<p><code>intake</code>：</p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>route</code></td>
+<td class="c-type">string</td>
+<td><code>TUBE_FEEDING</code>／<code>ORAL</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>tubeFeeding</code></td>
+<td class="c-type">object|null</td>
+<td>管灌：<code>{ volumeMl, kcal, proteinG }</code>（實際灌食量）</td>
+</tr>
+<tr>
+<td class="c-key"><code>recall24h</code></td>
+<td class="c-type">object[]</td>
+<td>口進食：<code>{ mealSlot, foodGroup, servings }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>supplements</code></td>
+<td class="c-type">object[]</td>
+<td>營養品：<code>{ code, name, servings, kcal, proteinG }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>totals</code></td>
+<td class="c-type">object</td>
+<td><code>{ kcal, proteinG, fatG, carbG }</code>，含營養品</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p><code>target</code>：</p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>weightBasis</code></td>
+<td class="c-type">string</td>
+<td><code>IBW</code>（理想）、<code>ADJ</code>（調整）、<code>ACT</code>（現有）</td>
+</tr>
+<tr>
+<td class="c-key"><code>kcal</code>／<code>proteinG</code></td>
+<td class="c-type">number</td>
+<td>建議熱量、蛋白質</td>
+</tr>
+<tr>
+<td class="c-key"><code>mealsPerDay</code></td>
+<td class="c-type">integer</td>
+<td>餐次 3～6</td>
+</tr>
+<tr>
+<td class="c-key"><code>includeMilk</code></td>
+<td class="c-type">boolean</td>
+<td>是否含奶製品</td>
+</tr>
+<tr>
+<td class="c-key"><code>portionPlan</code></td>
+<td class="c-type">object[]</td>
+<td>口進食者的六大類建議份數：<code>{ mealSlot, foodGroup, servings }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>supplementsPlan</code></td>
+<td class="c-type">object[]</td>
+<td>計畫使用的營養品</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p><code>educationFlyer</code>：</p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>educationGoals</code></td>
+<td class="c-type">string[]</td>
+<td>營養教育目標（複選，最多 6 項文字）</td>
+</tr>
+<tr>
+<td class="c-key"><code>sections</code></td>
+<td class="c-type">object[]</td>
+<td>單張各區塊：<code>{ key, title, visible, text }</code>，<code>visible=false</code> 表示營養師隱藏、不列印</td>
+</tr>
+<tr>
+<td class="c-key"><code>generatedAt</code></td>
+<td class="c-type">string</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="sec-5-3">5.3 <code>content</code>：營養照護紀錄（門診，<code>NUTRITION_OUTPATIENT</code>）</h3>
+<p>包含 5.2 的 <code>anthropometrics</code>、<code>intake</code>（口進食）、<code>target</code>、<code>nutritionDiagnoses</code>、<code>labsReferenced</code>、<code>educationFlyer</code>、<code>templateVersion</code>，另加：</p>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>visitDate</code></td>
+<td class="c-type">string</td>
+<td>看診日期</td>
+</tr>
+<tr>
+<td class="c-key"><code>selectedLabDate</code></td>
+<td class="c-type">string|null</td>
+<td>營養師選用的檢驗日期</td>
+</tr>
+<tr>
+<td class="c-key"><code>clinicType</code></td>
+<td class="c-type">string</td>
+<td>門診種類：<code>DIABETES</code>、<code>CKD</code>、<code>SELF_PAID</code>、<code>HEALTH_CHECK</code>、<code>PARKINSON</code>、<code>HEMODIALYSIS</code>、<code>PERITONEAL_DIALYSIS</code>、<code>CANCER</code>、<code>METABOLIC_SYNDROME</code>、<code>OTHER</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>makeupOrAdvance</code></td>
+<td class="c-type">string|null</td>
+<td>糖尿病門診：<code>MAKEUP</code>（補做）、<code>ADVANCE</code>（預做）</td>
+</tr>
+<tr>
+<td class="c-key"><code>nutritionOrderCode</code></td>
+<td class="c-type">string|null</td>
+<td>對應營養醫令，例 <code>LDM2</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>selfPaidSupplementsText</code></td>
+<td class="c-type">string|null</td>
+<td>病人自費藥品、鈣片（文字）</td>
+</tr>
+<tr>
+<td class="c-key"><code>lifestyle</code></td>
+<td class="c-type">object</td>
+<td><code>{ smoking, alcohol, betelNut, exercise }</code>；<code>smoking</code>、<code>alcohol</code>、<code>betelNut</code>：<code>NONE</code>、<code>YES</code>、<code>QUIT</code>；<code>exercise</code>：<code>{ timesPerWeek, durationBand, types[], otherText, text }</code>，<code>text</code> 為平台依前四欄組成的一句話（例：「每週 3 次，每次 15-30 分，有氧、快走」），HIS 的「運動習慣說明」直接取用</td>
+</tr>
+<tr>
+<td class="c-key"><code>recall24hText</code></td>
+<td class="c-type">string</td>
+<td>24 小時飲食紀錄（自由文字）</td>
+</tr>
+<tr>
+<td class="c-key"><code>learningAssessment</code></td>
+<td class="c-type">object</td>
+<td><code>{ willingness, comprehension, postEducationUnderstanding, behaviorChange }</code>，值為下表代碼（可為 <code>null</code> 表示未填）。<span class="q">❓</span> 院方新表單的選項較少（無「不適用」，「衛教後認知」只有 2 項），請院方自行對應或擴充</td>
+</tr>
+<tr>
+<td class="c-key"><code>interventions</code></td>
+<td class="c-type">string[]</td>
+<td>營養教育及諮詢介入措施（複選，文字）</td>
+</tr>
+<tr>
+<td class="c-key"><code>specialty</code></td>
+<td class="c-type">object|null</td>
+<td>依 <code>clinicType</code>：見下</td>
+</tr>
+<tr>
+<td class="c-key"><code>signatures</code></td>
+<td class="c-type">object</td>
+<td><code>{ &quot;patient&quot;: { &quot;signed&quot;: true, &quot;signedAt&quot;: &quot;...&quot; } }</code></td>
+</tr>
+</tbody>
+</table>
+<div class="keep">
+<p><code>learningAssessment</code> 值域：</p>
+<table>
+<thead>
+<tr>
+<th class="c-key">題目</th>
+<th>代碼：平台顯示文字</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>willingness</code>（學習意願）、<code>comprehension</code>（理解力）</td>
+<td><code>GOOD</code>：佳；<code>FAIR</code>：可；<code>POOR</code>：差；<code>NOT_APPLICABLE</code>：不適用</td>
+</tr>
+<tr>
+<td class="c-key"><code>postEducationUnderstanding</code>（衛教後認知）</td>
+<td><code>FULL</code>：完全了解；<code>PARTIAL</code>：普通了解；<code>NONE</code>：完全不了解；<code>NOT_APPLICABLE</code>：不適用</td>
+</tr>
+<tr>
+<td class="c-key"><code>behaviorChange</code>（行為改變）</td>
+<td><code>GOOD_ACTION</code>：有意願執行力佳；<code>FAIR_ACTION</code>：有意願執行力可；<code>TRY_CHANGE</code>：有意願嘗試改變；<code>NOT_APPLICABLE</code>：不適用</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="keep">
+<p><code>specialty</code>：</p>
+<table>
+<thead>
+<tr>
+<th class="c-key"><code>clinicType</code></th>
+<th class="c-key">欄位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>PARKINSON</code></td>
+<td class="c-key"><code>hoehnYahrStage</code>：<code>null</code>（未分期）、<code>&quot;1&quot;</code>、<code>&quot;1.5&quot;</code>、<code>&quot;2&quot;</code>、<code>&quot;2.5&quot;</code>、<code>&quot;3&quot;</code>、<code>&quot;4&quot;</code>、<code>&quot;5&quot;</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>HEMODIALYSIS</code></td>
+<td class="c-key"><code>preWeightKg</code>、<code>postWeightKg</code>、<code>ultrafiltrationKg</code>（預脫水重量，前減後）</td>
+</tr>
+<tr>
+<td class="c-key"><code>PERITONEAL_DIALYSIS</code></td>
+<td class="c-key"><code>solutions[]</code>：<code>{ solutionType, volumeMl, absorbedKcal }</code>（可同時多種藥水；<code>solutionType</code> 為葡萄糖 1.5%、葡萄糖 2.5%、葡萄糖 4.25%、愛多尼爾 Extraneal 7.5%；Extraneal 的 <code>absorbedKcal</code> 換算待院方提供，先為 <code>null</code>）；合計：<code>totalVolumeMl</code>、<code>avgGlucosePercent</code>、<code>absorbedGlucoseG</code>、<code>absorbedKcal</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>CANCER</code></td>
+<td class="c-key"><code>cancerTypes[]</code>（癌別，複選，值為 HIS 代碼；清單見 8.2 #7）、<code>treatments[]</code>、<code>referralReasons[]</code>、<code>referralOtherText</code>（轉介原因選「其他」時的自行輸入文字）、<code>pgSga</code>：<code>{ weightOneMonthAgoKg, weightLossTwoWeeks, intakeScore, symptoms[], activityScore, totalScore, grade }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>SELF_PAID</code>、<code>HEALTH_CHECK</code></td>
+<td class="c-key"><code>note</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><span class="q">❓</span> 帕金森分期以 Hoehn-Yahr 示意，請院方確認院內採用的分期標準（見 8.3 #11）。</p>
+<p><span class="q">❓</span> <code>pgSga</code> 由平台畫面填寫並記錄評估結果；是否需由 HIS 讀回既有分數、要對應 HIS 的哪些欄位，見 8.3 #11。</p>
+<h3 id="sec-5-4">5.4 <code>content</code>：衛教紀錄（<code>EDUCATION</code>）</h3>
+<table>
+<thead>
+<tr>
+<th class="c-key">欄位</th>
+<th class="c-type">型別</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>educationDate</code>／<code>educationTime</code></td>
+<td class="c-type">string</td>
+<td>衛教日期、時間</td>
+</tr>
+<tr>
+<td class="c-key"><code>isAdvance</code></td>
+<td class="c-type">boolean|null</td>
+<td>預做：病人尚未看診、先行衛教；為 <code>true</code> 時 <code>educationDate</code> 為使用者手動輸入的衛教日期</td>
+</tr>
+<tr>
+<td class="c-key"><code>topics</code></td>
+<td class="c-type">string[]</td>
+<td>衛教項目，值為 6.9 的代碼（共 23 項）</td>
+</tr>
+<tr>
+<td class="c-key"><code>assessments</code></td>
+<td class="c-type">object</td>
+<td>認知與遵從度評估 10 題，鍵值見 6.10</td>
+</tr>
+<tr>
+<td class="c-key"><code>nextFocus</code></td>
+<td class="c-type">string|null</td>
+<td>下次需加強的項目</td>
+</tr>
+<tr>
+<td class="c-key"><code>remarks</code></td>
+<td class="c-type">string|null</td>
+<td>衛教師備註（含平台自動組成的判讀說明）</td>
+</tr>
+<tr>
+<td class="c-key"><code>signatures</code></td>
+<td class="c-type">object</td>
+<td><code>{ &quot;educator&quot;: { signed, signedAt }, &quot;patient&quot;: { signed, signedAt } }</code></td>
+</tr>
+<tr>
+<td class="c-key"><code>templateVersion</code></td>
+<td class="c-type">string</td>
+<td>PDF 範本版本</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="note">
+<p>衛教單張上的病人資料（年齡、體重、BMI、診斷）與檢驗值，由平台保存完成當時的內容以重新產生 PDF，不在本 API 提供。HIS 要取回當時的衛教單張，請用 PLT-03。</p>
+</blockquote>
+<hr>
+<h2 id="sec-6">6. 代碼表與參考資料</h2>
+<blockquote class="note">
+<p>本章列出平台使用的標準代碼，以及目前已知的院方代碼值。<strong>院方代碼與名稱以 HIS-12、HIS-13 回傳為準</strong>；本章已知值取自 1116 流程截圖，只供開發與對照參考。</p>
+</blockquote>
+<h3 id="sec-6-1">6.1 紀錄種類與狀態</h3>
+<p>見 4.2 與 PLT-02。</p>
+<h3 id="sec-6-2">6.2 食物類別與餐次</h3>
+<table>
+<thead>
+<tr>
+<th class="c-key"><code>foodGroup</code></th>
+<th>中文</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>GRAIN</code></td>
+<td>全穀雜糧類</td>
+</tr>
+<tr>
+<td class="c-key"><code>LOW_PROTEIN_STARCH</code></td>
+<td>低氮澱粉（慢性腎臟病用）</td>
+</tr>
+<tr>
+<td class="c-key"><code>MEAT_MEDIUM_FAT</code></td>
+<td>豆魚蛋肉類（中脂）</td>
+</tr>
+<tr>
+<td class="c-key"><code>MILK_FULL_FAT</code></td>
+<td>奶類（全脂）</td>
+</tr>
+<tr>
+<td class="c-key"><code>VEGETABLE</code></td>
+<td>蔬菜類</td>
+</tr>
+<tr>
+<td class="c-key"><code>FRUIT</code></td>
+<td>水果類</td>
+</tr>
+<tr>
+<td class="c-key"><code>OIL</code></td>
+<td>油脂堅果類</td>
+</tr>
+</tbody>
+</table>
+<p><code>mealSlot</code>：<code>BREAKFAST</code>、<code>MORNING_SNACK</code>、<code>LUNCH</code>、<code>AFTERNOON_SNACK</code>、<code>DINNER</code>、<code>EVENING_SNACK</code>。</p>
+<h3 id="sec-6-3">6.3 檢驗標準代碼</h3>
+<p><code>standardCodes</code> 與回應的 <code>standardCode</code> 使用下表。HIS 的檢驗代碼與下表標準代碼的對應，由 HIS-13 的 <code>standardCode</code> 提供；院方尚未對應者由雙方對照。</p>
+<table>
+<thead>
+<tr>
+<th class="c-key">標準代碼</th>
+<th>檢驗</th>
+<th>來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>ALB</code></td>
+<td>白蛋白 Albumin</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>GOT</code></td>
+<td>AST／GOT</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>GPT</code></td>
+<td>ALT／GPT</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>BUN</code></td>
+<td>血中尿素氮</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>CR</code></td>
+<td>肌酸酐 Creatinine</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>EGFR</code></td>
+<td>腎絲球過濾率估算 eGFR（一律取 HIS 檢驗值，平台不自行推算）</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>NA</code>、<code>K</code>、<code>CL</code></td>
+<td>鈉、鉀、氯</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>CRP</code></td>
+<td>C 反應蛋白</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>AC</code></td>
+<td>空腹血糖（飯前）</td>
+<td>v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>GLU_RANDOM</code></td>
+<td>隨機血糖（1116 流程 p12 的 Glucose）</td>
+<td>1116、門診營養表單</td>
+</tr>
+<tr>
+<td class="c-key"><code>PC</code></td>
+<td>飯後血糖</td>
+<td>v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>HBA1C</code></td>
+<td>糖化血色素</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>CHOL</code></td>
+<td>總膽固醇</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>TG</code></td>
+<td>三酸甘油酯</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>HDLC</code>、<code>LDLC</code></td>
+<td>高密度、低密度脂蛋白膽固醇</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>HGB</code></td>
+<td>血色素</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>WBC</code></td>
+<td>白血球</td>
+<td>1116、v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>UA</code></td>
+<td>尿酸（血）</td>
+<td>1124</td>
+</tr>
+<tr>
+<td class="c-key"><code>UACR</code></td>
+<td>尿液白蛋白肌酸酐比值（v4 範例稱 <code>ACR</code>）</td>
+<td>v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>MICROALB</code></td>
+<td>微量白蛋白</td>
+<td>v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>UCR</code></td>
+<td>尿液肌酸酐</td>
+<td>v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>U-GLU</code>、<code>U-PROT</code></td>
+<td>尿糖、尿蛋白</td>
+<td>門診營養表單</td>
+</tr>
+<tr>
+<td class="c-key"><code>GA</code></td>
+<td>糖化白蛋白</td>
+<td>v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>BILT</code>、<code>BILD</code></td>
+<td>總膽紅素、直接膽紅素</td>
+<td>v4</td>
+</tr>
+<tr>
+<td class="c-key"><code>HCT</code>、<code>TP</code>、<code>CA</code>、<code>P</code>、<code>MG</code>、<code>RGT</code>、<code>INS</code>、<code>HOMA</code>、<code>PTH</code>、<code>TSAT</code>、<code>FER</code>、<code>IRON</code>、<code>B12</code>、<code>FOL</code>、<code>VITD</code>、<code>ANC</code>、<code>PLT</code></td>
+<td>各專科門診用檢驗</td>
+<td>門診營養表單</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="note">
+<p><code>UA</code> 為 1124 會議在原有六項檢驗之外新增的「血中尿酸」，與 HIS 常見的 <code>U-</code> 開頭尿液項目易混淆，各代碼的實際對應併入 8.2 #5 確認。</p>
+</blockquote>
+<h3 id="sec-6-4">6.4 檢驗參考範圍</h3>
+<p>由 HIS-13 <code>/lab-items/query</code> 提供，不使用設定檔。</p>
+<h3 id="sec-6-5">6.5 藥物 7 類分類</h3>
+<p>由 HIS-08 的 <code>drugClassCode</code> 提供，分類代碼見 HIS-12 <code>DRUG_CLASS</code>；不使用設定檔。</p>
+<h3 id="sec-6-6">6.6 飲食醫囑與管灌處置代碼（已知值，以 HIS-12 為準）</h3>
+<table>
+<thead>
+<tr>
+<th class="c-key">代碼</th>
+<th>名稱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>DIET1</code></td>
+<td>一般飲食</td>
+</tr>
+<tr>
+<td class="c-key"><code>DIET2</code></td>
+<td>一般灌食 Diet≤2500 卡（天）</td>
+</tr>
+<tr>
+<td class="c-key"><code>DIET3</code></td>
+<td>一般灌食 Diet&gt;2500 卡（天）</td>
+</tr>
+<tr>
+<td class="c-key"><code>DIET4</code></td>
+<td>特殊飲食</td>
+</tr>
+<tr>
+<td class="c-key"><code>DIET5</code></td>
+<td>複合式飲食</td>
+</tr>
+<tr>
+<td class="c-key"><code>47018C</code></td>
+<td>N-G feeding（管灌處置）</td>
+</tr>
+</tbody>
+</table>
+<p>1116 流程該代碼表下緣被遮，DIET5 之後是否還有代碼，由 HIS-12 提供完整清單即可確認。</p>
+<h3 id="sec-6-7">6.7 飲食種類 00～21（已知值，以 HIS-12 <code>DIET_TYPE</code> 為準）</h3>
+<p>00 不搭餐、01 普通餐、02 元氣餐、03 稀飯軟食、04 一般灌食≤2500卡、05 一般灌食&gt;2500卡、06 全流飲食（自費）、07 營養調整灌食≤2500卡、08 營養調整灌食&gt;2500卡、09 預解元素灌食≤1000卡、10 預解元素灌食 1001–2000卡、11 預解元素灌食&gt;2000卡、12 半流飲食（Bland-2）、13 月子餐、14 治療餐（Cure）、15 清流配方、16 溫和一期、17 禁食、18 免疫調節灌食≤1000卡、19 免疫調節灌食 1001–2000卡、20 免疫調節灌食&gt;2000卡、21 不搭餐加點。</p>
+<p><span class="q">❓</span> 我方建議在 HIS-12 <code>DIET_TYPE</code> 的 <code>attributes.isTubeFeeding</code> 標為管灌的種類：04、05、07、08、09、10、11、18、19、20（名稱含「灌食」者）。請院方確認或修正；其餘（例如 06 全流飲食（自費）、17 禁食、清流配方）依院方判斷。</p>
+<h3 id="sec-6-8">6.8 飲食限制類別 01～28（已知值，以 HIS-12 <code>MEAL_RESTRICTION</code> 為準）</h3>
+<p>01 早葷、02 全素、03 糖尿病飲食、04 低油飲食、05 低普林飲食、06 低蛋白、07 低鹽飲食、08 低膽固醇、09 低渣飲食、10 高蛋白飲食、11 高纖飲食、12 黃豆飲食、13 肺阻塞（COPD）、14 限水飲食、15 未洗腎低蛋白、16 洗腎飲食、17 肝性低蛋白飲食、18 肝性高蛋白飲食、19 牛奶過敏飲食、20 敗血症元素飲食、21 腹瀉飲食、22 初一十五素、23 小兒管灌食、24 肝性無蛋白飲食、25 活力飲食、26 低碘飲食、27 清流質、28 連續管灌。</p>
+<h3 id="sec-6-9">6.9 衛教項目（<code>EDUCATION</code> 的 <code>topics</code>，共 23 項）</h3>
+<table>
+<thead>
+<tr>
+<th class="c-key">代碼</th>
+<th>衛教項目</th>
+<th class="c-key">代碼</th>
+<th>衛教項目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>DM_AWARENESS</code></td>
+<td>認識糖尿病</td>
+<td class="c-key"><code>NEPHROPATHY</code></td>
+<td>腎病變衛教</td>
+</tr>
+<tr>
+<td class="c-key"><code>DIET</code></td>
+<td>飲食衛教</td>
+<td class="c-key"><code>SICK_DAY</code></td>
+<td>生病日衛教</td>
+</tr>
+<tr>
+<td class="c-key"><code>HYPOGLYCEMIA_CARE</code></td>
+<td>低血糖護理衛教</td>
+<td class="c-key"><code>UTI</code></td>
+<td>泌尿道感染衛教</td>
+</tr>
+<tr>
+<td class="c-key"><code>HYPERGLYCEMIA</code></td>
+<td>高血糖衛教</td>
+<td class="c-key"><code>ORAL_CARE</code></td>
+<td>口腔照護衛教</td>
+</tr>
+<tr>
+<td class="c-key"><code>HYPERLIPIDEMIA</code></td>
+<td>高血脂</td>
+<td class="c-key"><code>COMPLICATIONS</code></td>
+<td>合併症衛教</td>
+</tr>
+<tr>
+<td class="c-key"><code>EXERCISE</code></td>
+<td>運動衛教</td>
+<td class="c-key"><code>TRAVEL</code></td>
+<td>旅行注意事項衛教</td>
+</tr>
+<tr>
+<td class="c-key"><code>FOOT_CARE</code></td>
+<td>足部護理衛教</td>
+<td class="c-key"><code>PSYCHOSOCIAL_SUPPORT</code></td>
+<td>社會及心理支持</td>
+</tr>
+<tr>
+<td class="c-key"><code>SELF_MONITORING</code></td>
+<td>自我監測</td>
+<td class="c-key"><code>SMOKING_CESSATION</code></td>
+<td>戒菸衛教</td>
+</tr>
+<tr>
+<td class="c-key"><code>SELF_GLUCOSE_ADJUSTMENT</code></td>
+<td>自我依血糖監測調整衛教</td>
+<td class="c-key"><code>ALCOHOL_CESSATION</code></td>
+<td>戒酒衛教</td>
+</tr>
+<tr>
+<td class="c-key"><code>RETINOPATHY</code></td>
+<td>視網膜病變衛教</td>
+<td class="c-key"><code>BETEL_NUT_CESSATION</code></td>
+<td>戒檳衛教</td>
+</tr>
+<tr>
+<td class="c-key"><code>ORAL_MED_CAUTION</code></td>
+<td>口服降血糖藥注意事項</td>
+<td class="c-key"><code>INSULIN_INJECTION</code></td>
+<td>胰島素注射衛教</td>
+</tr>
+<tr>
+<td class="c-key"><code>CHRONIC_PRESCRIPTION</code></td>
+<td>慢箋回院衛教</td>
+<td class="c-key"></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<blockquote class="note">
+<p>這 23 項與個管系統既有核取方塊對齊；個管系統的實際項目代碼由 HIS-12 <code>EDUCATION_TOPIC</code> 提供，平台據此對照。</p>
+</blockquote>
+<h3 id="sec-6-10">6.10 認知與遵從度評估（10 題）</h3>
+<table>
+<thead>
+<tr>
+<th class="c-key">鍵</th>
+<th class="c-key">題目</th>
+<th>選項</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-key"><code>dmAwareness</code></td>
+<td class="c-key">認識糖尿病</td>
+<td>了解／加強／不了解</td>
+</tr>
+<tr>
+<td class="c-key"><code>oralMedAdherence</code></td>
+<td class="c-key">口服藥遵從性（種類／劑量／用法）</td>
+<td>良好／尚可／不佳／未用藥</td>
+</tr>
+<tr>
+<td class="c-key"><code>hyperglycemiaKnowledge</code></td>
+<td class="c-key">高血糖知識</td>
+<td>了解／需加強</td>
+</tr>
+<tr>
+<td class="c-key"><code>hypoglycemiaKnowledge</code></td>
+<td class="c-key">低血糖知識</td>
+<td>了解／需加強</td>
+</tr>
+<tr>
+<td class="c-key"><code>chronicComplications</code></td>
+<td class="c-key">慢性合併症</td>
+<td>了解／需加強</td>
+</tr>
+<tr>
+<td class="c-key"><code>sickDayManagement</code></td>
+<td class="c-key">生病日處理</td>
+<td>了解／需加強</td>
+</tr>
+<tr>
+<td class="c-key"><code>travelPrecautions</code></td>
+<td class="c-key">旅行注意事項</td>
+<td>了解／需加強</td>
+</tr>
+<tr>
+<td class="c-key"><code>familySocialSupport</code></td>
+<td class="c-key">家庭／社會支持系統</td>
+<td>良好／尚可／不佳</td>
+</tr>
+<tr>
+<td class="c-key"><code>insulinInjection</code></td>
+<td class="c-key">注射胰島素</td>
+<td>良好／尚可／不佳／無施打</td>
+</tr>
+<tr>
+<td class="c-key"><code>footCare</code></td>
+<td class="c-key">足部照護（穿著鞋襪）</td>
+<td>良好／尚可／不佳</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="sec-7">7. 與 v4 的對照（對照用，開發可略過）</h2>
+<p>v4（2026-11-24 需求架構簡報）的路徑與欄位僅作參考。本版改為資源式設計，同一類資料只開一支（例外：門診用藥依 v4 獨立為 HIS-16，不與住院用藥 HIS-08 共用）。</p>
+<h3 id="sec-7-1">7.1 院方提供的查詢 API</h3>
+<table>
+<thead>
+<tr>
+<th class="c-id">v4 編號</th>
+<th>v4 名稱</th>
+<th>本版對應</th>
+<th>差異</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="c-id">IPD-01</td>
+<td>住院基本資料</td>
+<td>HIS-02 就診、HIS-03 身體量測</td>
+<td>身高體重改由量測 API 提供</td>
+</tr>
+<tr>
+<td class="c-id">IPD-02</td>
+<td>入院診斷／Problem List／入院病摘</td>
+<td>HIS-06 診斷、HIS-11 <code>ADMISSION_SUMMARY</code></td>
+<td>結構化診斷與病摘文字分開</td>
+</tr>
+<tr>
+<td class="c-id">IPD-03</td>
+<td>疾病史／手術史</td>
+<td>HIS-07</td>
+<td>新增過敏史（1116 流程要求）；<code>status</code> 值域改為 <code>PRESENT</code>、<code>DENIED</code>、<code>ON_MEDICATION</code>、<code>UNKNOWN</code></td>
+</tr>
+<tr>
+<td class="c-id">IPD-04</td>
+<td>飲食／管灌醫囑</td>
+<td>HIS-09</td>
+<td>加入停止時間與狀態</td>
+</tr>
+<tr>
+<td class="c-id">IPD-05</td>
+<td>實際供餐／營養設定</td>
+<td>HIS-10</td>
+<td>新增加鹽量、NG 有無、代碼 00～21／01～28；<code>restrictions</code> 由字串陣列改為 <code>{ code, name }</code></td>
+</tr>
+<tr>
+<td class="c-id">IPD-06</td>
+<td>目前有效用藥</td>
+<td>HIS-08</td>
+<td>新增 DC 狀態、藥物分類</td>
+</tr>
+<tr>
+<td class="c-id">IPD-07</td>
+<td>護理監測／TPR／I-O／血糖</td>
+<td>HIS-03（體重）、HIS-04</td>
+<td>只留 1116 流程要抓的項目；v4 的體溫、脈搏、呼吸、SpO2 不列；血壓改供衛教個管（HIS-03）</td>
+</tr>
+<tr>
+<td class="c-id">IPD-08</td>
+<td>轉入護理摘要</td>
+<td>HIS-11 <code>NURSING_TRANSFER_SUMMARY</code></td>
+<td>純文字原文，不分項</td>
+</tr>
+<tr>
+<td class="c-id">IPD-09</td>
+<td>DART 護理紀錄</td>
+<td>HIS-11 <code>NURSING_NOTE</code></td>
+<td>新增 <code>focus</code></td>
+</tr>
+<tr>
+<td class="c-id">IPD-10</td>
+<td>檢驗歷程</td>
+<td>HIS-05</td>
+<td>三條原有路徑合併為一支；條件統一為 <code>patientId</code>＋期間</td>
+</tr>
+<tr>
+<td class="c-id">OPD-01</td>
+<td>門診病人基本資料</td>
+<td>HIS-01</td>
+<td>與住院、衛教共用；v4 p.35 不回傳身分證，本版例外回傳 <code>nationalId</code>，僅供 PLT-04 下載前核對身分，不保存、不顯示</td>
+</tr>
+<tr>
+<td class="c-id">OPD-02</td>
+<td>門診就診內容</td>
+<td>HIS-02、HIS-03</td>
+<td>看診資訊與量測分開</td>
+</tr>
+<tr>
+<td class="c-id">OPD-03</td>
+<td>門診診斷與醫令</td>
+<td>HIS-06、HIS-09</td>
+<td>診斷與醫令分開</td>
+</tr>
+<tr>
+<td class="c-id">OPD-04</td>
+<td>門診用藥</td>
+<td>HIS-16</td>
+<td>依 v4，門診用藥獨立一支</td>
+</tr>
+<tr>
+<td class="c-id">EC-01</td>
+<td>基本資料與身體量測</td>
+<td>HIS-01、HIS-03</td>
+<td><code>latestOnly</code> 取最近一筆；<strong>BMI 由平台計算，不需 HIS 提供</strong></td>
+</tr>
+<tr>
+<td class="c-id">EC-02</td>
+<td>檢驗歷程</td>
+<td>HIS-05</td>
+<td></td>
+</tr>
+<tr>
+<td class="c-id">EC-03</td>
+<td>檢驗項目 mapping</td>
+<td>HIS-13、6.3</td>
+<td>改由檢驗項目主檔 API 提供，含參考範圍</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-7-2">7.2 設計差異摘要</h3>
+<ul>
+<li>住院查詢以 <code>encounterId</code> 取代 v4 的 <code>admissionDate</code>（1124 會議紀錄：院方確認每次住院有住院號，啟動時帶入）；期間欄位 <code>startDate</code>／<code>endDate</code> 統一改名為 <code>from</code>／<code>to</code>。</li>
+<li>v4 IPD-03 的 ICD 碼保留為 HIS-07 的 <code>code</code>；IPD-05 的 <code>serviceDate</code> 以 <code>updatedAt</code> 取代，<code>feedingRoute</code> 以 <code>ngStatus</code> 與 HIS-12 <code>DIET_TYPE</code> 的 <code>isTubeFeeding</code> 表達。</li>
+<li>路徑去除 <code>/inpatients</code>、<code>/outpatients</code>、<code>/education-center</code> 等前綴與 <code>/query</code> 前的多餘階層，改為「資源名稱＋<code>/query</code>」。</li>
+<li>回應不再用 <code>success</code> 欄位，成功與否由 HTTP 狀態碼表示；錯誤採 RFC 9457。</li>
+<li>日期欄位命名統一：日期為 <code>xxxDate</code>、日期時間為 <code>xxxDateTime</code>／<code>xxxAt</code>。</li>
+<li>途徑（route）、頻次等值域請全院統一寫法。</li>
+</ul>
+<h3 id="sec-7-3">7.3 本版新增的院方 API</h3>
+<ul>
+<li>HIS-12 代碼表、HIS-13 檢驗項目主檔：v4 沒有對應，原先以截圖或設定檔處理，本版改為由 HIS 提供，避免平台寫死院方代碼。</li>
+<li>HIS-14 既有衛教紀錄、HIS-15 既有營養紀錄：v4 沒有列。平台上線前已存在的紀錄只在 HIS 或個管系統內，需要讀取才能顯示前次紀錄。</li>
+</ul>
+<h3 id="sec-7-4">7.4 平台提供的 API</h3>
+<p>v4 的啟動連結只列出參數構想（含 <code>admissionDate</code>、<code>visitDate</code>、<code>encounterId2</code>），QR 下載 PDF 無規格；本版啟動改為 HIS 後端先 POST 到平台，平台回傳 <code>launchId</code> 與短效的 <code>launchUrl</code>，網址不含病歷號與任何識別資訊（見 PLT-01）。本版新增 PLT-02、PLT-03、PLT-04（原 PLT-04 簽名圖檔已取消，原 PLT-05 遞補為 PLT-04），並將 PDF 改為動態產生的檢視網址。</p>
+<hr>
+<h2 id="sec-8">8. 待院方確認事項</h2>
+<h3 id="sec-8-1">8.1 認證與連線</h3>
+<ol>
+<li><strong>認證與 SSO</strong>（2.3、4.1、PLT-01、PLT-03）：
+<ul>
+<li>院方 API 的 Bearer token 如何簽發（OAuth 2.0 client credentials、API Key 或其他院方既有機制）。</li>
+<li>HIS 後端呼叫平台 PLT-01、PLT-02 的服務 token 如何簽發與交付（由平台簽發 client credentials，或沿用院方既有機制）。</li>
+<li>SSO 串接規格與測試資訊；HIS 使用者點擊 <code>documentUrl</code> 時，院內網路與 SSO 驗證流程能否達成。</li>
+</ul>
+</li>
+<li><strong>啟動連結</strong>（PLT-01，1124 會議紀錄預定 12/10）：<code>launchId</code> 的沿用、更新規則；HIS 按鍵時能否由後端呼叫平台；平台無法服務時的處理；網址只含一次性隨機編號是否符合院方規範。細節見 PLT-01 的 <span class="q">❓</span> 清單。</li>
+<li><strong>院方 API 主機、VPN 與測試環境</strong>：實際主機位置、VPN 申請、測試環境。</li>
+</ol>
+<h3 id="sec-8-2">8.2 資料來源</h3>
+<ol start="4">
+<li>
+<p><strong>門診就醫序號</strong>（3.3）：門診是否有可唯一識別一次看診的就醫序號；若無，HIS-02 如何提供。</p>
+</li>
+<li>
+<p><strong>檢驗</strong>（HIS-05、HIS-13、6.3）：建議 HIS-05 逐筆提供 <code>abnormalFlag</code> 與參考範圍；無法逐筆提供時，建議由 HIS-13 提供含性別、年齡差異的參考範圍。請院方視 HIS 有無資料自行評估，無法提供的部分請告知。各檢驗代碼（含 <code>UA</code> 與 <code>U-</code> 開頭尿液項目）對照 6.3。</p>
+</li>
+<li>
+<p><strong>藥物 7 類分類依據</strong>（HIS-08、HIS-16）：建議 HIS-08、HIS-16 逐筆提供藥理分類（<code>drugClassCode</code>），HIS-12 <code>DRUG_CLASS</code> 提供名稱，並於 <code>attributes.highlightGroup</code> 標示哪些屬於 7 類。請院方視 HIS 有無資料自行評估，無法提供的部分請告知，由雙方對照。</p>
+</li>
+<li>
+<p><strong>代碼表</strong>（HIS-12）：飲食醫囑、飲食種類、飲食限制、營養醫令、門診別、個管系統衛教項目，建議都由 HIS 以 API 提供；<code>DIET_TYPE</code> 建議標示是否為管灌（<code>isTubeFeeding</code>），我方預填的建議種類見 6.7，請院方確認或修正。門診癌別（5.3 <code>cancerTypes</code>）：新表單標題為「14 大癌別」，但範例畫面只列出 8 項（口腔癌、鼻咽癌、肝癌、胃癌、大腸直腸癌、乳癌、肺癌、非14癌），請提供完整 14 項清單與代碼。請院方視 HIS 有無資料自行評估，無法提供的部分請告知。</p>
+</li>
+<li>
+<p><strong>糖尿病門診營養醫令 LDM1～LDM5</strong>（HIS-09、HIS-12 <code>NUTRITION_ORDER</code>、5.3 <code>nutritionOrderCode</code>）：營養部流程表示糖尿病門診由醫令帶入 LDM1～LDM5（營養部資料亦見「階段別 LDM2」，來源為門診醫令查詢 M0511040），但各代碼的名稱與意義、完整代碼清單，目前沒有任何來源。請院方確認：</p>
+<ul>
+<li>LDM1～LDM5 各代表什麼（名稱、是否為收案階段）；是否還有其他需要的營養相關醫令。</li>
+<li>這些代碼與名稱已列入 HIS-12 <code>NUTRITION_ORDER</code>，請院方視 HIS 有無資料、能否提供自行評估，無法提供的部分請告知。</li>
+<li>門診以 HIS-09 查詢這些醫令時，有就醫序號則帶 <code>encounterId</code>（與 #4 連動），無則以 <code>visitDate</code> 查詢；同一天有多筆時平台取哪一筆，請院方確認。</li>
+</ul>
+</li>
+</ol>
+<h3 id="sec-8-3">8.3 歷史資料</h3>
+<ol start="9">
+<li>
+<p><strong>既有紀錄欄位</strong>（HIS-14、HIS-15）：兩支欄位為我方推導的建議，請院方依 HIS 既有紀錄自行決定提供哪些欄位與格式，並告知哪些無法提供；既有紀錄若只有自由文字（備註欄），請以 <code>noteText</code>、<code>remarks</code> 提供即可。</p>
+</li>
+<li>
+<p><strong>門診營養紀錄的備註欄寫法</strong>（5.1 <code>hisNoteText</code>）：平台提案門診備註欄依序為 24 小時飲食紀錄、營養診斷、營養教育及諮詢介入措施、飲食攝取與建議攝取量一行。請營養部對照現行 HIS 備註欄的寫法，提供門診範例或指出需調整的順序與格式。</p>
+</li>
+<li>
+<p><strong>癌症營養門診的 PG-SGA 評估流程</strong>（5.3 <code>specialty.CANCER</code>）：平台預期以自己的畫面取代目前的紙本「整體營養狀況評估表（Scored PG-SGA）」，營養師在平台填寫，平台自動算分，只負責記錄評估結果，HIS 透過 PLT-02 取回後自行對應 HIS 欄位；平台<strong>不</strong>從 HIS 讀取既有的 PG-SGA 分數再編輯。請院方確認流程是否如此，或是否必須先由 HIS 取得既有分數再修改（若是，需另開 HIS API 並調整本流程）。平台的欄位設計已經過營養部審閱（含 10/20 回饋的項目 3「無」選項），本版規格以平台欄位為準，院方只需決定要不要從 HIS 帶入既有資料，以及要對應 HIS 的哪些欄位回寫。另請確認帕金森分期（<code>hoehnYahrStage</code>）的院內分期標準是否為 Hoehn-Yahr（平台目前以 Hoehn-Yahr 1～5 期示意）。</p>
+</li>
+<li>
+<p><strong>靜脈營養</strong>（5.2 <code>intake.totals</code>）：HIS「腸道靜脈營養」頁的熱量總計含六大類、其他、管灌與靜脈營養；平台目前不處理靜脈營養，其熱量不計入 5.2 <code>intake.totals</code>。請院方確認：靜脈營養個案若由平台產生訪視紀錄，熱量數字與 HIS 總計不一致是否可接受，或需另外處理。</p>
+</li>
+<li>
+<p><strong>衛教紀錄的護理人員審視</strong>（5.4）：我方理解衛教紀錄交給 HIS 後，護理人員審視與壓存檔在 HIS 內完成，平台不提供審核流程，平台狀態 <code>COMPLETED</code> 代表個管師已簽名確認。請院方確認是否如此；若 HIS 沒有這段機制，是否需要平台提供審核狀態（例如個管師送審、護理人員通過或退回）。</p>
+</li>
+</ol>
+<h3 id="sec-8-4">8.4 病人下載</h3>
+<ol start="14">
+<li><strong>QR 下載入口</strong>（PLT-04）：正式網域與路徑，採院方網頁程式轉呼叫或 APIM 轉接。有效期與紀錄保存期限同為 5 年，院方有不同要求再調整。病人下載前須輸入身分證字號核對（連續錯 5 次鎖定 30 分鐘，我方提案），請院方確認 HIS-01 能提供 <code>nationalId</code>；外籍人士、無身分證字號者（例如新生兒）的核對規則（居留證號、出生日期或其他）也請院方確認。</li>
+</ol>
+<hr>
+<p class="doc-end"><em>文件結束</em></p>
+
+</main>
+
+</div>
+</body>
+</html>

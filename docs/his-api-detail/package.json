@@ -1,0 +1,15 @@
+{
+  "name": "his-api-detail",
+  "private": true,
+  "description": "Build HIS API spec v2 markdown into the detailed PDF (index.html + headless Edge).",
+  "type": "commonjs",
+  "scripts": {
+    "build": "node build.js",
+    "render": "node render.js"
+  },
+  "dependencies": {
+    "markdown-it": "^15.0.3",
+    "pdf-lib": "^1.17.1",
+    "puppeteer-core": "^26.0.0"
+  }
+}

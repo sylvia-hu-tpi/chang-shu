@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="doc-version" content="{{VERSION}}">
+<meta name="doc-date" content="{{DATE}}">
+<title>{{TITLE}}</title>
+<!-- 本檔由 build.js 自動產生，請勿手改；改樣式請改 template/style.css，改內容請改 HIS介接API規格_v2.md 後重跑 build。 -->
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<section class="cover">
+  <div class="topbar"></div>
+  <h1 class="ttl x-added">{{TITLE}}</h1>
+  <div class="src-h1">{{SOURCE_H1}}</div>
+  <div class="annex x-added">{{ANNEX}}</div>
+  <div class="meta">{{FRONT_NOTE}}</div>
+  <div class="botbar"></div>
+</section>
+
+<nav class="toc x-added">
+  <h2 class="toc-h">目錄</h2>
+  <ol>
+{{TOC}}
+  </ol>
+</nav>
+
+<main class="doc">
+{{BODY}}
+</main>
+
+</div>
+</body>
+</html>

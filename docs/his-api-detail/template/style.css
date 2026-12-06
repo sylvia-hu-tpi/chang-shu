@@ -1,0 +1,137 @@
+/* HIS 介接 API 規格（詳細版）— A4 直式列印樣式
+   色彩與標籤沿用 docs/his-api-brief/index.html（簡明版） */
+@page { size: A4; margin: 16mm 14mm 18mm; }
+
+:root{
+  --navy:#1F3D62; --steel:#2C5D9B; --teal:#228B8B; --teal-ink:#1B6F6F; --purple:#7853A5; --orange:#D9822B;
+  --bg-blue:#EFF5FC; --bg-green:#ECF8EB; --bg-purple:#F6F1FB; --bg-orange:#FDF6ED; --bg-teal:#E9F6F6;
+  --line:#D5E2F1; --ink:#26323F; --muted:#5A6572; --zebra:#F5F8FC;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;
+  color:var(--ink); font-size:10pt; line-height:1.6;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+code,pre,.mono{font-family:Consolas,"Microsoft JhengHei","Noto Sans TC",monospace}
+@media screen{
+  body{background:#9AA4AE}
+  .sheet{max-width:182mm;margin:24px auto;background:#fff;padding:16mm 14mm;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+}
+
+/* ---------- 通用元件（同簡明版） ---------- */
+.chip{display:inline-block;padding:0 7px;border-radius:9px;font-size:8pt;line-height:15pt;color:#fff;font-weight:700;white-space:nowrap}
+.u-ipd{background:var(--steel)} .u-opd{background:var(--purple)} .u-ec{background:var(--teal-ink)} .u-all{background:#5F6A76}
+.q{font-weight:700;color:#A3460F}
+
+/* ---------- 封面 ---------- */
+.cover{height:258mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;break-after:page;padding:0 6mm}
+.cover .topbar{position:absolute;left:0;right:0;top:0;height:5mm;background:var(--navy);border-radius:2mm}
+.cover .botbar{position:absolute;left:0;right:0;bottom:0;height:3mm;background:var(--teal);border-radius:2mm}
+.cover .kicker{font-size:12pt;color:var(--teal-ink);font-weight:700;letter-spacing:1px;margin-bottom:6mm}
+.cover h1.ttl{font-size:28pt;line-height:1.3;color:var(--navy);margin:0 0 5mm;letter-spacing:1px}
+.cover .src-h1{font-size:12.5pt;color:var(--muted);font-weight:700;margin:0 0 9mm}
+.cover .vd{display:flex;gap:6mm;justify-content:center;margin-bottom:8mm}
+.cover .vd div{border:1.5px solid var(--steel);background:var(--bg-blue);border-radius:10px;padding:2mm 6mm;font-size:11pt}
+.cover .vd b{color:var(--navy);margin-right:3mm}
+.cover .annex{font-size:11pt;color:#fff;background:var(--teal-ink);border-radius:20px;padding:2mm 8mm;margin-bottom:10mm;font-weight:700}
+.cover .meta{background:var(--bg-green);border:1.5px solid var(--teal);border-radius:14px;padding:4mm 7mm;font-size:9.5pt;line-height:1.75;text-align:left;width:100%}
+.cover .meta blockquote{margin:0;padding:0;border:0;background:none}
+.cover .meta p{margin:0}
+
+/* ---------- 目錄 ---------- */
+.toc{break-after:page}
+.toc h2.toc-h{break-before:auto;margin-top:0}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li a{display:flex;align-items:baseline;gap:4px;color:var(--ink);text-decoration:none;line-height:1.55}
+.toc li a .t{flex:none;max-width:88%}
+.toc li a .dots{flex:1;border-bottom:1px dotted #9AA6B2;transform:translateY(-3px);min-width:8mm}
+.toc li a .pg{flex:none;width:2.6em;text-align:right;font-variant-numeric:tabular-nums;color:var(--steel);font-weight:700}
+.toc li.l2{margin-top:5px;font-weight:700;font-size:10.5pt}
+.toc li.l2 a{color:var(--navy)}
+.toc li.l3{padding-left:6mm;font-size:9.3pt}
+.toc li.l3.api .t .id{display:inline-block;min-width:4.6em;font-family:Consolas,monospace;font-weight:700;color:var(--steel)}
+.toc li.l3.api.plt .t .id{color:var(--teal-ink)}
+.toc code{background:none;padding:0;color:inherit}
+
+/* ---------- 章節標題 ---------- */
+h2{break-before:page;break-after:avoid;font-size:16pt;line-height:1.35;color:var(--navy);margin:0 0 4mm;padding-bottom:2mm;border-bottom:3px solid var(--teal)}
+h3{break-after:avoid;font-size:12pt;color:var(--steel);margin:6mm 0 2.5mm;padding-bottom:1mm;border-bottom:1px solid var(--line);line-height:1.4}
+/* 小標題（h4～h6 與「**請求**」這類粗體標籤段落）黏住後面的表格或段落 */
+h4,h5,h6{break-after:avoid;break-inside:avoid;color:var(--navy)}
+/* 引導段落＋表格／JSON（build.js 包裝）：短的整組不拆；長的讓引導段落與表格開頭（約表頭＋3 列）同頁 */
+div.keep{break-inside:avoid}
+div.keep-head > p.keep-lead{break-inside:avoid;padding-bottom:26mm;margin-bottom:-24.5mm}
+div.keep-head > p.keep-lead + table,div.keep-head > p.keep-lead + pre{position:relative;margin-top:0}
+p{margin:0 0 2.5mm;orphans:2;widows:2}
+p.lbl{break-after:avoid;margin:4mm 0 1.5mm;color:var(--navy)}
+p.lbl strong{font-weight:700}
+strong{color:#1A2F4C}
+ul,ol{margin:0 0 3mm;padding-left:6mm}
+li{margin:1mm 0}
+hr{display:none}
+a{color:var(--steel)}
+
+/* ---------- 單支 API ---------- */
+/* 只有 ## 章節換頁；API 不強制換頁，色帶標題與 method 膠囊黏在一起，避免標題落在頁尾 */
+section.api{break-before:auto;margin-top:8mm}
+section.api > p:first-of-type:has(code.mp){break-after:avoid}
+h3.api-h{break-after:avoid;display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin:0 0 4mm;padding:3mm 4mm;border:0;border-radius:10px;
+  background:linear-gradient(90deg,var(--navy),var(--steel));color:#fff;font-size:14pt;line-height:1.35}
+h3.api-h .id{background:#fff;color:var(--navy);font-family:Consolas,monospace;font-weight:700;font-size:11.5pt;border-radius:7px;padding:0 8px}
+h3.api-h .nm{font-weight:700}
+h3.api-h .sp{flex:1}
+h3.api-h .chips{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+h3.api-h .chip{border:1px solid rgba(255,255,255,.75)}
+h3.api-h .scope{display:inline-block;font-size:8pt;line-height:15pt;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.75);border-radius:9px;padding:0 7px;white-space:nowrap}
+section.api.plt h3.api-h{background:linear-gradient(90deg,#14504F,var(--teal-ink))}
+section.api.plt h3.api-h .id{color:var(--teal-ink)}
+
+/* method + path 膠囊 */
+code.mp{display:inline-flex;align-items:stretch;padding:0;border:1.5px solid var(--steel);border-radius:8px;background:#fff;overflow:hidden;font-size:9pt;vertical-align:baseline;color:var(--navy);white-space:normal}
+code.mp .m{background:var(--steel);color:#fff;font-weight:700;padding:0 6px}
+code.mp .p{padding:0 7px;overflow-wrap:anywhere}
+code.mp.mp-get{border-color:var(--teal-ink)} code.mp.mp-get .m{background:var(--teal-ink)}
+section.api > p:first-of-type code.mp, section.api p.lead code.mp{font-size:10.5pt;border-radius:9px}
+section.api > p:first-of-type code.mp .m, section.api > p:first-of-type code.mp .p{padding-top:1px;padding-bottom:1px}
+
+/* ---------- inline code ---------- */
+code{font-size:.9em;background:#EEF3F9;color:#1F3D62;border-radius:4px;padding:0 3px;overflow-wrap:anywhere}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;margin:1.5mm 0 4mm;font-size:8.8pt;line-height:1.5}
+thead{display:table-header-group}
+tr,th,td{break-inside:avoid}
+th{background:var(--navy);color:#fff;text-align:left;font-weight:700;padding:1.6mm 2mm;border:1px solid var(--navy);vertical-align:bottom}
+th code{background:rgba(255,255,255,.16);color:#fff}
+td{padding:1.4mm 2mm;border:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+td code,th code{overflow-wrap:anywhere;word-break:normal}
+th.c-req,td.c-req{width:3.6em;white-space:nowrap;text-align:center}
+th.c-type,td.c-type{width:8.5em}
+th.c-key{width:24%}
+/* 欄位名稱欄：code 不在字中間斷行，欄寬依最長的欄位名稱自動放寬 */
+td.c-key code,th.c-key code{overflow-wrap:normal;word-break:keep-all;white-space:nowrap}
+/* 短值欄（範圍、誰開發、章節）：不拆字 */
+th.c-short,td.c-short{white-space:nowrap;width:1%}
+th.c-http,td.c-http{width:5.2em;white-space:nowrap}
+th.c-id,td.c-id{width:5.6em;white-space:nowrap}
+td.c-id{font-weight:700;color:var(--steel)}
+
+/* ---------- JSON 程式碼區塊 ---------- */
+pre{margin:1.5mm 0 4mm;padding:2.5mm 3.5mm;background:#F5F8FB;border:1px solid var(--line);border-radius:8px;break-inside:auto;orphans:3;widows:3;
+  font-size:8pt;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow:visible}
+pre code{background:none;padding:0;color:#1E2B38;font-size:inherit;white-space:inherit}
+
+/* ---------- 引言：提示卡 ---------- */
+blockquote.note{margin:2mm 0 4mm;padding:2.5mm 4mm;background:var(--bg-blue);border:1px solid #BCD0E8;border-radius:10px;break-inside:avoid}
+blockquote.note.long{break-inside:auto;orphans:3;widows:3}
+blockquote.note::before{content:"提示";display:inline-block;margin-bottom:1.5mm;padding:0 7px;border-radius:9px;background:var(--steel);color:#fff;font-size:8pt;line-height:15pt;font-weight:700}
+blockquote.note p:last-child,blockquote.note ol:last-child,blockquote.note ul:last-child{margin-bottom:0}
+blockquote.note.ask{background:var(--bg-orange);border-color:#E9B57E}
+blockquote.note.ask::before{content:"❓ 待確認";background:#A3460F}
+blockquote.note.ask strong{color:#8A4A0E}
+
+/* 文末 */
+.doc-end{text-align:center;color:var(--muted)}
