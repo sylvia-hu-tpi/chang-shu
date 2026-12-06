@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+:root{
+  --navy:#1F3D62; --steel:#2C5D9B; --teal:#228B8B; --purple:#7853A5; --orange:#D9822B;
+  --bg-blue:#EFF5FC; --bg-green:#ECF8EB; --bg-purple:#F6F1FB; --bg-orange:#FDF6ED; --bg-teal:#E9F6F6; --teal-ink:#1B6F6F;
+  --line:#D5E2F1; --ink:#26323F; --muted:#5A6572;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Microsoft JhengHei","微軟正黑體","Noto Sans TC","PingFang TC",sans-serif;
+  color:var(--ink); font-size:14px; line-height:1.5;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  counter-reset:pg;
+}
+code,.mono{font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+@media screen{
+  body{background:#9AA4AE}
+  .slide{margin:24px auto;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+}
+.slide{
+  width:1280px;height:720px;overflow:hidden;position:relative;background:#fff;
+  padding:20px 50px 0;break-after:page;page-break-after:always;counter-increment:pg;
+}
+.slide:last-child{break-after:auto;page-break-after:auto}
+
+/* 標題 */
+.ttl{display:flex;align-items:baseline;gap:16px;margin:0;padding-bottom:8px;border-bottom:4px solid var(--teal)}
+.ttl h2{margin:0;font-size:25px;line-height:1.3;color:var(--navy);font-weight:700;white-space:nowrap}
+.ttl .sub{font-size:13.5px;color:var(--muted)}
+.foot{position:absolute;left:50px;right:50px;bottom:10px;display:flex;justify-content:space-between;font-size:12px;color:#5A6572}
+.foot .pg::after{content:counter(pg)}
+
+/* 通用元件 */
+.chip{display:inline-block;padding:0 7px;border-radius:9px;font-size:12px;line-height:18px;color:#fff;font-weight:700;margin-right:3px;white-space:nowrap}
+.u-ipd{background:var(--steel)} .u-opd{background:var(--purple)} .u-ec{background:var(--teal-ink)} .u-all{background:#5F6A76}
+.q{font-weight:700;color:#A3460F;white-space:nowrap}
+.ask{color:#B4541A;font-weight:700}
+.note{font-size:12px;color:var(--muted)}
+
+/* 封面 */
+.cover{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 80px}
+.cover h1{font-size:42px;color:var(--navy);margin:0 0 14px;letter-spacing:1px}
+.cover .h1b{font-size:32px;color:var(--teal-ink);font-weight:700;margin-bottom:18px}
+.cover .lead{font-size:18px;color:var(--muted);margin-bottom:34px}
+.cover .meta{background:var(--bg-green);border:1.5px solid var(--teal);border-radius:16px;padding:16px 34px;font-size:15px;line-height:1.9;text-align:left}
+.cover .meta b{color:var(--navy);display:inline-block;width:84px}
+.cover .bar{position:absolute;left:0;right:0;bottom:0;height:12px;background:var(--navy)}
+
+/* 卡片 */
+.card{border-radius:16px;border:1.5px solid var(--steel);background:var(--bg-blue);padding:12px 18px;box-shadow:0 2px 4px rgba(31,61,98,.10)}
+.card h3{margin:0 0 6px;font-size:16px;color:var(--steel)}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:2px 0;font-size:13px}
+.c-green{border-color:var(--teal);background:var(--bg-green)} .c-green h3{color:var(--teal-ink)}
+.c-purple{border-color:var(--purple);background:var(--bg-purple)} .c-purple h3{color:var(--purple)}
+.c-orange{border-color:var(--orange);background:var(--bg-orange)} .c-orange h3{color:#9A520F}
+.c-gray{border-color:#9AA6B2;background:#F5F7F9} .c-gray h3{color:#4A5562}
+
+/* 文件說明 */
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:16px}
+.intro .card{padding:11px 18px}
+.intro .card p{margin:0;font-size:13.5px}
+.legend{display:grid;grid-template-columns:150px 1fr;gap:3px 10px;font-size:12.5px}
+.legend dt{font-weight:700;color:var(--navy)}
+.legend dd{margin:0}
+
+/* 架構總覽 */
+.arch{display:grid;grid-template-columns:230px 1fr 250px;gap:0 14px;margin-top:16px;align-items:stretch}
+.sys{border-radius:16px;padding:14px 16px;color:#fff;display:flex;flex-direction:column;justify-content:center}
+.sys h3{margin:0 0 6px;font-size:19px}
+.sys p{margin:3px 0;font-size:12.5px;line-height:1.5}
+.sys-his{background:var(--navy)}
+.sys-plt{background:var(--teal-ink)}
+.lanes{display:flex;flex-direction:column;gap:12px}
+.lane{border-radius:14px;padding:9px 14px 10px;border:1.5px solid}
+.lane-q{background:var(--bg-blue);border-color:var(--steel)}
+.lane-p{background:var(--bg-green);border-color:var(--teal)}
+.lane .lt{font-weight:700;font-size:14.5px;display:flex;justify-content:space-between}
+.lane-q .lt{color:var(--steel)} .lane-p .lt{color:var(--teal-ink)}
+.lane .lt span{font-weight:400;font-size:12px;color:var(--muted)}
+.arrow{position:relative;height:4px;margin:9px 16px 9px 16px}
+.arrow-l{background:var(--steel)}
+.arrow-l::before{content:"";position:absolute;left:-14px;top:-7px;border-top:9px solid transparent;border-bottom:9px solid transparent;border-right:15px solid var(--steel)}
+.arrow-r{background:var(--teal)}
+.arrow-r::after{content:"";position:absolute;right:-14px;top:-7px;border-top:9px solid transparent;border-bottom:9px solid transparent;border-left:15px solid var(--teal)}
+.grp{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.grp div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12px;line-height:1.35}
+.grp b{display:block;font-size:12.5px;color:var(--navy)}
+.grp .m{color:var(--muted);font-family:Consolas,monospace;font-size:12px}
+.pat{margin-top:12px;display:flex;align-items:center;gap:8px;font-size:12.5px;justify-content:flex-end}
+.pat .box{border:1.5px dashed var(--purple);background:var(--bg-purple);border-radius:10px;padding:4px 10px;color:#4B3470}
+.pat .to{color:var(--purple);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:8px}
+.step{background:#F7FAFD;border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:12.5px;line-height:1.5;position:relative}
+.step .n{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;text-align:center;font-size:12px;line-height:20px;font-weight:700;margin-right:5px}
+.step .sapi{display:block;margin-top:4px;font-family:Consolas,monospace;font-size:12px;color:var(--steel);font-weight:700}
+.sect-h{font-size:15px;font-weight:700;color:var(--navy);margin-top:14px}
+
+/* 共通約定 */
+.conv{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.conv .card{height:278px;padding:12px 15px}
+.conv .card li{font-size:12.8px;line-height:1.5;margin:3px 0}
+
+/* 總覽表 */
+table.ov{width:100%;border-collapse:separate;border-spacing:0 3px;margin-top:10px;table-layout:fixed}
+table.ov th{background:var(--steel);color:#fff;font-size:13px;font-weight:700;padding:6px 8px;text-align:left}
+table.ov th:first-child{border-radius:10px 0 0 10px} table.ov th:last-child{border-radius:0 10px 10px 0}
+table.ov td{background:var(--bg-blue);font-size:12.8px;padding:0 8px;height:29px;line-height:1.25;border-top:1px solid #E1EAF4;border-bottom:1px solid #E1EAF4;white-space:nowrap;overflow:hidden}
+table.ov td:first-child{border-radius:10px 0 0 10px;font-weight:700;color:var(--steel);font-size:13.5px}
+table.ov td:last-child{border-radius:0 10px 10px 0}
+table.ov td.wrap{white-space:normal;font-size:12px;line-height:1.15}
+table.ov td.sc{color:var(--muted);font-size:12px}
+table.ov td.na{color:#5A6572;font-style:italic}
+table.ov tr.new td{background:#F4F8F4}
+.ovnote{margin-top:6px;border:1.5px solid var(--steel);border-radius:12px;padding:5px 14px;font-size:12px;color:#55606C;text-align:center}
+
+/* 單支 API 帶狀區塊 */
+.apis{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.api{display:flex;flex-direction:column;height:296px;border-radius:16px;border:1.5px solid var(--line);background:#FAFCFE;overflow:hidden;box-shadow:0 2px 4px rgba(31,61,98,.08)}
+.ah{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--bg-blue);border-bottom:1px solid var(--line)}
+.ah .id{background:var(--steel);color:#fff;font-weight:700;font-size:14px;border-radius:8px;padding:1px 10px}
+.ah .nm{margin:0;font-weight:700;font-size:17px;line-height:1.3;color:var(--navy);white-space:nowrap}
+.ah .path{font-family:Consolas,monospace;font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:0 8px;color:var(--steel);white-space:nowrap}
+.ah .scope{font-size:12px;color:var(--muted);white-space:nowrap}
+.ah .sp{flex:1}
+.ah .v4{font-size:12px;color:var(--muted);white-space:nowrap}
+.ah .v4 b{color:var(--navy)}
+.ab{display:grid;grid-template-columns:600px 1fr;gap:18px;padding:10px 14px 10px;flex:1;min-height:0}
+dl.facts{margin:0;display:grid;grid-template-columns:72px 1fr;gap:5px 10px;align-content:start}
+dl.facts dt{font-weight:700;color:var(--steel);font-size:12.5px;line-height:1.45;white-space:nowrap}
+dl.facts dd{margin:0;font-size:12.5px;line-height:1.45}
+dl.facts dt.src{color:var(--teal-ink)}
+dl.facts dd.src{color:#41505E}
+figure{margin:0;display:flex;flex-direction:column;min-width:0}
+.shot{height:190px;border-radius:10px;background:#EEF2F6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;padding:2px}
+.shot.row{flex-direction:row;gap:8px}
+figcaption{margin-top:5px;font-size:12px;line-height:1.4;color:#56616D}
+figcaption b{color:var(--navy)}
+figcaption .alt{color:#A3460F}
+.crop{position:relative;overflow:hidden;border-radius:6px;border:1px solid #D9E1EA;background:#fff;flex:none}
+.crop img{display:block;max-width:none;
+  width:calc(var(--sw) / var(--w) * 100%);
+  margin-left:calc(var(--x) / var(--w) * -100%);
+  margin-top:calc(var(--y) / var(--w) * -100%)}
+.why{height:100%;border-radius:12px;border:1.5px solid var(--orange);background:var(--bg-orange);padding:10px 16px}
+.why h4{margin:0 0 6px;font-size:14.5px;color:#9A520F}
+.why ul{margin:0;padding-left:18px}
+.why li{font-size:12.5px;line-height:1.5;margin:3px 0}
+.why .nos{margin-top:8px;font-size:12px;color:var(--muted)}
+
+/* PLT */
+.flow{height:100%;border-radius:12px;border:1.5px solid var(--teal);background:var(--bg-teal);padding:9px 14px}
+.flow h4{margin:0 0 6px;font-size:14px;color:var(--teal-ink)}
+.flow ol{margin:0;padding-left:20px}
+.flow li{font-size:12.3px;line-height:1.45;margin:2px 0}
+.states{display:flex;align-items:stretch;gap:6px;margin:4px 0 6px}
+.st{flex:1;border-radius:9px;padding:4px 7px;font-size:12px;line-height:1.35;background:#fff;border:1px solid var(--line)}
+.st b{display:block;font-size:12.5px;color:var(--navy)}
+.st code{font-size:12px;color:var(--muted)}
+.st-arrow{align-self:center;color:var(--teal-ink);font-weight:700}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0 8px}
+.chain span{background:#fff;border:1px solid var(--line);border-radius:7px;padding:1px 7px;font-size:12px}
+.chain i{font-style:normal;color:var(--teal-ink);font-weight:700}
+
+/* 待確認 */
+.todo{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:14px}
+.todo .card{padding:10px 16px}
+.todo ol{margin:0;padding-left:0;list-style:none}
+.todo li{font-size:12.6px;line-height:1.48;margin:0 0 5px;padding-left:34px;position:relative}
+.todo li .no{position:absolute;left:0;top:0;font-weight:700;color:#A3460F;white-space:nowrap}
+.todo li b{color:var(--navy)}
+.todo ul{margin:0;padding-left:18px}
+.todo ul li{padding-left:0;margin:0 0 6px}
+
+/* 附錄 */
+.appx{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
+table.map{width:100%;border-collapse:separate;border-spacing:0 3px;table-layout:fixed}
+table.map th{background:var(--steel);color:#fff;font-size:12.5px;padding:5px 8px;text-align:left}
+table.map th:first-child{border-radius:9px 0 0 9px} table.map th:last-child{border-radius:0 9px 9px 0}
+table.map td{background:var(--bg-blue);font-size:12.3px;padding:0 8px;height:30px;line-height:1.25}
+table.map td:first-child{border-radius:9px 0 0 9px;font-weight:700;color:var(--steel)}
+table.map td:last-child{border-radius:0 9px 9px 0}
+table.map td.d{font-size:12px;color:#55606C}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. 封面 ============ -->
+<section class="slide cover">
+  <h1>彰秀智慧衛教與營養照護平台</h1>
+  <div class="h1b">HIS 介接 API 規格（簡明版）</div>
+  <div class="lead">院方提供的查詢 API　＋　平台提供給 HIS 呼叫的 API</div>
+  <div class="meta">
+    <div><b>讀者</b>彰化秀傳紀念醫院 資訊室、專案 PM</div>
+    <div><b>版本</b>簡明版（2026-12-06）</div>
+    <div><b>依據</b>《HIS 介接 API 規格（v2 草案，2026-12-03）》，另附於附件</div>
+    <div><b>撰寫</b>昕力資訊</div>
+  </div>
+  <div class="bar"></div>
+</section>
+
+<!-- ============ 2. 文件說明 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>文件說明</h2><span class="sub">這份文件在講什麼、怎麼讀</span></div>
+  <div class="intro">
+    <div class="card">
+      <h3>用途</h3>
+      <p>說明平台要完整運作，需要院方從 HIS 提供<b>哪幾類資料、包成哪幾支查詢 API</b>，以及平台開出<b>哪幾支 API 讓 HIS 主動呼叫</b>。每支只寫到資料大類與代表欄位，方便資訊室評估開發範圍。</p>
+    </div>
+    <div class="card c-green">
+      <h3>兩大類 API</h3>
+      <p><b>第一類　院方提供的查詢 API（平台 → HIS）</b>：16 支，院方開發。<br>
+         <b>第二類　平台提供的 API（HIS → 平台）</b>：4 支，昕力開發。平台不直接寫入 HIS，由 HIS 主動取回結果。</p>
+    </div>
+    <div class="card c-purple">
+      <h3>與詳細規格（附件）的關係</h3>
+      <p>本文件是摘要。逐欄定義、代碼表、請求與回應範例，請見附件《HIS 介接 API 規格（v2 草案）》（下稱「詳細規格」）。<b>兩者不一致時，以詳細規格為準。</b></p>
+    </div>
+    <div class="card c-orange">
+      <h3>API 只是範例，可依院方規則調整</h3>
+      <p>依 1124 會議紀錄 p.2：API 名稱、路徑、欄位，以及拆分或合併方式，是啟動討論用的範例，可依院方既有規則調整，尚非定版。院方若已有既有介面規則，以院方為準，由我方轉換。</p>
+    </div>
+    <div class="card c-gray" style="grid-column:1 / span 2">
+      <h3>圖例與簡稱</h3>
+      <dl class="legend">
+        <dt><span class="q">❓</span> 需院方拍板</dt><dd>會影響範圍、設計或資料能否取得的事項，需要院方決定；編號對應第 17 頁「待院方確認事項」（例：<span class="q">❓3</span>）。</dd>
+        <dt>請院方提供</dt><dd>不需討論、直接提供即可的資料或資訊，不加 ❓。</dd>
+        <dt>使用情境</dt><dd><span class="chip u-ipd">住院</span>營養住院　<span class="chip u-opd">門診</span>營養門診　<span class="chip u-ec">衛教</span>衛教中心　<span class="chip u-all">共用</span>代碼與主檔（顏色沿用 v4 簡報的分組色）</dd>
+        <dt>範圍</dt><dd>病人＝必帶病歷號；就診＝必帶病歷號＋就診序號（HIS-09 門診例外）；主檔＝不需病人識別。</dd>
+        <dt>出處簡稱</dt><dd><b>v4</b>＝2026-11-24 需求架構簡報 v4（例「v4 IPD-03 p.25」＝該簡報的 API 編號與頁碼）；<b>1116 流程</b>＝11/16《營養師訪視病人流程》（括號內為 HIS 畫面代號）；<b>1124 會議紀錄</b>＝2026-11-24 會議紀錄。</dd>
+        <dt>demo 畫面</dt><dd>平台示範版的畫面截圖，紅框為該 API 資料呈現的位置；畫面資料皆為虛構。</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 3. 架構總覽 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>架構總覽：兩個方向</h2><span class="sub">平台向 HIS 查資料；使用者完成後，HIS 向平台取回結果</span></div>
+  <div class="arch">
+    <div class="sys sys-his">
+      <h3>院方 HIS</h3>
+      <p>護理資訊、LIS、伙食作業、個管系統等院內系統</p>
+      <p style="margin-top:10px">・開發第一類查詢 API（16 支）</p>
+      <p>・按鍵開啟平台、取回紀錄、保存文件網址</p>
+    </div>
+    <div class="lanes">
+      <div class="lane lane-q">
+        <div class="lt">① 第一類：院方提供的查詢 API（平台 → HIS）<span>院方開發・16 支・只查詢不寫入</span></div>
+        <div class="arrow arrow-l"></div>
+        <div class="grp">
+          <div><b>病人與就診</b><span class="m">HIS-01、02</span></div>
+          <div><b>量測與檢驗</b><span class="m">HIS-03、04、05</span></div>
+          <div><b>診斷、病史與病摘</b><span class="m">HIS-06、07、11</span></div>
+          <div><b>用藥、醫令與供餐</b><span class="m">HIS-08、09、10、16</span></div>
+          <div><b>代碼與主檔</b><span class="m">HIS-12、13</span></div>
+          <div><b>上線前的既有紀錄</b><span class="m">HIS-14、15</span></div>
+        </div>
+      </div>
+      <div class="lane lane-p">
+        <div class="lt">② 第二類：平台提供的 API（HIS → 平台）<span>昕力開發・4 支</span></div>
+        <div class="arrow arrow-r"></div>
+        <div class="grp">
+          <div><b>開啟平台</b><span class="m">PLT-01</span></div>
+          <div><b>取回紀錄</b><span class="m">PLT-02</span></div>
+          <div><b>文件（PDF）檢視網址</b><span class="m">PLT-03</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sys sys-plt">
+      <h3>衛教與營養照護平台</h3>
+      <p>昕力開發，部署於院內 AI 伺服器</p>
+      <p style="margin-top:10px">・AI 判讀與生成、紀錄與歷史查詢</p>
+      <p>・紀錄保存 5 年；PDF 於點擊時即時組成，不另存檔</p>
+    </div>
+  </div>
+  <div class="pat">
+    <span class="box">病人手機掃描衛教單 QR Code</span><span class="to">→</span>
+    <span class="box">院方對外入口（反向代理／WAF → APIM 或院方網頁程式）</span><span class="to">→</span>
+    <span class="box"><b>PLT-04</b> 病人下載文件</span>
+    <span class="note">平台入口不直接對外開放</span>
+  </div>
+  <div class="sect-h">典型流程：住院營養師訪視</div>
+  <div class="steps">
+    <div class="step"><span class="n">1</span>營養師在 HIS 選定病人，按鍵開啟平台，帶入病歷號與住院序號<span class="sapi">PLT-01</span></div>
+    <div class="step"><span class="n">2</span>平台查詢病人、診斷、醫囑、用藥、護理紀錄、檢驗等資料<span class="sapi">HIS-01～16</span></div>
+    <div class="step"><span class="n">3</span>AI 產生訪視紀錄初稿，營養師依實際訪視補充，再產生衛教單張<span class="sapi">（平台內部）</span></div>
+    <div class="step"><span class="n">4</span>HIS 取回結果：訪視紀錄確認後先取回備註欄文字；單張審視完成後才有單張網址<span class="sapi">PLT-02</span></div>
+    <div class="step"><span class="n">5</span>院方把網址存入 HIS；日後使用者點擊，平台即時產生 PDF 顯示<span class="sapi">PLT-03</span></div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 4. 共通約定 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>共通約定</h2><span class="sub">適用所有 API；細節見詳細規格第 2 章</span></div>
+  <div class="conv">
+    <div class="card">
+      <h3>傳輸與格式</h3>
+      <ul>
+        <li>HTTPS，僅限院內網路或 VPN，不對外網開放</li>
+        <li>JSON、UTF-8</li>
+        <li>基底路徑 <code>/api/v1</code>；欄位只增不改，破壞性變更才升版</li>
+        <li>欄位名稱為英文；院方已有命名規則時以院方為準</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>查詢方式</h3>
+      <ul>
+        <li>院方查詢 API 一律 <code>POST /{資源}/query</code></li>
+        <li>病歷號、就診序號、期間都放在 JSON 本文，<b>網址不含病人識別</b></li>
+        <li>只查詢、不改 HIS 資料，可重複呼叫</li>
+      </ul>
+    </div>
+    <div class="card c-green">
+      <h3>病人識別鍵</h3>
+      <ul>
+        <li><code>patientId</code> 病歷號：字串，保留前導零</li>
+        <li><code>encounterId</code> 就診序號：住院序號或門診就醫序號 <span class="q">❓3</span></li>
+        <li>住院序號由 HIS 開啟平台時帶入；未帶時，平台以 HIS-02 查詢</li>
+      </ul>
+    </div>
+    <div class="card c-purple">
+      <h3>查詢範圍</h3>
+      <ul>
+        <li><b>病人範圍</b>：必帶病歷號；就診序號、期間為選填篩選</li>
+        <li><b>就診範圍</b>：必帶病歷號＋就診序號；HIS-09 門診可改帶看診日期</li>
+        <li><b>主檔</b>：代碼表、檢驗項目，不需病人識別</li>
+      </ul>
+    </div>
+    <div class="card c-orange">
+      <h3>認證與稽核</h3>
+      <ul>
+        <li><code>Authorization: Bearer</code> token，由院方簽發；簽發機制依院方既有做法 <span class="q">❓1</span></li>
+        <li>平台每次帶操作者員工代號（來自 SSO）與請求代碼，供院方記錄與對帳</li>
+        <li>院方 API 依 token 角色限制可查詢範圍</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>日期與數值</h3>
+      <ul>
+        <li>日期 <code>YYYY-MM-DD</code>（西元；民國曆由院方轉換）</li>
+        <li>日期時間 ISO 8601，含時區 <code>+08:00</code></li>
+        <li>期間 <code>from</code>／<code>to</code> 含起迄兩日</li>
+        <li>沒有資料給 <code>null</code>，不省略欄位；檢驗值同時給原字串與數值</li>
+      </ul>
+    </div>
+    <div class="card c-green">
+      <h3>成功回應與效能</h3>
+      <ul>
+        <li>HTTP 200，本文為資料陣列加查詢資訊</li>
+        <li>查詢成功但沒有資料：200 加空陣列</li>
+        <li>檢驗、護理紀錄資料量大時可分頁</li>
+        <li>單次查詢建議 5 秒內回應</li>
+      </ul>
+    </div>
+    <div class="card c-gray">
+      <h3>錯誤格式</h3>
+      <ul>
+        <li><code>application/problem+json</code>（RFC 9457），含錯誤代碼、說明、請求代碼</li>
+        <li>400 參數錯誤、401 未認證、403 無權限、404 病歷號或就診序號不存在、503 HIS 暫時無法服務</li>
+        <li>有此病人但沒有資料是 200 空陣列，不是 404</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 5. 第一類 總覽 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>第一類　院方提供的查詢 API（平台 → HIS）</h2><span class="sub">16 支，院方開發；依 HIS 既有資料資源劃分，多數由住院、門診、衛教中心共用</span></div>
+  <table class="ov">
+    <colgroup><col style="width:78px"><col style="width:178px"><col style="width:52px"><col style="width:352px"><col style="width:176px"><col style="width:180px"><col style="width:164px"></colgroup>
+    <thead><tr><th>編號</th><th>名稱</th><th>範圍</th><th>資料大類・代表內容</th><th>使用情境</th><th>demo 畫面</th><th>v4 對應</th></tr></thead>
+    <tbody>
+      <tr><td>HIS-01</td><td>病人基本資料</td><td class="sc">病人</td><td>姓名、性別、出生日期、年齡、身分證字號（僅供核對）</td><td><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span></td><td>病人資訊卡</td><td class="wrap">OPD-01、EC-01</td></tr>
+      <tr><td>HIS-02</td><td>就診（住院／門診）</td><td class="sc">病人</td><td>就診序號、入院／看診時間、科別、醫師、病房床號</td><td><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span></td><td>照護名單、門診頁首</td><td class="wrap">IPD-01、OPD-02</td></tr>
+      <tr><td>HIS-03</td><td>身體量測</td><td class="sc">病人</td><td>身高、體重、血壓（含住院期間每日體重）</td><td><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span></td><td>身高體重欄</td><td class="wrap">IPD-01、IPD-07、OPD-02、EC-01</td></tr>
+      <tr><td>HIS-04</td><td>護理觀察</td><td class="sc">就診</td><td>每日攝入量、排出量、尿量、排便、指尖血糖</td><td><span class="chip u-ipd">住院</span></td><td>護理紀錄區（示意）</td><td class="wrap">IPD-07</td></tr>
+      <tr><td>HIS-05</td><td>檢驗結果</td><td class="sc">病人</td><td>檢驗值與歷次趨勢、單位、參考範圍、偏高偏低</td><td><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span></td><td>檢驗數值、趨勢圖</td><td class="wrap">IPD-10、EC-02</td></tr>
+      <tr><td>HIS-06</td><td>診斷</td><td class="sc">病人</td><td>入院診斷、Problem List、門診主診斷、共病、ICD 碼</td><td><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span></td><td>病人診斷</td><td class="wrap">IPD-02、OPD-03</td></tr>
+      <tr><td>HIS-07</td><td>疾病史、手術史、過敏史</td><td class="sc">病人</td><td>系統性疾病史、手術史、過敏史及其狀態</td><td><span class="chip u-ipd">住院</span></td><td class="na">尚無畫面</td><td class="wrap">IPD-03</td></tr>
+      <tr><td>HIS-08</td><td>住院用藥</td><td class="sc">病人</td><td>藥品識別、用法、DC 狀態、藥理分類（含已 DC）</td><td><span class="chip u-ipd">住院</span></td><td>病人診斷區用藥欄</td><td class="wrap">IPD-06</td></tr>
+      <tr><td>HIS-09</td><td>醫令</td><td class="sc">就診</td><td>飲食醫囑、管灌處置、營養相關醫令（LDM）</td><td><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span></td><td>飲食醫囑、LDM 欄</td><td class="wrap">IPD-04、OPD-03</td></tr>
+      <tr><td>HIS-10</td><td>伙食作業</td><td class="sc">就診</td><td>飲食種類、飲食限制、NG、設定熱量與蛋白質、加鹽量</td><td><span class="chip u-ipd">住院</span></td><td class="na">尚無畫面</td><td class="wrap">IPD-05</td></tr>
+      <tr><td>HIS-11</td><td>文字型護理與病摘紀錄</td><td class="sc">就診</td><td>入院病摘、轉入護理摘要、DART 護理紀錄原文</td><td><span class="chip u-ipd">住院</span></td><td>入院病摘</td><td class="wrap">IPD-02、IPD-08、IPD-09</td></tr>
+      <tr class="new"><td>HIS-12</td><td>代碼表</td><td class="sc">主檔</td><td>飲食種類、飲食限制、醫令、門診別、藥理分類、衛教項目</td><td><span class="chip u-all">共用</span></td><td>門診種類選單</td><td class="wrap">（新增）</td></tr>
+      <tr class="new"><td>HIS-13</td><td>檢驗項目主檔</td><td class="sc">主檔</td><td>檢驗代碼、名稱、單位、參考範圍（依性別、年齡）</td><td><span class="chip u-all">共用</span></td><td>趨勢圖參考線</td><td class="wrap">EC-03（Mapping 頁）</td></tr>
+      <tr class="new"><td>HIS-14</td><td>既有衛教紀錄</td><td class="sc">病人</td><td>前次衛教項目、認知評估、下次需加強、備註</td><td><span class="chip u-ec">衛教</span></td><td>歷史紀錄明細</td><td class="wrap">（新增）</td></tr>
+      <tr class="new"><td>HIS-15</td><td>既有營養紀錄</td><td class="sc">病人</td><td>前次營養評估單與訪視紀錄、建議攝取量、營養診斷</td><td><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span></td><td>歷史紀錄清單</td><td class="wrap">（新增）</td></tr>
+      <tr><td>HIS-16</td><td>門診用藥</td><td class="sc">病人</td><td>該次門診處方：藥品識別、用法（劑量、途徑、頻次）、藥理分類</td><td><span class="chip u-opd">門診</span></td><td>最近一筆門診用藥</td><td class="wrap">OPD-04</td></tr>
+    </tbody>
+  </table>
+  <div class="ovnote">綠底列為 v4 沒有、本規格新增的資料類別（代碼與主檔、上線前既有紀錄）｜ 營養部的食物代換表、營養品、熱量係數等參考資料由平台自行維護，不需院方開 API（1124 會議紀錄 p.2）</div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 6. HIS-01、HIS-02 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>病人與就診</h2><span class="sub">HIS-01、HIS-02</span></div>
+  <div class="apis">
+    <div class="api">
+      <div class="ah"><span class="id">HIS-01</span><h3 class="nm">病人基本資料</h3><span class="path">POST /patients/query</span><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span><span class="sp"></span><span class="v4">v4：<b>OPD-01、EC-01</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>確認「這位是誰」；病人掃 QR Code 下載衛教單前，核對身分證字號。</dd>
+          <dt>呼叫時機</dt><dd>開啟平台、選定病人時；病人下載文件時（PLT-04 核對身分）。</dd>
+          <dt>查詢條件</dt><dd>病歷號（唯一輸入）。</dd>
+          <dt>回傳資料</dt><dd>姓名、性別、出生日期、年齡、身分證字號 <span class="q">❓4</span>（僅供核對，平台不保存、不顯示）。不需地址、電話。</dd>
+          <dt class="src">出處</dt><dd class="src">v4 OPD-01（p.35）、EC-01（p.41）；身分證字號為配合病人下載核對（PLT-04）新增。</dd>
+        </dl>
+        <figure>
+          <div class="shot">
+            <div class="crop" style="--sw:886;--x:40;--y:1120;--w:806;width:510px;height:152px"><img src="screens/HIS-01_patient_card_zoom.png" alt="demo 病人資訊卡"></div>
+          </div>
+          <figcaption><b>demo 畫面：住院頁左欄「病人資訊」卡</b>（姓名、性別、年齡、病歷號）。身分證字號只用於下載核對，畫面不顯示。</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="api">
+      <div class="ah"><span class="id">HIS-02</span><h3 class="nm">就診（住院／門診）</h3><span class="path">POST /encounters/query</span><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span><span class="sp"></span><span class="v4">v4：<b>IPD-01、OPD-02</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>取得「這一次住院或門診」的就診序號，以及科別、醫師、病房床號。</dd>
+          <dt>呼叫時機</dt><dd>開啟平台時未帶就診序號；或使用者直接在平台輸入病歷號後選擇就診。</dd>
+          <dt>查詢條件</dt><dd>病歷號；選填：住院／門診別、期間、住院中／已出院狀態。</dd>
+          <dt>回傳資料</dt><dd>就診序號 <span class="q">❓3</span>、住院或門診、入院／看診時間、科別、醫師；住院另含病房、床號、已住天數，門診另含門診別。</dd>
+          <dt class="src">出處</dt><dd class="src">v4 IPD-01（p.23）、OPD-02（p.36）；1124 會議紀錄 p.2（每次住院有對應住院號，可於開啟平台時帶入）。</dd>
+        </dl>
+        <figure>
+          <div class="shot">
+            <div class="crop" style="--sw:886;--x:80;--y:325;--w:730;width:400px;height:96px"><img src="screens/HIS-02_encounter_list_zoom.png" alt="demo 照護名單"></div>
+            <div class="crop" style="--sw:1590;--x:40;--y:40;--w:820;width:400px;height:73px"><img src="screens/HIS-02_encounter_opd_header_zoom.png" alt="demo 門診頁首"></div>
+          </div>
+          <figcaption><b>demo 畫面：住院「今日營養照護名單」</b>（入院日期、科別）與<b>門診頁首</b>（看診日期、醫師）。病房床號、住院天數尚未呈現。</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 7. HIS-03、HIS-04 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>量測與觀察</h2><span class="sub">HIS-03、HIS-04</span></div>
+  <div class="apis">
+    <div class="api">
+      <div class="ah"><span class="id">HIS-03</span><h3 class="nm">身體量測</h3><span class="path">POST /body-measurements/query</span><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span><span class="sp"></span><span class="v4">v4：<b>IPD-01、IPD-07、OPD-02、EC-01</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>營養評估與體位計算；住院追蹤每日體重，血壓供衛教中心個管。</dd>
+          <dt>呼叫時機</dt><dd>開啟住院訪視、門診訪視或衛教頁時；要看住院期間變化時加帶期間。</dd>
+          <dt>查詢條件</dt><dd>病歷號；選填：就診序號、量測項目、期間、每項只取最近一筆。</dd>
+          <dt>回傳資料</dt><dd>身高、體重、收縮壓、舒張壓的數值、單位、量測時間。BMI、理想體重由平台計算，不需院方提供。</dd>
+          <dt class="src">出處</dt><dd class="src">v4 IPD-01（p.23）、IPD-07（p.29）、OPD-02（p.36）、EC-01（p.41）；1116 流程 TPR 表格（NISQ1015）；血壓：v4 p.4、p.29、p.36，1124 會議紀錄 p.3。</dd>
+        </dl>
+        <figure>
+          <div class="shot">
+            <div class="crop" style="--sw:886;--x:40;--y:150;--w:806;width:500px;height:167px"><img src="screens/HIS-03_body_measure_zoom.png" alt="demo 身高體重"></div>
+          </div>
+          <figcaption><b>demo 畫面：病人資訊卡的身高、體重</b>（BMI 由平台計算）。住院每日體重的呈現尚未完成。</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="api">
+      <div class="ah"><span class="id">HIS-04</span><h3 class="nm">護理觀察</h3><span class="path">POST /nursing-observations/query</span><span class="scope">範圍：就診</span><span class="chip u-ipd">住院</span><span class="sp"></span><span class="v4">v4：<b>IPD-07</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>了解住院期間的進食與排泄狀況，供營養師訪視判讀。只需數值，不需要折線圖。</dd>
+          <dt>呼叫時機</dt><dd>住院營養師訪視、產生訪視紀錄初稿時。</dd>
+          <dt>查詢條件</dt><dd>病歷號＋就診序號＋期間（三者皆必填）。</dd>
+          <dt>回傳資料</dt><dd>每日攝入量、排出總量、尿量、排便次數（或排便量，擇一）、指尖血糖；每筆含紀錄時間、每日合計或單次。</dd>
+          <dt class="src">出處</dt><dd class="src">1116 流程 TPR 表格（NISQ1015）；v4 IPD-07（p.29）。體溫、脈搏、呼吸、SpO2 不在 1116 流程範圍，不列。</dd>
+        </dl>
+        <figure>
+          <div class="shot">
+            <div class="crop" style="--sw:1590;--x:60;--y:40;--w:1180;width:510px;height:143px"><img src="screens/HIS-04_nursing_alt_zoom.png" alt="demo 護理紀錄區塊"></div>
+          </div>
+          <figcaption><b>demo 畫面：住院頁「護理紀錄」區塊。</b><span class="alt">demo 以衛教中心紀錄示意此區塊位置，正式資料為護理觀察（攝入、排出、排便、指尖血糖）。</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 8. HIS-05、HIS-13 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>檢驗</h2><span class="sub">HIS-05、HIS-13</span></div>
+  <div class="apis">
+    <div class="api">
+      <div class="ah"><span class="id">HIS-05</span><h3 class="nm">檢驗結果</h3><span class="path">POST /lab-results/query</span><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span><span class="sp"></span><span class="v4">v4：<b>IPD-10、EC-02</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>顯示檢驗數值與歷次趨勢，依院內標準標示正常（黑）、偏低（藍）、偏高（紅）；供 AI 判讀。</dd>
+          <dt>呼叫時機</dt><dd>營養師或衛教師開啟平台挑選檢驗、AI 判讀與畫面顯示時。</dd>
+          <dt>查詢條件</dt><dd>病歷號＋採檢期間（平台預設往前 9 個月，可改更長）；選填：就診序號、限定項目。資料量大時可分頁。</dd>
+          <dt>回傳資料</dt><dd>檢驗項目（院方代碼、標準代碼、名稱）、結果（原字串與數值）、單位、參考範圍、偏高偏低旗標、採檢時間。請院方盡量逐筆提供參考範圍與旗標，無法時改由 HIS-13 提供。</dd>
+          <dt class="src">出處</dt><dd class="src">v4 IPD-10（p.32）、EC-02（p.42）；1124 會議紀錄 p.1（回溯九個月、新增 UA、正常值範圍由院方提供）；1116 流程（偏低藍、偏高紅）。</dd>
+        </dl>
+        <figure>
+          <div class="shot">
+            <div class="crop" style="--sw:1590;--x:60;--y:60;--w:1000;width:510px;height:153px"><img src="screens/HIS-05_lab_results_zoom.png" alt="demo 檢驗數值"></div>
+          </div>
+          <figcaption><b>demo 畫面：住院頁「檢驗數值」</b>（最近一筆數值與歷次趨勢圖）；門診頁「生化檢驗」也用同一支。demo 尚未依院內參考範圍標色。</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="api">
+      <div class="ah"><span class="id">HIS-13</span><h3 class="nm">檢驗項目主檔（含參考範圍）</h3><span class="path">POST /lab-items/query</span><span class="scope">範圍：主檔</span><span class="chip u-all">共用</span><span class="sp"></span><span class="v4">v4：<b>EC-03（檢驗項目 Mapping 頁）</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>以院內標準判定檢驗偏高、偏低；對照院方檢驗代碼與平台標準代碼，決定要抓哪些項目。</dd>
+          <dt>呼叫時機</dt><dd>平台決定檢驗項目、判定異常時。</dd>
+          <dt>查詢條件</dt><dd>選填：限定檢驗代碼；預設只回使用中的項目。</dd>
+          <dt>回傳資料</dt><dd>院方檢驗代碼、中英文名稱、對應的平台標準代碼、預設單位、參考範圍（可依性別、年齡不同）。</dd>
+          <dt class="src">出處</dt><dd class="src">v4 EC-03「建議檢驗項目 Mapping」（p.43）；1124 會議紀錄 p.1（正常值範圍由院方提供參考資料）。</dd>
+        </dl>
+        <figure>
+          <div class="shot">
+            <div class="crop" style="--sw:1522;--x:35;--y:35;--w:710;width:335px;height:184px"><img src="screens/HIS-13_lab_reference_lines_zoom.png" alt="demo 趨勢圖參考線"></div>
+          </div>
+          <figcaption><b>demo 畫面：檢驗趨勢圖的參考線。</b><span class="alt">demo 參考線為固定值，正式上線依院內參考範圍判定與標色。</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 9. HIS-06、HIS-07 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>診斷與病史</h2><span class="sub">HIS-06、HIS-07</span></div>
+  <div class="apis">
+    <div class="api">
+      <div class="ah"><span class="id">HIS-06</span><h3 class="nm">診斷</h3><span class="path">POST /diagnoses/query</span><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="sp"></span><span class="v4">v4：<b>IPD-02、OPD-03</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>讓 AI 掌握病情背景：入院診斷、Problem List、門診主診斷、共病。</dd>
+          <dt>呼叫時機</dt><dd>住院或門診訪視開始時。</dd>
+          <dt>查詢條件</dt><dd>病歷號；選填：就診序號、診斷類別、Active／Inactive。</dd>
+          <dt>回傳資料</dt><dd>診斷類別、ICD 碼、中英文名稱、Active／Inactive problem、是否主診斷、紀錄時間。</dd>
+          <dt class="src">出處</dt><dd class="src">1116 流程 入院病摘（IDRS1002）的 Active／Inactive problem；v4 IPD-02（p.24）、OPD-03（p.37）。</dd>
+        </dl>
+        <figure>
+          <div class="shot">
+            <div class="crop" style="--sw:1590;--x:40;--y:40;--w:1030;width:510px;height:116px"><img src="screens/HIS-06_diagnoses_zoom.png" alt="demo 病人診斷"></div>
+          </div>
+          <figcaption><b>demo 畫面：住院頁「病人診斷」</b>（主診斷、共病）。<span class="alt">demo 以衛教中心紀錄示意，尚無 ICD 碼與 Active／Inactive 分類。</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="api">
+      <div class="ah"><span class="id">HIS-07</span><h3 class="nm">疾病史、手術史、過敏史</h3><span class="path">POST /medical-histories/query</span><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="sp"></span><span class="v4">v4：<b>IPD-03</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>作為慢性病營養評估的依據。</dd>
+          <dt>呼叫時機</dt><dd>住院營養師訪視時。</dd>
+          <dt>查詢條件</dt><dd>病歷號；選填：就診序號。</dd>
+          <dt>回傳資料</dt><dd>類別（系統性疾病史／手術史／過敏史）、疾病、術式或過敏原的名稱與代碼、狀態（有／否認／用藥控制／未知）、手術日期。HIS 只有自由文字時，給原文即可。</dd>
+          <dt class="src">出處</dt><dd class="src">1116 流程 入院病摘 Past History；v4 IPD-03（p.25）。過敏史依 1116 流程要求新增。</dd>
+        </dl>
+        <div class="why">
+          <h4>出處／為何需要</h4>
+          <ul>
+            <li><b>出處</b>：1116 流程要求營養師參考入院病摘的 Past History；v4 IPD-03（p.25）已列「疾病史／手術史」，本規格依 1116 流程加入過敏史。</li>
+            <li><b>預計用途</b>：住院訪視紀錄初稿的病史背景；AI 判讀慢性病（例如糖尿病、慢性腎臟病）與手術史、過敏對飲食建議的影響。</li>
+            <li><b>格式彈性</b>：院方若只有病摘中的自由文字，每一類回傳一筆原文即可，由平台判讀。</li>
+          </ul>
+          <div class="nos">demo 畫面目前沒有呈現此類資料，故不附截圖。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 10. HIS-08、HIS-16 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>用藥：住院與門診</h2><span class="sub">HIS-08、HIS-16　依 v4，住院與門診用藥各開一支</span></div>
+  <div class="apis">
+    <div class="api">
+      <div class="ah"><span class="id">HIS-08</span><h3 class="nm">住院用藥</h3><span class="path">POST /medications/query</span><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="sp"></span><span class="v4">v4：<b>IPD-06</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>營養師判讀用藥影響，特別是胰島素、降血糖藥、升壓劑、類固醇、抗生素、利尿劑、軟便劑。</dd>
+          <dt>呼叫時機</dt><dd>住院營養師訪視前判讀。</dd>
+          <dt>查詢條件</dt><dd>病歷號；選填：就診序號（建議帶該次住院，不帶則回最近一次住院的用藥）、狀態（不填回全部，含已 DC）。</dd>
+          <dt>回傳資料</dt><dd><b>藥品識別</b>：藥品代碼、藥名、學名；<b>用法</b>：劑量、途徑、頻次、指示、起訖時間、生效中／已 DC／已到期；<b>補充</b>：藥理分類、處方時間，高警訊、磨粉、自備藥等標示（HIS 有就給）。</dd>
+          <dt class="src">出處</dt><dd class="src">1116 流程 住院醫囑作業「目前用藥」頁籤（IDRS1001）；v4 IPD-06（p.28）。門診用藥見 HIS-16。</dd>
+        </dl>
+        <figure>
+          <div class="shot">
+            <div class="crop" style="--sw:1590;--x:560;--y:50;--w:990;width:510px;height:111px"><img src="screens/HIS-08_medications_zoom.png" alt="demo 住院用藥"></div>
+          </div>
+          <figcaption><b>demo 畫面：住院頁「病人診斷」區塊的用藥欄。</b><span class="alt">demo 只顯示藥物類別，正式資料含藥名、劑量、途徑、頻次與 DC 狀態。</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="api">
+      <div class="ah"><span class="id">HIS-16</span><h3 class="nm">門診用藥</h3><span class="path">POST /opd-medications/query</span><span class="scope">範圍：病人＋看診日期</span><span class="chip u-opd">門診</span><span class="sp"></span><span class="v4">v4：<b>OPD-04</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>取得該次門診的處方藥品（該次無處方時，回最近一筆有效門診處方），供營養門診判讀用藥影響。</dd>
+          <dt>呼叫時機</dt><dd>營養門診看診、填寫門診營養照護紀錄時。</dd>
+          <dt>查詢條件</dt><dd>病歷號＋看診日期（皆必填）；選填：門診就醫序號 <span class="q">❓3</span>，帶了以此指定該次看診。</dd>
+          <dt>回傳資料</dt><dd><b>藥品識別</b>：藥品代碼、藥名、學名；<b>用法</b>：劑量與單位、途徑、頻次；<b>補充</b>：藥理分類（含降血壓、降血脂等）、處方時間、所屬門診就醫序號。</dd>
+          <dt class="src">出處</dt><dd class="src">v4 OPD-04「門診用藥查詢」（p.38）：回傳該次門診或最近一筆有效門診處方，不與住院用藥（HIS-08）共用。</dd>
+        </dl>
+        <figure>
+          <div class="shot">
+            <div class="crop" style="--sw:1590;--x:560;--y:50;--w:990;width:510px;height:111px"><img src="screens/HIS-08_medications_opd_zoom.png" alt="demo 門診用藥"></div>
+          </div>
+          <figcaption><b>demo 畫面：門診頁「最近一筆門診用藥」。</b><span class="alt">demo 只顯示藥物類別，正式資料含藥名、劑量、途徑、頻次。</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 11. HIS-09、HIS-10 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>醫令與供餐</h2><span class="sub">HIS-09、HIS-10</span></div>
+  <div class="apis">
+    <div class="api">
+      <div class="ah"><span class="id">HIS-09</span><h3 class="nm">醫令</h3><span class="path">POST /orders/query</span><span class="scope">範圍：就診</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="sp"></span><span class="v4">v4：<b>IPD-04、OPD-03</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>取得飲食醫囑、管灌處置與營養相關醫令（例如糖尿病門診的 LDM 醫令 <span class="q">❓5</span>）。</dd>
+          <dt>呼叫時機</dt><dd>住院營養師訪視；糖尿病門診判斷收案階段時。</dd>
+          <dt>查詢條件</dt><dd>住院：病歷號＋就診序號；門診：病歷號＋就診序號或看診日期；選填：醫令類別、狀態、開立期間。</dd>
+          <dt>回傳資料</dt><dd>醫令類別、代碼與名稱、說明、管灌途徑、開立／開始／停止時間、狀態。請回該次就診所有飲食與管灌醫囑（含已停止）。</dd>
+          <dt class="src">出處</dt><dd class="src">1116 流程 住院醫囑作業「護理處置」頁籤（IDRS1001）；v4 IPD-04（p.26）、OPD-03（p.37）。</dd>
+        </dl>
+        <figure>
+          <div class="shot row">
+            <div class="crop" style="--sw:1590;--x:40;--y:40;--w:930;width:340px;height:69px"><img src="screens/HIS-09_orders_diet_zoom.png" alt="demo 飲食醫囑"></div>
+            <div class="crop" style="--sw:1590;--x:1020;--y:215;--w:200;width:160px;height:108px"><img src="screens/HIS-09_orders_ldm_opd_zoom.png" alt="demo LDM 醫令"></div>
+          </div>
+          <figcaption><b>demo 畫面：住院頁「飲食醫囑」（左）、門診頁「LDM（醫令帶入）」（右）。</b><span class="alt">飲食醫囑為示意內容；管灌處置尚無畫面。</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="api">
+      <div class="ah"><span class="id">HIS-10</span><h3 class="nm">伙食作業（實際供餐與管灌設定）</h3><span class="path">POST /meal-services/query</span><span class="scope">範圍：就診</span><span class="chip u-ipd">住院</span><span class="sp"></span><span class="v4">v4：<b>IPD-05</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>比對醫囑與實際供餐，取得病人實際訂的餐與管灌設定。</dd>
+          <dt>呼叫時機</dt><dd>住院營養師訪視時。</dd>
+          <dt>查詢條件</dt><dd>病歷號＋就診序號；選填期間；預設只回最近一筆設定。</dd>
+          <dt>回傳資料</dt><dd>飲食種類、飲食限制（可多項）、NG 有無、空腸造口、灌食配方、設定熱量、蛋白質、加鹽量，以及搭餐時段、主食、主菜、加點等餐點資訊。</dd>
+          <dt class="src">出處</dt><dd class="src">1116 流程 伙食作業（INPS3001，第 7 頁紅框畫面）；v4 IPD-05（p.27）。</dd>
+        </dl>
+        <div class="why">
+          <h4>出處／為何需要</h4>
+          <ul>
+            <li><b>出處</b>：1116 流程第 7 頁以伙食作業畫面（INPS3001）標出營養師要看的資訊；v4 IPD-05（p.27）「實際供餐／營養設定」。</li>
+            <li><b>預計用途</b>：住院訪視時對照「醫囑開什麼」與「實際供什麼」，管灌個案的實際熱量、蛋白質是訪視紀錄與建議攝取量的依據。</li>
+            <li><b>請院方提供</b>：搭餐時段、主食、主菜、加點、管灌特調等欄位為我方提案，請院方依 HIS 現有欄位提供。</li>
+          </ul>
+          <div class="nos">demo 畫面目前沒有呈現此類資料，故不附截圖。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 12. HIS-11、HIS-12 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>臨床文字紀錄與代碼表</h2><span class="sub">HIS-11、HIS-12　代碼表讓平台不寫死院方代碼，一律以院方回傳為準</span></div>
+  <div class="apis">
+    <div class="api">
+      <div class="ah"><span class="id">HIS-11</span><h3 class="nm">文字型護理與病摘紀錄</h3><span class="path">POST /clinical-notes/query</span><span class="scope">範圍：就診</span><span class="chip u-ipd">住院</span><span class="sp"></span><span class="v4">v4：<b>IPD-02、IPD-08、IPD-09</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>AI 閱讀入院病摘、轉入護理摘要、DART 護理紀錄的原文，產生訪視紀錄初稿。</dd>
+          <dt>呼叫時機</dt><dd>住院營養師訪視時。</dd>
+          <dt>查詢條件</dt><dd>病歷號＋就診序號；選填：紀錄類別、期間、只取最近 N 筆（平台預設 5 筆）。</dd>
+          <dt>回傳資料</dt><dd>紀錄類別、紀錄時間、班別、DART 的 Focus、原文全文；HIS 已有分段時（例如 Impression、Plan，DART 的 D／A／R／T）可一併提供。</dd>
+          <dt class="src">出處</dt><dd class="src">1124 會議紀錄 p.3（護理摘要與護理紀錄可提供文字，DART 可拆為各欄）；v4 IPD-02（p.24）、IPD-08（p.30）、IPD-09（p.31）。</dd>
+        </dl>
+        <figure>
+          <div class="shot">
+            <div class="crop" style="--sw:1590;--x:40;--y:40;--w:1030;width:510px;height:116px"><img src="screens/HIS-11_admission_summary_zoom.png" alt="demo 入院病摘"></div>
+          </div>
+          <figcaption><b>demo 畫面：住院頁「入院病摘」</b>（現在病史、Plan）。<span class="alt">內容為示意；轉入護理摘要與 DART 護理紀錄尚無畫面。</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="api">
+      <div class="ah"><span class="id">HIS-12</span><h3 class="nm">代碼表</h3><span class="path">POST /code-sets/query</span><span class="scope">範圍：主檔</span><span class="chip u-all">共用</span><span class="sp"></span><span class="v4">v4：<b>無（本規格新增）</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>取得院方現行的代碼與名稱，讓平台顯示與判斷都跟 HIS 一致。</dd>
+          <dt>呼叫時機</dt><dd>平台顯示或判斷代碼時，搭配其他 API 使用。</dd>
+          <dt>查詢條件</dt><dd>要取得的代碼表（可多張）；預設只回使用中的代碼。</dd>
+          <dt>回傳資料</dt><dd>代碼表、代碼、名稱、是否使用中、顯示順序、附加屬性。代碼表：飲食種類、飲食限制、飲食醫囑、管灌處置、營養醫令、門診別、藥理分類、衛教項目。</dd>
+          <dt class="src">出處</dt><dd class="src">本規格新增：v4 沒有對應，原以截圖或設定檔處理；已知代碼值取自 1116 流程截圖（詳細規格第 6 章）。</dd>
+        </dl>
+        <figure>
+          <div class="shot">
+            <div class="crop" style="--sw:1590;--x:40;--y:40;--w:820;width:430px;height:100px"><img src="screens/HIS-12_codeset_clinic_zoom.png" alt="demo 門診種類"></div>
+          </div>
+          <figcaption><b>demo 畫面：門診頁「門診種類」選單。</b><span class="alt">demo 選項為固定清單，正式上線改由代碼表（門診別）提供。</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 13. HIS-14、HIS-15 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>平台上線前的既有紀錄</h2><span class="sub">HIS-14、HIS-15 <span class="q">❓6</span>　欄位為我方建議，實際提供哪些欄位由院方依既有資料決定</span></div>
+  <div class="apis">
+    <div class="api">
+      <div class="ah"><span class="id">HIS-14</span><h3 class="nm">既有衛教紀錄</h3><span class="path">POST /education-histories/query</span><span class="scope">範圍：病人</span><span class="chip u-ec">衛教</span><span class="sp"></span><span class="v4">v4：<b>無（本規格新增）</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>顯示平台上線前的前次衛教項目與上次需加強的內容。</dd>
+          <dt>呼叫時機</dt><dd>衛教師開啟衛教頁面時。</dd>
+          <dt>查詢條件</dt><dd>病歷號；選填：期間、只取最近 N 筆。</dd>
+          <dt>回傳資料</dt><dd>衛教日期、衛教師、衛教項目、認知與遵從度評估、下次需加強、生活習慣、備註。只有自由文字時，提供備註即可。</dd>
+          <dt class="src">出處</dt><dd class="src">本規格新增（v4 未列）：上線前的衛教紀錄只存在個管系統或 HIS，需讀取才能顯示前次紀錄。</dd>
+        </dl>
+        <figure>
+          <div class="shot">
+            <div class="crop" style="--sw:2540;--x:90;--y:190;--w:1000;width:475px;height:185px"><img src="screens/HIS-14_education_history_detail_zoom.png" alt="demo 衛教紀錄明細"></div>
+          </div>
+          <figcaption><b>demo 畫面：歷史紀錄查詢的衛教紀錄明細</b>（衛教項目、當次數值）。住院頁的各次衛教卡片也來自此類資料。</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="api">
+      <div class="ah"><span class="id">HIS-15</span><h3 class="nm">既有營養紀錄</h3><span class="path">POST /nutrition-histories/query</span><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="sp"></span><span class="v4">v4：<b>無（本規格新增）</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>住院追蹤個案顯示前次訪視紀錄；營養門診「帶入上次紀錄」。</dd>
+          <dt>呼叫時機</dt><dd>住院追蹤個案、營養門診複診時。</dd>
+          <dt>查詢條件</dt><dd>病歷號；選填：住院／門診別、期間、只取最近 N 筆。</dd>
+          <dt>回傳資料</dt><dd>紀錄日期、營養師、紀錄原文、24 小時飲食、實際攝取、建議攝取量、營養診斷、介入措施。只有自由文字時，提供原文即可。</dd>
+          <dt class="src">出處</dt><dd class="src">本規格新增（v4 未列）：上線前的營養評估單、營養師訪視紀錄只存在 HIS，需讀取才能顯示前次紀錄。</dd>
+        </dl>
+        <figure>
+          <div class="shot">
+            <div class="crop" style="--sw:2540;--x:40;--y:40;--w:1180;width:510px;height:173px"><img src="screens/HIS-15_nutrition_history_list_zoom.png" alt="demo 歷史紀錄清單"></div>
+          </div>
+          <figcaption><b>demo 畫面：「歷史紀錄查詢」清單</b>，紅框列為既有營養評估單。門診頁另有「帶入上次紀錄」按鈕。</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 14. 第二類 總覽 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>第二類　平台提供的 API（HIS → 平台）</h2><span class="sub">4 支，昕力開發；平台不直接寫入 HIS，由 HIS 主動呼叫</span></div>
+  <table class="ov" style="margin-top:14px">
+    <colgroup><col style="width:82px"><col style="width:190px"><col style="width:330px"><col style="width:330px"><col style="width:248px"></colgroup>
+    <thead><tr><th>編號</th><th>名稱</th><th>方法與路徑</th><th>誰呼叫、何時</th><th>認證</th></tr></thead>
+    <tbody>
+      <tr><td>PLT-01</td><td>開啟平台</td><td class="mono" style="font-size:12px">POST /launches → 開啟 launchUrl</td><td>HIS 畫面按鍵時：HIS 後端先呼叫，再開瀏覽器</td><td>服務 token <span class="q">❓1</span></td></tr>
+      <tr><td>PLT-02</td><td>取回紀錄</td><td class="mono" style="font-size:12px">POST /records/query</td><td>HIS 後端：使用者完成後立即呼叫，或定時輪詢</td><td>服務 token <span class="q">❓1</span></td></tr>
+      <tr><td>PLT-03</td><td>文件（PDF）檢視網址</td><td class="mono" style="font-size:12px">GET /records/{recordId}/pdf</td><td>HIS 使用者在病歷中點擊網址（瀏覽器）</td><td>院內網路＋院方 SSO</td></tr>
+      <tr><td>PLT-04</td><td>病人下載文件</td><td class="mono" style="font-size:12px">GET・POST /shared-documents/{shareToken}…</td><td>病人掃描 QR Code，經院方對外入口轉接</td><td>下載代碼＋身分證字號 <span class="q">❓4</span></td></tr>
+    </tbody>
+  </table>
+  <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:16px">
+    <div class="card c-green">
+      <h3>紀錄狀態（PLT-02 回傳）</h3>
+      <div class="states">
+        <div class="st"><b>處理中</b><code>IN_PROGRESS</code><br>平台仍在生成、編輯、簽名或暫存，只回狀態。HIS 稍後再取。</div>
+        <div class="st-arrow">→</div>
+        <div class="st"><b>訪視紀錄已確認</b><code>NOTE_COMPLETED</code><br>僅住院。可先取回備註欄文字，尚無單張網址。</div>
+        <div class="st-arrow">→</div>
+        <div class="st"><b>已完成</b><code>COMPLETED</code><br>回完整內容與衛教單張網址。門診、衛教一次完成。</div>
+      </div>
+      <ul style="margin-top:4px">
+        <li>使用者的暫存草稿不對外提供內容，HIS 只會看到「處理中」（1124 會議紀錄 p.3）。</li>
+        <li>回傳的修訂序號比 HIS 已存的大，才覆寫備註欄；單張審視完成時只需補存網址。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>HIS 端要做的事</h3>
+      <ul>
+        <li>按鍵開啟平台時，後端呼叫 PLT-01，再開啟回傳的網址</li>
+        <li>呼叫 PLT-02 取回結果：備註欄文字寫入 HIS，衛教單張網址存入病歷</li>
+        <li>使用者點擊網址即開啟 PLT-03，不需另存 PDF 檔</li>
+        <li>病人下載（PLT-04）需院方對外入口轉接，平台入口不直接對外</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 15. PLT-01、PLT-02 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>開啟平台與取回紀錄</h2><span class="sub">PLT-01、PLT-02</span></div>
+  <div class="apis">
+    <div class="api">
+      <div class="ah"><span class="id" style="background:var(--teal-ink)">PLT-01</span><h3 class="nm">開啟平台</h3><span class="path">POST /launches → 開啟 launchUrl</span><span class="scope">呼叫者：HIS 後端</span><span class="sp"></span><span class="v4">v4：<b>p.44 啟動連結構想</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>使用者在 HIS 按鍵時，告訴平台「哪位病人、哪種作業、誰在操作」，取得一次性啟動網址；病歷號不出現在網址 <span class="q">❓2</span>。</dd>
+          <dt>誰、何時</dt><dd>營養師或衛教師在 HIS 畫面按鍵時，HIS 後端先呼叫，再以瀏覽器開啟回傳的網址。</dd>
+          <dt>主要輸入</dt><dd>作業情境 <code>classId</code>（1＝衛教、2＝營養－住院、3＝營養－門診）、病歷號、就診序號（選填）、操作者員工代號（來自 SSO）。</dd>
+          <dt>平台回應</dt><dd><code>launchId</code>（本次作業識別，長期有效，之後取回紀錄用）、<code>launchUrl</code>（短效，建議 5 分鐘、單次使用）與失效時間。</dd>
+          <dt class="src">出處</dt><dd class="src">1124 會議紀錄 p.4（以網址開啟平台、launchId、參數須編碼或加密）、p.6（12/10 確認 launchId 規則）；v4 p.44（classId 代碼）。</dd>
+        </dl>
+        <div class="flow">
+          <h4>啟動步驟</h4>
+          <ol>
+            <li>HIS 後端 → 平台：建立啟動（病歷號放在本文）</li>
+            <li>平台回傳 <code>launchId</code> 與 <code>launchUrl</code></li>
+            <li>HIS 以瀏覽器開啟 <code>launchUrl</code>（網址只含一次性隨機編號）</li>
+            <li>SSO 登入，登入者須等於步驟 1 的操作者</li>
+            <li>進入該病人的作業畫面；網址逾時或已使用，重新呼叫步驟 1 即可</li>
+          </ol>
+          <div class="note" style="margin-top:5px">使用者也可不經 HIS，直接在平台輸入病歷號（衛教中心的第二個入口），此時平台以 HIS-01、HIS-02 查詢。</div>
+        </div>
+      </div>
+    </div>
+    <div class="api">
+      <div class="ah"><span class="id" style="background:var(--teal-ink)">PLT-02</span><h3 class="nm">取回紀錄</h3><span class="path">POST /records/query</span><span class="scope">呼叫者：HIS 後端</span><span class="sp"></span><span class="v4">v4：<b>p.46 取資料時間點</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>使用者在平台完成後，HIS 取回結果；一支涵蓋住院營養、門診營養、衛教三種紀錄。</dd>
+          <dt>誰、何時</dt><dd>HIS 後端於使用者完成後立即呼叫，或定時輪詢，兩種方式平台都支援。</dd>
+          <dt>主要輸入</dt><dd><code>launchId</code>（建議）或病歷號＋就診序號；選填：紀錄種類、是否含結構化內容。</dd>
+          <dt>平台回應</dt><dd>紀錄識別、狀態、修訂序號、可直接寫入 HIS 備註欄的純文字、衛教單張網址（HIS 應保存）、結構化內容（詳細規格第 5 章）。</dd>
+          <dt class="src">出處</dt><dd class="src">1124 會議紀錄 p.3（HIS 在使用者完成時主動呼叫取回；仍在生成、編輯或簽名時回覆處理中）；v4 p.46。</dd>
+        </dl>
+        <div class="flow">
+          <h4>住院兩段式取回</h4>
+          <ol>
+            <li>營養師確認訪視紀錄 → 狀態「訪視紀錄已確認」：取回備註欄文字寫入 HIS</li>
+            <li>營養師審視完衛教單張 → 狀態「已完成」：補存衛教單張網址</li>
+          </ol>
+          <div class="note" style="margin-top:6px">只完成訪視紀錄、未走到單張時，紀錄停在第 1 段，平台不會自動產生單張。門診與衛教紀錄一次完成。</div>
+          <div class="note" style="margin-top:6px">錯誤：<code>launchId</code> 不存在回 404；缺少 <code>launchId</code> 與病歷號回 400。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 16. PLT-03、PLT-04 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>文件檢視與病人下載</h2><span class="sub">PLT-03、PLT-04　同一份紀錄、同一個範本，驗證方式不同</span></div>
+  <div class="apis">
+    <div class="api">
+      <div class="ah"><span class="id" style="background:var(--teal-ink)">PLT-03</span><h3 class="nm">文件（PDF）檢視網址</h3><span class="path">GET /records/{recordId}/pdf</span><span class="scope">呼叫者：HIS 使用者的瀏覽器</span><span class="sp"></span><span class="v4">v4：<b>p.45 PDF 回應範例</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>HIS 把 PLT-02 取得的網址存入病歷；使用者點擊時，平台即時組成 PDF 顯示，不保存 PDF 檔。</dd>
+          <dt>誰、何時</dt><dd>HIS 使用者在病歷中點擊網址時。</dd>
+          <dt>主要輸入</dt><dd>網址中的 <code>recordId</code>（不可猜測的隨機值，不含病歷號）。限院內網路；未登入時導向院方 SSO。</dd>
+          <dt>平台回應</dt><dd>PDF（營養照護紀錄＝個人化營養衛教單；衛教紀錄＝衛教紀錄單）；生成中回 202 處理中；超過 5 年保存期限回 410。</dd>
+          <dt class="src">出處</dt><dd class="src">1124 會議紀錄 p.4（PDF 由平台動態組成、不另存完整 PDF、未就緒回 PROCESSING）；v4 p.45。</dd>
+        </dl>
+        <div class="flow">
+          <h4>網址可長期保存</h4>
+          <ol>
+            <li>網址不夾帶會過期的憑證，紀錄保存 5 年期間都可開啟</li>
+            <li>紀錄經更正後，同一網址顯示最新版本；舊版保留在平台、不對外</li>
+            <li>PDF 範本改版時，舊紀錄仍以完成當時的範本呈現</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="api">
+      <div class="ah"><span class="id" style="background:var(--teal-ink)">PLT-04</span><h3 class="nm">病人下載文件</h3><span class="path">GET・POST /shared-documents/{shareToken}…</span><span class="scope">呼叫者：病人手機（經院方對外入口）</span><span class="sp"></span><span class="v4">v4：<b>p.45 QR 下載構想</b></span></div>
+      <div class="ab">
+        <dl class="facts">
+          <dt>用途</dt><dd>病人掃描衛教單張上的 QR Code，輸入身分證字號核對通過後下載 PDF <span class="q">❓4</span>。</dd>
+          <dt>誰、何時</dt><dd>病人以手機掃描 QR Code 時，經院方對外入口轉接到平台。</dd>
+          <dt>主要輸入</dt><dd>網址中的下載代碼 <code>shareToken</code>（專供病人下載的隨機值，可個別撤銷）；身分證字號放在 POST 本文，不放網址。</dd>
+          <dt>平台回應</dt><dd>PDF；身分證字號不符回 403；連續錯 5 次鎖定 30 分鐘（我方提案，可依院方資安要求調整）；未就緒 202；過期 410。</dd>
+          <dt class="src">出處</dt><dd class="src">1124 會議紀錄 p.4（經院方對外入口、反向代理／WAF 導向 APIM 或院方網頁程式轉呼叫）；v4 p.45。身分證字號核對為本規格提案。</dd>
+        </dl>
+        <div class="flow">
+          <h4>轉接路徑</h4>
+          <div class="chain"><span>病人手機</span><i>→</i><span>院方對外入口</span><i>→</i><span>反向代理／WAF</span><i>→</i><span>APIM 或院方網頁程式</span><i>→</i><span>平台</span></div>
+          <ol>
+            <li>平台入口不直接對外網開放</li>
+            <li>平台向 HIS-01 取身分證字號核對，不保存</li>
+            <li>有效期與紀錄保存期限相同（5 年）</li>
+            <li>請院方提供正式網域與轉接方式（APIM 或院方網頁程式）</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 17. 待院方確認事項 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>待院方確認事項</h2><span class="sub">左欄需院方拍板；右欄直接提供即可。完整清單見詳細規格第 8 章</span></div>
+  <div class="todo">
+    <div class="card c-orange">
+      <h3><span class="q">❓</span> 需院方拍板（影響範圍、設計或資料能否取得）</h3>
+      <ol>
+        <li><span class="no">❓1</span><b>認證與 SSO</b>：院方查詢 API 的 token 簽發機制；HIS 呼叫平台用的服務 token 如何簽發與交付；SSO 串接規格與測試資訊。</li>
+        <li><span class="no">❓2</span><b>開啟平台的做法</b>（PLT-01，預定 12/10 確認）：HIS 按鍵時能否由後端先呼叫平台（此做法的前提）；<code>launchId</code> 的沿用與更新規則；網址只含一次性隨機編號是否符合院方編碼／加密規範。</li>
+        <li><span class="no">❓3</span><b>門診就醫序號</b>：門診是否有可唯一識別一次看診的序號；若無，HIS-02 如何提供（也決定 HIS-09 查 LDM 醫令、HIS-16 查門診用藥用哪個序號）。</li>
+        <li><span class="no">❓4</span><b>病人下載的身分核對</b>：HIS-01 能否提供身分證字號；外籍人士、新生兒等無身分證者以什麼核對。</li>
+        <li><span class="no">❓5</span><b>糖尿病門診營養醫令 LDM1～LDM5</b>：各代碼的名稱與意義（是否為收案階段），目前沒有任何來源。</li>
+        <li><span class="no">❓6</span><b>上線前的既有紀錄</b>（HIS-14、15）：既有衛教與營養紀錄能否以 API 提供、能提供哪些欄位。</li>
+        <li><span class="no">❓7</span><b>衛教紀錄的護理人員審視</b>：交給 HIS 後是否在 HIS 內完成審視；若否，平台需另做送審、退回等狀態。</li>
+        <li><span class="no">❓8</span><b>癌症營養門診 PG-SGA</b>：是否須先從 HIS 讀回既有分數再編輯；若是，需另開一支院方 API。</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>請院方提供</h3>
+      <ul>
+        <li>院方 API 主機位置、VPN 申請方式、測試環境</li>
+        <li>檢驗參考範圍與偏高偏低旗標（HIS-05 逐筆，或由 HIS-13 提供），以及檢驗代碼對照（含 UA 與尿液項目）</li>
+        <li>藥理分類代碼，並標示哪些屬於需特別呈現的 7 類（HIS-08、HIS-12）</li>
+        <li>代碼表完整清單（HIS-12）：飲食醫囑、飲食種類（含是否為管灌）、飲食限制、營養醫令、門診別、衛教項目、14 大癌別</li>
+        <li>伙食作業的搭餐時段、主食、主菜、加點等實際欄位（HIS-10）</li>
+        <li>平台暫時無法服務時，HIS 按鍵的處理方式（PLT-01）</li>
+        <li>病人下載入口的正式網域與轉接方式（PLT-04）</li>
+        <li>營養部相關：門診備註欄範例、帕金森分期標準、靜脈營養個案的熱量處理方式（詳細規格 8.3）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 18. 附錄：v4 對照 ============ -->
+<section class="slide">
+  <div class="ttl"><h2>附錄　v4 編號對照</h2><span class="sub">v4 簡報的 API 編號 → 本文件編號；本規格改為依資料資源劃分，同一類資料只開一支</span></div>
+  <div class="appx">
+    <table class="map">
+      <colgroup><col style="width:120px"><col style="width:220px"><col></colgroup>
+      <thead><tr><th>v4 編號（頁）</th><th>v4 名稱</th><th>本文件</th></tr></thead>
+      <tbody>
+        <tr><td>IPD-01（p.23）</td><td>住院基本資料</td><td>HIS-02、HIS-03</td></tr>
+        <tr><td>IPD-02（p.24）</td><td>入院診斷／Problem List／入院病摘</td><td>HIS-06、HIS-11</td></tr>
+        <tr><td>IPD-03（p.25）</td><td>疾病史／手術史</td><td>HIS-07（加過敏史）</td></tr>
+        <tr><td>IPD-04（p.26）</td><td>飲食／管灌醫囑</td><td>HIS-09</td></tr>
+        <tr><td>IPD-05（p.27）</td><td>實際供餐／營養設定</td><td>HIS-10</td></tr>
+        <tr><td>IPD-06（p.28）</td><td>目前有效用藥</td><td>HIS-08（住院用藥）</td></tr>
+        <tr><td>IPD-07（p.29）</td><td>護理監測／TPR／I-O／血糖</td><td>HIS-03（體重）、HIS-04</td></tr>
+        <tr><td>IPD-08（p.30）</td><td>轉入護理摘要</td><td>HIS-11</td></tr>
+        <tr><td>IPD-09（p.31）</td><td>DART 護理紀錄</td><td>HIS-11</td></tr>
+        <tr><td>IPD-10（p.32）</td><td>檢驗歷程（與門診共用）</td><td>HIS-05</td></tr>
+      </tbody>
+    </table>
+    <table class="map">
+      <colgroup><col style="width:120px"><col style="width:220px"><col></colgroup>
+      <thead><tr><th>v4 編號（頁）</th><th>v4 名稱</th><th>本文件</th></tr></thead>
+      <tbody>
+        <tr><td>OPD-01（p.35）</td><td>門診病人基本資料</td><td>HIS-01</td></tr>
+        <tr><td>OPD-02（p.36）</td><td>門診就診內容</td><td>HIS-02、HIS-03</td></tr>
+        <tr><td>OPD-03（p.37）</td><td>門診診斷與醫令</td><td>HIS-06、HIS-09</td></tr>
+        <tr><td>OPD-04（p.38）</td><td>門診用藥</td><td>HIS-16</td></tr>
+        <tr><td>EC-01（p.41）</td><td>基本資料與身體量測</td><td>HIS-01、HIS-03</td></tr>
+        <tr><td>EC-02（p.42）</td><td>檢驗歷程</td><td>HIS-05</td></tr>
+        <tr><td>EC-03（p.43）</td><td>建議檢驗項目 Mapping</td><td>HIS-13</td></tr>
+        <tr><td>p.44</td><td>HIS 按鍵開啟平台（網址帶參數）</td><td>PLT-01（改為後端先呼叫）</td></tr>
+        <tr><td>p.45</td><td>病人掃 QR Code 下載 PDF</td><td>PLT-03、PLT-04</td></tr>
+        <tr><td>p.46</td><td>HIS 抓取平台資料的時間點</td><td>PLT-02</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ovnote" style="margin-top:14px;text-align:left">
+    <b>v4 沒有、本規格新增：</b>HIS-12 代碼表、HIS-13 檢驗項目主檔（取代 EC-03 的對照頁）、HIS-14 既有衛教紀錄、HIS-15 既有營養紀錄；平台端 PLT-02～04 的正式規格。<br>
+    <b>主要設計差異：</b>住院查詢以就診序號取代 v4 的住院日期（1124 會議紀錄 p.2）；路徑去掉住院、門診、衛教中心前綴；回應以 HTTP 狀態碼表示成敗，錯誤採 RFC 9457。完整差異見詳細規格第 7 章。
+  </div>
+  <div class="foot"><span>彰秀智慧衛教與營養照護平台｜HIS 介接 API 簡明版</span><span class="pg"></span></div>
+</section>
+
+</body>
+</html>
