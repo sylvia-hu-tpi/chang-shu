@@ -1,6 +1,6 @@
 # 彰秀智慧衛教與營養照護平台 — HIS 介接 API 規格（v2 草案）
 
-> 版本：v2 草案（2026-12-03）
+> 版本：v2 草案（2026-12-07）
 > 讀者：彰化秀傳紀念醫院資訊室、營養部、衛教中心；昕力資訊專案成員
 > 依據：2026-11-24 會議紀錄（以下稱「1124 會議紀錄」）為架構基礎；2026-11-24 需求架構簡報 v4（以下稱「v4」）的 API 範例僅作參考；11/16《營養師訪視病人流程》（以下稱「1116 流程」）為住院資料來源依據。
 > 所有範例資料均為**虛構**，病歷號、姓名、數值都不是真實病患。
@@ -131,7 +131,7 @@ AI 判讀與生成、紀錄儲存與歷史查詢、PDF 組成、簽名圖檔保�
 | 400 | `INVALID_PARAMETER` | 欄位缺漏、格式錯誤、日期區間顛倒（回應另含 `details` 陣列，列出有問題的欄位名稱與原因） |
 | 401 | `UNAUTHORIZED` | token 缺漏或失效 |
 | 403 | `FORBIDDEN` | 呼叫者無權查詢此資源 |
-| 404 | `PATIENT_NOT_FOUND`／`ENCOUNTER_NOT_FOUND` | **病歷號或就診序號不存在**（有此病人但沒資料是 200 加空陣列，不是 404）。平台 PLT-02 另有 `LAUNCH_NOT_FOUND`（`launchId` 不存在）。PLT-01 的 `launchUrl` 逾時或已使用為 410 `LAUNCH_URL_EXPIRED` |
+| 404 | `PATIENT_NOT_FOUND`／`ENCOUNTER_NOT_FOUND` | **病歷號或就診序號不存在**（有此病人但沒資料是 200 加空陣列，不是 404）。平台 PLT-02 另有 `LAUNCH_NOT_FOUND`（`launchId` 不存在）。PLT-01 的 `ticket` 逾時或已使用為 410 `TICKET_EXPIRED` |
 | 422 | `VALIDATION_FAILED` | 欄位合法但組合不合理（例如就診序號不屬於該病人） |
 | 503 | `HIS_UNAVAILABLE` | HIS 暫時無法服務 |
 
@@ -210,7 +210,6 @@ AI 判讀與生成、紀錄儲存與歷史查詢、PDF 組成、簽名圖檔保�
 | `gender` | string | `M`、`F`、`U`（未知） |
 | `birthDate` | string\|null | `YYYY-MM-DD` |
 | `age` | integer | 實足年齡（由 HIS 計算） |
-| `nationalId` | string\|null | 身分證字號（無身分證者請提供居留證號等可識別證號，見 8.4 #14）。**僅供 PLT-04 病人下載 PDF 前的身分核對使用**：平台於核對時取用，不保存、不顯示於畫面 |
 
 不需要地址、電話等本流程用不到的個資。
 
@@ -848,14 +847,14 @@ HIS 若只有 `noteText`（自由文字），其餘欄位可為 `null`，平台�
 
 | 編號 | 名稱 | 方法與路徑 | 呼叫者 |
 |---|---|---|---|
-| PLT-01 | 開啟平台（建立啟動、取得啟動網址） | `POST /launches`，再以瀏覽器開啟回傳的 `launchUrl` | HIS 畫面按鍵：HIS 後端先呼叫，再開瀏覽器 |
+| PLT-01 | 開啟平台（建立啟動、取得 ticket） | `POST /launches`，HIS 以回傳的 `ticket` 組成啟動網址，再以瀏覽器開啟 | HIS 畫面按鍵：HIS 後端先呼叫，再開瀏覽器 |
 | PLT-02 | 取回紀錄 | `POST /records/query` | HIS 後端 |
 | PLT-03 | 紀錄文件（PDF）檢視網址 | `GET /records/{recordId}/pdf` | HIS 使用者在瀏覽器點擊（網址存於 HIS） |
-| PLT-04 | 病人下載文件 | `GET /shared-documents/{shareToken}`（驗證頁）、`POST /shared-documents/{shareToken}/pdf`（驗證後取得 PDF） | 病人掃描 QR Code，經院方對外入口轉接 |
+| PLT-04 | 病人下載文件（去識別化 PDF） | `GET /shared-documents/{shareToken}/pdf` | 病人掃描 QR Code，經院方對外入口轉接 |
 
 PLT-02 的路徑只有一支，以請求欄位 `recordTypes` 區分紀錄種類；HIS 不需要針對不同作業呼叫不同介面。HIS 可在使用者完成後立即呼叫，也可定時輪詢，兩種方式平台都支援。
 
-**認證**：HIS 後端呼叫 PLT-01、PLT-02 時，使用 `Authorization: Bearer <token>`，token 由平台簽發給 HIS 的服務帳號，簽發方式待確認（見 8.1 #1）。PLT-03 由使用者瀏覽器開啟，走院內網路與 SSO；PLT-04 以 `shareToken` 加病人的身分證字號驗證。
+**認證**：HIS 後端呼叫 PLT-01、PLT-02 時，使用 `Authorization: Bearer <token>`，token 由平台簽發給 HIS 的服務帳號，簽發方式待確認（見 8.1 #1）。PLT-03 由使用者瀏覽器開啟，走院內網路與 SSO；PLT-04 不需登入或身分核對，憑 `shareToken` 下載去識別化 PDF。
 
 ### 4.2 紀錄狀態
 
@@ -888,9 +887,11 @@ PLT-02 的路徑只有一支，以請求欄位 `recordTypes` 區分紀錄種類�
 
 ---
 
-### PLT-01 開啟平台（建立啟動並取得啟動網址）
+### PLT-01 開啟平台（建立啟動並取得 ticket）
 
-使用者在 HIS 按鍵開啟平台時，分兩步：**HIS 後端先 POST 到平台建立這次啟動，平台回傳 `launchId` 與 `launchUrl`；HIS 再用瀏覽器開啟 `launchUrl`。** 病歷號只出現在 HIS 後端對平台的 POST 本文，**網址不含病歷號與任何識別資訊**（院方要求：網址參數須依規範編碼或加密；院方規定病歷號不得出現在 URL）。規格待院方確認（1124 會議紀錄：12/10）。
+使用者在 HIS 按鍵開啟平台時，分兩步：**HIS 後端先 POST 到平台建立這次啟動，平台回傳 `launchId` 與 `ticket`；HIS 以 `ticket` 組成啟動網址，再用瀏覽器開啟。** 病歷號只出現在 HIS 後端對平台的 POST 本文，**網址只含一次性的 `ticket`，不含病歷號與任何識別資訊**（院方要求：網址參數須依規範編碼或加密；院方規定病歷號不得出現在 URL）。
+
+![PLT-01 啟動流程](images/plt-01-launch-flow.svg)
 
 **步驟 1：建立啟動（HIS 後端 → 平台）**
 
@@ -907,24 +908,50 @@ PLT-02 的路徑只有一支，以請求欄位 `recordTypes` 區分紀錄種類�
 
 | 欄位 | 型別 | 說明 |
 |---|---|---|
-| `launchId` | string | 本次作業識別，由平台產生的隨機值（不含病人資訊、猜不到）。用來串聯本次作業與其產生的紀錄，**長期有效**，HIS 之後以此值呼叫 PLT-02。產生、沿用與更新規則見下方 ❓ |
-| `launchUrl` | string | 啟動網址，**短效**（建議 5 分鐘、單次使用），平台直接組好，HIS 不需自行拼接。形式例：`https://<平台>/launch?ticket=<隨機值>`，`ticket` 與 `launchId` 是不同的值 |
-| `launchUrlExpiresAt` | string | `launchUrl` 失效時間 |
+| `launchId` | string | 本次作業識別，由平台產生的隨機值（不含病人資訊、猜不到）。用來串聯本次作業與其產生的紀錄，HIS 之後以此值呼叫 PLT-02。**與該次作業產生的紀錄同保存期限（5 年）**；超過後紀錄刪除，以此值呼叫 PLT-02 回 404 `LAUNCH_NOT_FOUND`。`launchId` 本身打不開任何畫面，只有帶服務 token 呼叫 PLT-02 才查得到紀錄。產生與沿用規則見下方「launchId 的產生與沿用」 |
+| `ticket` | string | 一次性啟動票，由平台產生的隨機值（URL-safe 字元：英數、`-`、`_`），**5 分鐘內有效、只能使用一次**。與 `launchId` 是不同的值。HIS 以它組成啟動網址，用法見步驟 2 |
+| `ticketExpiresAt` | string | `ticket` 失效時間 |
 
-**步驟 2：開啟平台（瀏覽器）**
+**步驟 2：組成啟動網址並開啟（瀏覽器）**
 
-HIS 以瀏覽器開啟 `launchUrl`。平台要求 SSO 登入，且登入者必須等於步驟 1 的 `operatorId`，驗證通過後才開啟該病人的作業畫面。`launchUrl` 逾時或已使用 → 410 `LAUNCH_URL_EXPIRED`，HIS 重新呼叫步驟 1 即可取得新的 `launchUrl`。
+HIS 依所在環境，把 `ticket` 接在平台主機的啟動路徑後面，組成啟動網址，再以瀏覽器開啟：
+
+```
+https://<平台主機>/launch?ticket=<ticket>
+```
+
+| 環境 | 啟動網址範例 |
+|---|---|
+| SIT | `https://<平台 SIT 主機>/launch?ticket=q7Z2mK9xR4vT0bN8LwYc3sHd` |
+| UAT | `https://<平台 UAT 主機>/launch?ticket=q7Z2mK9xR4vT0bN8LwYc3sHd` |
+| 正式 | `https://<平台正式主機>/launch?ticket=q7Z2mK9xR4vT0bN8LwYc3sHd` |
+
+- 平台主機依環境不同，於部署時由雙方約定；路徑 `/launch` 與參數名稱 `ticket` 各環境相同。
+- `ticket` 只含 URL-safe 字元，直接接在網址後即可，不需再編碼。
+- 每個環境的平台只認得自己簽發的 `ticket`：在 SIT 呼叫步驟 1 取得的 `ticket`，只能接在 SIT 的平台主機上使用。
+
+平台要求 SSO 登入，且登入者必須等於步驟 1 的 `operatorId`，驗證通過後才開啟該病人的作業畫面，`ticket` 隨即作廢。`ticket` 逾時或已使用時，平台顯示「連結已失效，請從 HIS 重新開啟」（HTTP 410 `TICKET_EXPIRED`）；使用者回 HIS 再按一次按鍵，HIS 重新呼叫步驟 1 即可取得新的 `ticket`（`launchId` 依下方規則沿用）。
+
+**平台暫時無法服務時**：步驟 1 失敗（逾時或 5xx）時，HIS 顯示「AI 平台暫時無法使用，請稍後再試」，不開啟瀏覽器；使用者可再按一次按鍵重試，HIS 不需自動重試。
+
+**launchId 的產生與沿用**
+
+平台每次收到步驟 1，依下列規則決定回傳原來的 `launchId` 還是產生新的：
+
+| 情境 | `launchId` |
+|---|---|
+| 同一病人、同一次就診、同一個 `classId`，且該次作業尚未完成（紀錄還不是 `COMPLETED`，含住院停在 `NOTE_COMPLETED`） | 沿用原來的 |
+| 該次作業已完成（紀錄為 `COMPLETED`） | 產生新的 |
+| 換了一次就診（`encounterId` 不同，例如門診換了新的看診）或換了 `classId` | 產生新的 |
+| 作業中重新產生衛教內容 | 沿用（仍是同一次作業） |
+| 已完成的紀錄撤回更正 | 更正後的紀錄仍歸在原來的 `launchId`；即使更正是在之後另一次啟動中操作，也不會改掛到新的 `launchId`。HIS 以原來的 `launchId` 呼叫 PLT-02，就會取得最新修訂版（與 PLT-03 同一網址顯示最新修訂版一致） |
+| 只按鍵進入平台檢視歷史紀錄，沒有產生任何紀錄 | 平台在按鍵當下無法得知使用者只是檢視，仍依上列規則回傳 `launchId`。這次沒有產生紀錄時，以該 `launchId` 呼叫 PLT-02 回空陣列；下次按鍵時作業仍未完成，沿用同一個 |
+
+「同一次就診」以 `encounterId` 判斷；步驟 1 未帶 `encounterId` 時，以病歷號＋按鍵當日視為同一次就診。
 
 使用者也可以不經 HIS，直接在平台輸入病歷號查詢（1124 會議紀錄：衛教中心的第二個入口）；此時平台以 HIS-01、HIS-02 查詢病人與就診，不需要啟動連結。
 
-平台會保存每次啟動紀錄。
-
-> ❓ **待與院方確認（12/10）**
-> 1. **`launchId` 沿用規則**：同一病人、同一次就診、同一個 `classId` 再按一次按鍵，回傳原來的 `launchId` 還是新產一個？我方提案：該次作業未完成就沿用，已完成（或門診換新的看診）才新產。重新產生衛教內容、僅檢視歷史紀錄時是否沿用，也請一併確認。
-> 2. **HIS 能否在按鍵時由後端呼叫平台**：這是此做法的前提。請院方確認該畫面可以發出後端呼叫，並取得 `launchUrl` 後開啟瀏覽器。
-> 3. **平台暫時無法服務時**：步驟 1 會失敗，HIS 按鍵應如何處理（顯示錯誤、稍後重試）。
-> 4. **網址只含一次性隨機編號，不含任何識別資訊**，這樣是否符合院方「參數須依規範編碼或加密」的要求。
-> 5. **SSO**：平台要求登入者等於 `operatorId`，需院方提供 SSO 串接規格（見 8.1 #1）。
+平台會保存每次啟動紀錄，保存期限與紀錄相同（5 年）。
 
 ---
 
@@ -1055,7 +1082,7 @@ HIS 以瀏覽器開啟 `launchUrl`。平台要求 SSO 登入，且登入者必�
 }
 ```
 
-**錯誤**：`launchId` 不存在 → 404 `LAUNCH_NOT_FOUND`；同時缺少 `launchId` 與 `patientId` → 400 `INVALID_PARAMETER`。
+**錯誤**：`launchId` 不存在或已超過保存期限（5 年）→ 404 `LAUNCH_NOT_FOUND`；同時缺少 `launchId` 與 `patientId` → 400 `INVALID_PARAMETER`。
 
 ---
 
@@ -1087,23 +1114,37 @@ HIS 以瀏覽器開啟 `launchUrl`。平台要求 SSO 登入，且登入者必�
 
 ### PLT-04 病人下載文件
 
-`GET /shared-documents/{shareToken}`（驗證頁）
-`POST /shared-documents/{shareToken}/pdf`（驗證後取得 PDF）
+`GET /shared-documents/{shareToken}/pdf`
 
-病人掃描衛教單張上的 QR Code，先在驗證頁輸入自己的身分證字號，平台核對通過才提供 PDF。流程依 1124 會議紀錄：
+病人掃描文件上的 QR Code，直接下載**去識別化版本**的 PDF，不需登入、也不需輸入身分證字號（院方考量住院長者操作不便，不設身分核對）。個人化營養衛教單與衛教紀錄單上都印有 QR Code。流程依 1124 會議紀錄：
 
 > 病人手機 → 院方對外入口 → 反向代理／WAF → APIM（或院方網頁程式轉呼叫）→ 平台
 
 | 項目 | 約定 |
 |---|---|
-| `shareToken` | 與 `recordId` 不同的隨機值，專供病人下載，可個別撤銷。**每份紀錄一個固定的 `shareToken`**，PDF 上的 QR Code 每次組成都是同一個 |
-| 驗證 | `POST` 本文為 `{ "nationalId": "..." }`（身分證字號不放在網址）。平台向 HIS-01 取得該病人的 `nationalId` 核對，不保存 |
-| 回應 | 200 `application/pdf`；未就緒 202 `{ "status": "PROCESSING" }`；過期 410；身分證字號不符 403 `VERIFICATION_FAILED`；連續錯誤達上限 429 `TOO_MANY_ATTEMPTS` |
-| 次數限制 | 同一 `shareToken` 連續核對失敗 5 次，鎖定 30 分鐘（我方提案，院方有資安要求可調整）。PDF 本身不加密 |
+| `shareToken` | 與 `recordId` 不同的隨機值，專供病人下載，可個別撤銷。**每份紀錄一個固定的 `shareToken`**，PDF 上的 QR Code 每次組成都是同一個。下載不經身分核對，`shareToken` 是唯一的保護：平台以密碼學安全亂數產生，長度至少 128 位元，無法由 `recordId`、病歷號或時間推得 |
+| 回應 | 200 `Content-Type: application/pdf`，`Cache-Control: no-store`；未就緒 202 `{ "status": "PROCESSING" }`；`shareToken` 不存在 404；已撤銷或超過保存期限 410 |
 | 有效期 | 與紀錄保存期限相同（5 年），可個別撤銷；院方有不同要求可調整 |
 | 不開放 | AI 平台入口不直接對外網開放 |
 
-**與 PLT-03 的差別**：HIS 使用者經 PLT-03 取得 PDF，由院方 SSO 驗證，只有通過 SSO 的帳號才能開啟；病人經 PLT-04 取得 PDF 不經 SSO，改以身分證字號核對並限制嘗試次數。兩者是同一份紀錄、同一個範本。
+**去識別化**：平台從紀錄即時組成 PDF 時，先移除可直接識別病人的資料，再產出。病人拿到的 PDF 只提供衛教資訊，沒有可對應到特定病人的個資。
+
+| 處理 | 項目 |
+|---|---|
+| 移除 | 姓名、病歷號、出生日期、就診序號（住院序號、門診序號）、床號、簽名 |
+| 保留 | 性別、年齡、身高、體重、BMI、診斷、檢驗值、衛教日期，以及建議與衛教內容 |
+
+保留的項目是個人化建議（例如每日建議熱量）的計算依據，病人回家才看得懂建議從何而來；沒有姓名與病歷號，他人拿到也無法對應到是哪位病人。
+
+**與 PLT-03 的差別**
+
+| | PLT-03 | PLT-04 |
+|---|---|---|
+| 使用者 | HIS 使用者 | 病人 |
+| 驗證 | 院內網路＋院方 SSO | 不需登入，憑 QR Code 中的 `shareToken` |
+| PDF 內容 | 完整版（含病人識別資料） | 去識別化版 |
+
+兩者來自同一份紀錄，平台每次即時組成，不保存 PDF 檔；紀錄撤回更正後，兩者都顯示最新修訂版。
 
 正式網域、路徑與轉接方式，待部署與整合測試時確認。
 
@@ -1364,7 +1405,7 @@ v4（2026-11-24 需求架構簡報）的路徑與欄位僅作參考。本版改�
 | IPD-08 | 轉入護理摘要 | HIS-11 `NURSING_TRANSFER_SUMMARY` | 純文字原文，不分項 |
 | IPD-09 | DART 護理紀錄 | HIS-11 `NURSING_NOTE` | 新增 `focus` |
 | IPD-10 | 檢驗歷程 | HIS-05 | 三條原有路徑合併為一支；條件統一為 `patientId`＋期間 |
-| OPD-01 | 門診病人基本資料 | HIS-01 | 與住院、衛教共用；v4 p.35 不回傳身分證，本版例外回傳 `nationalId`，僅供 PLT-04 下載前核對身分，不保存、不顯示 |
+| OPD-01 | 門診病人基本資料 | HIS-01 | 與住院、衛教共用 |
 | OPD-02 | 門診就診內容 | HIS-02、HIS-03 | 看診資訊與量測分開 |
 | OPD-03 | 門診診斷與醫令 | HIS-06、HIS-09 | 診斷與醫令分開 |
 | OPD-04 | 門診用藥 | HIS-16 | 依 v4，門診用藥獨立一支 |
@@ -1388,7 +1429,7 @@ v4（2026-11-24 需求架構簡報）的路徑與欄位僅作參考。本版改�
 
 ### 7.4 平台提供的 API
 
-v4 的啟動連結只列出參數構想（含 `admissionDate`、`visitDate`、`encounterId2`），QR 下載 PDF 無規格；本版啟動改為 HIS 後端先 POST 到平台，平台回傳 `launchId` 與短效的 `launchUrl`，網址不含病歷號與任何識別資訊（見 PLT-01）。本版新增 PLT-02、PLT-03、PLT-04（原 PLT-04 簽名圖檔已取消，原 PLT-05 遞補為 PLT-04），並將 PDF 改為動態產生的檢視網址。
+v4 的啟動連結只列出參數構想（含 `admissionDate`、`visitDate`、`encounterId2`），QR 下載 PDF 無規格；本版啟動改為 HIS 後端先 POST 到平台，平台回傳 `launchId` 與短效的 `ticket`，由 HIS 依環境組成啟動網址，網址不含病歷號與任何識別資訊（見 PLT-01）。本版新增 PLT-02、PLT-03、PLT-04（原 PLT-04 簽名圖檔已取消，原 PLT-05 遞補為 PLT-04），並將 PDF 改為動態產生的檢視網址。
 
 ---
 
@@ -1400,7 +1441,9 @@ v4 的啟動連結只列出參數構想（含 `admissionDate`、`visitDate`、`e
    - 院方 API 的 Bearer token 如何簽發（OAuth 2.0 client credentials、API Key 或其他院方既有機制）。
    - HIS 後端呼叫平台 PLT-01、PLT-02 的服務 token 如何簽發與交付（由平台簽發 client credentials，或沿用院方既有機制）。
    - SSO 串接規格與測試資訊；HIS 使用者點擊 `documentUrl` 時，院內網路與 SSO 驗證流程能否達成。
-2. **啟動連結**（PLT-01，1124 會議紀錄預定 12/10）：`launchId` 的沿用、更新規則；HIS 按鍵時能否由後端呼叫平台；平台無法服務時的處理；網址只含一次性隨機編號是否符合院方規範。細節見 PLT-01 的 ❓ 清單。
+2. **啟動連結**（PLT-01）：
+   - HIS 按鍵時能否由 HIS 後端先呼叫平台 `POST /launches`，取得 `ticket` 後組成啟動網址再開啟瀏覽器。這是 PLT-01 做法的前提。
+   - 網址只含一次性隨機的 `ticket`、不含任何識別資訊，是否符合院方「網址參數須依規範編碼或加密」的要求。
 3. **院方 API 主機、VPN 與測試環境**：實際主機位置、VPN 申請、測試環境。
 
 ### 8.2 資料來源
@@ -1429,7 +1472,7 @@ v4 的啟動連結只列出參數構想（含 `admissionDate`、`visitDate`、`e
 
 ### 8.4 病人下載
 
-14. **QR 下載入口**（PLT-04）：正式網域與路徑，採院方網頁程式轉呼叫或 APIM 轉接。有效期與紀錄保存期限同為 5 年，院方有不同要求再調整。病人下載前須輸入身分證字號核對（連續錯 5 次鎖定 30 分鐘，我方提案），請院方確認 HIS-01 能提供 `nationalId`；外籍人士、無身分證字號者（例如新生兒）的核對規則（居留證號、出生日期或其他）也請院方確認。
+14. **QR 下載入口**（PLT-04）：正式網域與路徑，採院方網頁程式轉呼叫或 APIM 轉接。有效期與紀錄保存期限同為 5 年，院方有不同要求再調整。
 
 ---
 *文件結束*

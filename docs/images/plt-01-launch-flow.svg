@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" font-family="'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif" font-size="14" fill="#26323F">
+  <defs>
+    <marker id="plt01-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F3D62"/>
+    </marker>
+    <marker id="plt01-arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1B6F6F"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="720" fill="#FFFFFF"/>
+
+  <!-- 參與者 -->
+  <g font-weight="700" text-anchor="middle">
+    <rect x="60" y="20" width="160" height="44" rx="8" fill="#EFF5FC" stroke="#2C5D9B" stroke-width="1.5"/>
+    <text x="140" y="47">HIS（畫面＋後端）</text>
+    <rect x="310" y="20" width="160" height="44" rx="8" fill="#EFF5FC" stroke="#2C5D9B" stroke-width="1.5"/>
+    <text x="390" y="47">使用者的瀏覽器</text>
+    <rect x="560" y="20" width="160" height="44" rx="8" fill="#E9F6F6" stroke="#1B6F6F" stroke-width="1.5"/>
+    <text x="640" y="47">AI 平台</text>
+    <rect x="780" y="20" width="160" height="44" rx="8" fill="#F5F8FC" stroke="#5A6572" stroke-width="1.5"/>
+    <text x="860" y="47">院方 SSO</text>
+  </g>
+
+  <!-- 生命線 -->
+  <g stroke="#D5E2F1" stroke-width="2" stroke-dasharray="4 4">
+    <line x1="140" y1="64" x2="140" y2="560"/>
+    <line x1="390" y1="64" x2="390" y2="560"/>
+    <line x1="640" y1="64" x2="640" y2="560"/>
+    <line x1="860" y1="64" x2="860" y2="560"/>
+  </g>
+
+  <!-- ① 建立啟動 -->
+  <text x="150" y="98" font-weight="700" fill="#1F3D62">① 使用者按鍵，HIS 後端呼叫 POST /launches</text>
+  <line x1="140" y1="110" x2="636" y2="110" stroke="#1F3D62" stroke-width="2" marker-end="url(#plt01-arr)"/>
+  <text x="150" y="130" font-size="12.5" fill="#5A6572">classId、patientId、encounterId、operatorId（帶服務 token；病歷號只在後端之間傳遞）</text>
+
+  <!-- ② 回傳 -->
+  <text x="630" y="166" font-weight="700" fill="#1B6F6F" text-anchor="end">② 平台回傳 launchId ＋ ticket ＋ ticketExpiresAt</text>
+  <line x1="640" y1="178" x2="144" y2="178" stroke="#1B6F6F" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#plt01-arr-t)"/>
+
+  <!-- ③ 組網址 -->
+  <rect x="40" y="200" width="420" height="50" rx="6" fill="#FDF6ED" stroke="#D9822B" stroke-width="1.2"/>
+  <text x="52" y="220" font-weight="700" fill="#1F3D62">③ HIS 依所在環境（SIT／UAT／正式）組網址</text>
+  <text x="52" y="240" font-size="12.5" font-family="Consolas,'Microsoft JhengHei',monospace">https://&lt;平台主機&gt;/launch?ticket=&lt;ticket&gt;</text>
+  <line x1="140" y1="272" x2="386" y2="272" stroke="#1F3D62" stroke-width="2" marker-end="url(#plt01-arr)"/>
+  <text x="150" y="266" font-size="12.5" fill="#5A6572">以瀏覽器開啟</text>
+
+  <!-- ④ 開啟 -->
+  <text x="400" y="314" font-weight="700" fill="#1F3D62">④ GET /launch?ticket=…</text>
+  <line x1="390" y1="326" x2="636" y2="326" stroke="#1F3D62" stroke-width="2" marker-end="url(#plt01-arr)"/>
+  <text x="400" y="346" font-size="12.5" fill="#5A6572">網址只有一次性 ticket，沒有病歷號</text>
+
+  <!-- ⑤ SSO -->
+  <text x="650" y="382" font-weight="700" fill="#1F3D62">⑤ 要求 SSO 登入</text>
+  <line x1="640" y1="394" x2="856" y2="394" stroke="#1F3D62" stroke-width="2" marker-end="url(#plt01-arr)"/>
+  <line x1="860" y1="432" x2="644" y2="432" stroke="#1B6F6F" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#plt01-arr-t)"/>
+  <text x="650" y="452" font-size="12.5" fill="#5A6572">登入者必須等於 operatorId 才放行</text>
+
+  <!-- ⑥ 開啟畫面 -->
+  <text x="630" y="482" font-weight="700" fill="#1B6F6F" text-anchor="end">⑥ 開啟該病人的作業畫面，ticket 立即作廢</text>
+  <line x1="640" y1="494" x2="394" y2="494" stroke="#1B6F6F" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#plt01-arr-t)"/>
+
+  <!-- ⑦ 取回紀錄 -->
+  <text x="150" y="530" font-weight="700" fill="#1F3D62">⑦ 之後：HIS 後端以 launchId 呼叫 PLT-02 取回這次作業的紀錄</text>
+  <line x1="140" y1="542" x2="636" y2="542" stroke="#1F3D62" stroke-width="2" marker-end="url(#plt01-arr)"/>
+
+  <!-- 兩個值的差別 -->
+  <rect x="40" y="580" width="430" height="120" rx="10" fill="#FDF6ED" stroke="#D9822B" stroke-width="1.5"/>
+  <text x="58" y="606" font-weight="700" font-size="15" fill="#D9822B">ticket（開門用的一次性票）</text>
+  <text x="58" y="632" font-size="13">・會出現在瀏覽器網址列</text>
+  <text x="58" y="656" font-size="13">・5 分鐘內、只能用一次；用過或逾時即失效</text>
+  <text x="58" y="680" font-size="13">・失效後回 HIS 再按一次按鍵，取得新的 ticket</text>
+
+  <rect x="490" y="580" width="430" height="120" rx="10" fill="#E9F6F6" stroke="#1B6F6F" stroke-width="1.5"/>
+  <text x="508" y="606" font-weight="700" font-size="15" fill="#1B6F6F">launchId（這次作業的紀錄編號）</text>
+  <text x="508" y="632" font-size="13">・只在 HIS 後端與平台之間傳遞，不進網址</text>
+  <text x="508" y="656" font-size="13">・本身打不開任何畫面，須帶服務 token 呼叫 PLT-02</text>
+  <text x="508" y="680" font-size="13">・與紀錄同保存 5 年，超過後查詢回 404</text>
+</svg>

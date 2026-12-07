@@ -373,7 +373,7 @@ table.map td.d{font-size:12px;color:#55606C}
     <colgroup><col style="width:78px"><col style="width:178px"><col style="width:52px"><col style="width:352px"><col style="width:176px"><col style="width:180px"><col style="width:164px"></colgroup>
     <thead><tr><th>編號</th><th>名稱</th><th>範圍</th><th>資料大類・代表內容</th><th>使用情境</th><th>demo 畫面</th><th>v4 對應</th></tr></thead>
     <tbody>
-      <tr><td>HIS-01</td><td>病人基本資料</td><td class="sc">病人</td><td>姓名、性別、出生日期、年齡、身分證字號（僅供核對）</td><td><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span></td><td>病人資訊卡</td><td class="wrap">OPD-01、EC-01</td></tr>
+      <tr><td>HIS-01</td><td>病人基本資料</td><td class="sc">病人</td><td>姓名、性別、出生日期、年齡</td><td><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span></td><td>病人資訊卡</td><td class="wrap">OPD-01、EC-01</td></tr>
       <tr><td>HIS-02</td><td>就診（住院／門診）</td><td class="sc">病人</td><td>就診序號、入院／看診時間、科別、醫師、病房床號</td><td><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span></td><td>照護名單、門診頁首</td><td class="wrap">IPD-01、OPD-02</td></tr>
       <tr><td>HIS-03</td><td>身體量測</td><td class="sc">病人</td><td>身高、體重、血壓（含住院期間每日體重）</td><td><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span></td><td>身高體重欄</td><td class="wrap">IPD-01、IPD-07、OPD-02、EC-01</td></tr>
       <tr><td>HIS-04</td><td>護理觀察</td><td class="sc">就診</td><td>每日攝入量、排出量、尿量、排便、指尖血糖</td><td><span class="chip u-ipd">住院</span></td><td>護理紀錄區（示意）</td><td class="wrap">IPD-07</td></tr>
@@ -403,17 +403,17 @@ table.map td.d{font-size:12px;color:#55606C}
       <div class="ah"><span class="id">HIS-01</span><h3 class="nm">病人基本資料</h3><span class="path">POST /patients/query</span><span class="scope">範圍：病人</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="chip u-ec">衛教</span><span class="sp"></span><span class="v4">v4：<b>OPD-01、EC-01</b></span></div>
       <div class="ab">
         <dl class="facts">
-          <dt>用途</dt><dd>確認「這位是誰」；病人掃 QR Code 下載衛教單前，核對身分證字號。</dd>
-          <dt>呼叫時機</dt><dd>開啟平台、選定病人時；病人下載文件時（PLT-04 核對身分）。</dd>
+          <dt>用途</dt><dd>確認「這位是誰」。</dd>
+          <dt>呼叫時機</dt><dd>開啟平台、選定病人時。</dd>
           <dt>查詢條件</dt><dd>病歷號（唯一輸入）。</dd>
-          <dt>回傳資料</dt><dd>姓名、性別、出生日期、年齡、身分證字號 <span class="q">❓4</span>（僅供核對，平台不保存、不顯示）。不需地址、電話。</dd>
-          <dt class="src">出處</dt><dd class="src">v4 OPD-01（p.35）、EC-01（p.41）；身分證字號為配合病人下載核對（PLT-04）新增。</dd>
+          <dt>回傳資料</dt><dd>姓名、性別、出生日期、年齡。不需身分證字號、地址、電話。</dd>
+          <dt class="src">出處</dt><dd class="src">v4 OPD-01（p.35）、EC-01（p.41）。</dd>
         </dl>
         <figure>
           <div class="shot">
             <div class="crop" style="--sw:886;--x:40;--y:1120;--w:806;width:510px;height:152px"><img src="screens/HIS-01_patient_card_zoom.png" alt="demo 病人資訊卡"></div>
           </div>
-          <figcaption><b>demo 畫面：住院頁左欄「病人資訊」卡</b>（姓名、性別、年齡、病歷號）。身分證字號只用於下載核對，畫面不顯示。</figcaption>
+          <figcaption><b>demo 畫面：住院頁左欄「病人資訊」卡</b>（姓名、性別、年齡、病歷號）。</figcaption>
         </figure>
       </div>
     </div>
@@ -627,7 +627,7 @@ table.map td.d{font-size:12px;color:#55606C}
       <div class="ah"><span class="id">HIS-09</span><h3 class="nm">醫令</h3><span class="path">POST /orders/query</span><span class="scope">範圍：就診</span><span class="chip u-ipd">住院</span><span class="chip u-opd">門診</span><span class="sp"></span><span class="v4">v4：<b>IPD-04、OPD-03</b></span></div>
       <div class="ab">
         <dl class="facts">
-          <dt>用途</dt><dd>取得飲食醫囑、管灌處置與營養相關醫令（例如糖尿病門診的 LDM 醫令 <span class="q">❓5</span>）。</dd>
+          <dt>用途</dt><dd>取得飲食醫囑、管灌處置與營養相關醫令（例如糖尿病門診的 LDM 醫令 <span class="q">❓4</span>）。</dd>
           <dt>呼叫時機</dt><dd>住院營養師訪視；糖尿病門診判斷收案階段時。</dd>
           <dt>查詢條件</dt><dd>住院：病歷號＋就診序號；門診：病歷號＋就診序號或看診日期；選填：醫令類別、狀態、開立期間。</dd>
           <dt>回傳資料</dt><dd>醫令類別、代碼與名稱、說明、管灌途徑、開立／開始／停止時間、狀態。請回該次就診所有飲食與管灌醫囑（含已停止）。</dd>
@@ -713,7 +713,7 @@ table.map td.d{font-size:12px;color:#55606C}
 
 <!-- ============ 13. HIS-14、HIS-15 ============ -->
 <section class="slide">
-  <div class="ttl"><h2>平台上線前的既有紀錄</h2><span class="sub">HIS-14、HIS-15 <span class="q">❓6</span>　欄位為我方建議，實際提供哪些欄位由院方依既有資料決定</span></div>
+  <div class="ttl"><h2>平台上線前的既有紀錄</h2><span class="sub">HIS-14、HIS-15 <span class="q">❓5</span>　欄位為我方建議，實際提供哪些欄位由院方依既有資料決定</span></div>
   <div class="apis">
     <div class="api">
       <div class="ah"><span class="id">HIS-14</span><h3 class="nm">既有衛教紀錄</h3><span class="path">POST /education-histories/query</span><span class="scope">範圍：病人</span><span class="chip u-ec">衛教</span><span class="sp"></span><span class="v4">v4：<b>無（本規格新增）</b></span></div>
@@ -762,10 +762,10 @@ table.map td.d{font-size:12px;color:#55606C}
     <colgroup><col style="width:82px"><col style="width:190px"><col style="width:330px"><col style="width:330px"><col style="width:248px"></colgroup>
     <thead><tr><th>編號</th><th>名稱</th><th>方法與路徑</th><th>誰呼叫、何時</th><th>認證</th></tr></thead>
     <tbody>
-      <tr><td>PLT-01</td><td>開啟平台</td><td class="mono" style="font-size:12px">POST /launches → 開啟 launchUrl</td><td>HIS 畫面按鍵時：HIS 後端先呼叫，再開瀏覽器</td><td>服務 token <span class="q">❓1</span></td></tr>
+      <tr><td>PLT-01</td><td>開啟平台</td><td class="mono" style="font-size:12px">POST /launches → 以 ticket 組網址開啟</td><td>HIS 畫面按鍵時：HIS 後端先呼叫，再開瀏覽器</td><td>服務 token <span class="q">❓1</span></td></tr>
       <tr><td>PLT-02</td><td>取回紀錄</td><td class="mono" style="font-size:12px">POST /records/query</td><td>HIS 後端：使用者完成後立即呼叫，或定時輪詢</td><td>服務 token <span class="q">❓1</span></td></tr>
       <tr><td>PLT-03</td><td>文件（PDF）檢視網址</td><td class="mono" style="font-size:12px">GET /records/{recordId}/pdf</td><td>HIS 使用者在病歷中點擊網址（瀏覽器）</td><td>院內網路＋院方 SSO</td></tr>
-      <tr><td>PLT-04</td><td>病人下載文件</td><td class="mono" style="font-size:12px">GET・POST /shared-documents/{shareToken}…</td><td>病人掃描 QR Code，經院方對外入口轉接</td><td>下載代碼＋身分證字號 <span class="q">❓4</span></td></tr>
+      <tr><td>PLT-04</td><td>病人下載文件</td><td class="mono" style="font-size:12px">GET /shared-documents/{shareToken}/pdf</td><td>病人掃描 QR Code，經院方對外入口轉接</td><td>免登入，憑下載代碼（PDF 已去識別化）</td></tr>
     </tbody>
   </table>
   <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:16px">
@@ -786,7 +786,7 @@ table.map td.d{font-size:12px;color:#55606C}
     <div class="card">
       <h3>HIS 端要做的事</h3>
       <ul>
-        <li>按鍵開啟平台時，後端呼叫 PLT-01，再開啟回傳的網址</li>
+        <li>按鍵開啟平台時，後端呼叫 PLT-01，以回傳的 ticket 組成網址再開啟</li>
         <li>呼叫 PLT-02 取回結果：備註欄文字寫入 HIS，衛教單張網址存入病歷</li>
         <li>使用者點擊網址即開啟 PLT-03，不需另存 PDF 檔</li>
         <li>病人下載（PLT-04）需院方對外入口轉接，平台入口不直接對外</li>
@@ -801,25 +801,25 @@ table.map td.d{font-size:12px;color:#55606C}
   <div class="ttl"><h2>開啟平台與取回紀錄</h2><span class="sub">PLT-01、PLT-02</span></div>
   <div class="apis">
     <div class="api">
-      <div class="ah"><span class="id" style="background:var(--teal-ink)">PLT-01</span><h3 class="nm">開啟平台</h3><span class="path">POST /launches → 開啟 launchUrl</span><span class="scope">呼叫者：HIS 後端</span><span class="sp"></span><span class="v4">v4：<b>p.44 啟動連結構想</b></span></div>
+      <div class="ah"><span class="id" style="background:var(--teal-ink)">PLT-01</span><h3 class="nm">開啟平台</h3><span class="path">POST /launches → 以 ticket 組網址開啟</span><span class="scope">呼叫者：HIS 後端</span><span class="sp"></span><span class="v4">v4：<b>p.44 啟動連結構想</b></span></div>
       <div class="ab">
         <dl class="facts">
-          <dt>用途</dt><dd>使用者在 HIS 按鍵時，告訴平台「哪位病人、哪種作業、誰在操作」，取得一次性啟動網址；病歷號不出現在網址 <span class="q">❓2</span>。</dd>
-          <dt>誰、何時</dt><dd>營養師或衛教師在 HIS 畫面按鍵時，HIS 後端先呼叫，再以瀏覽器開啟回傳的網址。</dd>
+          <dt>用途</dt><dd>使用者在 HIS 按鍵時，告訴平台「哪位病人、哪種作業、誰在操作」，取得一次性 ticket；病歷號不出現在網址 <span class="q">❓2</span>。</dd>
+          <dt>誰、何時</dt><dd>營養師或衛教師在 HIS 畫面按鍵時，HIS 後端先呼叫，以回傳的 ticket 組成網址，再以瀏覽器開啟。</dd>
           <dt>主要輸入</dt><dd>作業情境 <code>classId</code>（1＝衛教、2＝營養－住院、3＝營養－門診）、病歷號、就診序號（選填）、操作者員工代號（來自 SSO）。</dd>
-          <dt>平台回應</dt><dd><code>launchId</code>（本次作業識別，長期有效，之後取回紀錄用）、<code>launchUrl</code>（短效，建議 5 分鐘、單次使用）與失效時間。</dd>
-          <dt class="src">出處</dt><dd class="src">1124 會議紀錄 p.4（以網址開啟平台、launchId、參數須編碼或加密）、p.6（12/10 確認 launchId 規則）；v4 p.44（classId 代碼）。</dd>
+          <dt>平台回應</dt><dd><code>launchId</code>（本次作業識別，與紀錄同保存 5 年，之後取回紀錄用）、<code>ticket</code>（5 分鐘內、單次使用）與失效時間。網址主機依環境（SIT／UAT／正式）由院方組成。</dd>
+          <dt class="src">出處</dt><dd class="src">1124 會議紀錄 p.4（以網址開啟平台、launchId、參數須編碼或加密）；v4 p.44（classId 代碼）。</dd>
         </dl>
         <div class="flow">
           <h4>啟動步驟</h4>
           <ol>
             <li>HIS 後端 → 平台：建立啟動（病歷號放在本文）</li>
-            <li>平台回傳 <code>launchId</code> 與 <code>launchUrl</code></li>
-            <li>HIS 以瀏覽器開啟 <code>launchUrl</code>（網址只含一次性隨機編號）</li>
+            <li>平台回傳 <code>launchId</code> 與 <code>ticket</code></li>
+            <li>HIS 組成 <code>https://&lt;平台主機&gt;/launch?ticket=…</code>，以瀏覽器開啟</li>
             <li>SSO 登入，登入者須等於步驟 1 的操作者</li>
-            <li>進入該病人的作業畫面；網址逾時或已使用，重新呼叫步驟 1 即可</li>
+            <li>進入該病人的作業畫面；ticket 逾時或已使用，重新呼叫步驟 1 即可</li>
           </ol>
-          <div class="note" style="margin-top:5px">使用者也可不經 HIS，直接在平台輸入病歷號（衛教中心的第二個入口），此時平台以 HIS-01、HIS-02 查詢。</div>
+          <div class="note" style="margin-top:5px">同一病人、同次就診、同作業尚未完成時，沿用同一個 <code>launchId</code>（規則見詳細規格 PLT-01）。使用者也可不經 HIS，直接在平台輸入病歷號（衛教中心的第二個入口）。</div>
         </div>
       </div>
     </div>
@@ -840,7 +840,7 @@ table.map td.d{font-size:12px;color:#55606C}
             <li>營養師審視完衛教單張 → 狀態「已完成」：補存衛教單張網址</li>
           </ol>
           <div class="note" style="margin-top:6px">只完成訪視紀錄、未走到單張時，紀錄停在第 1 段，平台不會自動產生單張。門診與衛教紀錄一次完成。</div>
-          <div class="note" style="margin-top:6px">錯誤：<code>launchId</code> 不存在回 404；缺少 <code>launchId</code> 與病歷號回 400。</div>
+          <div class="note" style="margin-top:6px">錯誤：<code>launchId</code> 不存在或超過 5 年回 404；缺少 <code>launchId</code> 與病歷號回 400。</div>
         </div>
       </div>
     </div>
@@ -850,7 +850,7 @@ table.map td.d{font-size:12px;color:#55606C}
 
 <!-- ============ 16. PLT-03、PLT-04 ============ -->
 <section class="slide">
-  <div class="ttl"><h2>文件檢視與病人下載</h2><span class="sub">PLT-03、PLT-04　同一份紀錄、同一個範本，驗證方式不同</span></div>
+  <div class="ttl"><h2>文件檢視與病人下載</h2><span class="sub">PLT-03、PLT-04　同一份紀錄；病人下載的 PDF 已去識別化</span></div>
   <div class="apis">
     <div class="api">
       <div class="ah"><span class="id" style="background:var(--teal-ink)">PLT-03</span><h3 class="nm">文件（PDF）檢視網址</h3><span class="path">GET /records/{recordId}/pdf</span><span class="scope">呼叫者：HIS 使用者的瀏覽器</span><span class="sp"></span><span class="v4">v4：<b>p.45 PDF 回應範例</b></span></div>
@@ -873,21 +873,21 @@ table.map td.d{font-size:12px;color:#55606C}
       </div>
     </div>
     <div class="api">
-      <div class="ah"><span class="id" style="background:var(--teal-ink)">PLT-04</span><h3 class="nm">病人下載文件</h3><span class="path">GET・POST /shared-documents/{shareToken}…</span><span class="scope">呼叫者：病人手機（經院方對外入口）</span><span class="sp"></span><span class="v4">v4：<b>p.45 QR 下載構想</b></span></div>
+      <div class="ah"><span class="id" style="background:var(--teal-ink)">PLT-04</span><h3 class="nm">病人下載文件</h3><span class="path">GET /shared-documents/{shareToken}/pdf</span><span class="scope">呼叫者：病人手機（經院方對外入口）</span><span class="sp"></span><span class="v4">v4：<b>p.45 QR 下載構想</b></span></div>
       <div class="ab">
         <dl class="facts">
-          <dt>用途</dt><dd>病人掃描衛教單張上的 QR Code，輸入身分證字號核對通過後下載 PDF <span class="q">❓4</span>。</dd>
+          <dt>用途</dt><dd>病人掃描營養衛教單或衛教紀錄單上的 QR Code，免登入直接下載去識別化的 PDF。</dd>
           <dt>誰、何時</dt><dd>病人以手機掃描 QR Code 時，經院方對外入口轉接到平台。</dd>
-          <dt>主要輸入</dt><dd>網址中的下載代碼 <code>shareToken</code>（專供病人下載的隨機值，可個別撤銷）；身分證字號放在 POST 本文，不放網址。</dd>
-          <dt>平台回應</dt><dd>PDF；身分證字號不符回 403；連續錯 5 次鎖定 30 分鐘（我方提案，可依院方資安要求調整）；未就緒 202；過期 410。</dd>
-          <dt class="src">出處</dt><dd class="src">1124 會議紀錄 p.4（經院方對外入口、反向代理／WAF 導向 APIM 或院方網頁程式轉呼叫）；v4 p.45。身分證字號核對為本規格提案。</dd>
+          <dt>主要輸入</dt><dd>網址中的下載代碼 <code>shareToken</code>（專供病人下載的隨機值，至少 128 位元、可個別撤銷）。不需身分核對。</dd>
+          <dt>平台回應</dt><dd>去識別化 PDF：移除姓名、病歷號、出生日期、就診序號、床號、簽名；保留年齡、體重、BMI、診斷、檢驗值與衛教內容。未就緒 202；已撤銷或過期 410。</dd>
+          <dt class="src">出處</dt><dd class="src">1124 會議紀錄 p.4（經院方對外入口、反向代理／WAF 導向 APIM 或院方網頁程式轉呼叫）；v4 p.45。免身分核對、去識別化為院方要求（住院長者操作不便）。</dd>
         </dl>
         <div class="flow">
           <h4>轉接路徑</h4>
           <div class="chain"><span>病人手機</span><i>→</i><span>院方對外入口</span><i>→</i><span>反向代理／WAF</span><i>→</i><span>APIM 或院方網頁程式</span><i>→</i><span>平台</span></div>
           <ol>
             <li>平台入口不直接對外網開放</li>
-            <li>平台向 HIS-01 取身分證字號核對，不保存</li>
+            <li>PDF 不含可對應到病人的個資，只提供衛教資訊</li>
             <li>有效期與紀錄保存期限相同（5 年）</li>
             <li>請院方提供正式網域與轉接方式（APIM 或院方網頁程式）</li>
           </ol>
@@ -906,13 +906,12 @@ table.map td.d{font-size:12px;color:#55606C}
       <h3><span class="q">❓</span> 需院方拍板（影響範圍、設計或資料能否取得）</h3>
       <ol>
         <li><span class="no">❓1</span><b>認證與 SSO</b>：院方查詢 API 的 token 簽發機制；HIS 呼叫平台用的服務 token 如何簽發與交付；SSO 串接規格與測試資訊。</li>
-        <li><span class="no">❓2</span><b>開啟平台的做法</b>（PLT-01，預定 12/10 確認）：HIS 按鍵時能否由後端先呼叫平台（此做法的前提）；<code>launchId</code> 的沿用與更新規則；網址只含一次性隨機編號是否符合院方編碼／加密規範。</li>
+        <li><span class="no">❓2</span><b>開啟平台的做法</b>（PLT-01）：HIS 按鍵時能否由後端先呼叫平台、取得 ticket 後組網址開啟（此做法的前提）；網址只含一次性隨機 ticket 是否符合院方編碼／加密規範。</li>
         <li><span class="no">❓3</span><b>門診就醫序號</b>：門診是否有可唯一識別一次看診的序號；若無，HIS-02 如何提供（也決定 HIS-09 查 LDM 醫令、HIS-16 查門診用藥用哪個序號）。</li>
-        <li><span class="no">❓4</span><b>病人下載的身分核對</b>：HIS-01 能否提供身分證字號；外籍人士、新生兒等無身分證者以什麼核對。</li>
-        <li><span class="no">❓5</span><b>糖尿病門診營養醫令 LDM1～LDM5</b>：各代碼的名稱與意義（是否為收案階段），目前沒有任何來源。</li>
-        <li><span class="no">❓6</span><b>上線前的既有紀錄</b>（HIS-14、15）：既有衛教與營養紀錄能否以 API 提供、能提供哪些欄位。</li>
-        <li><span class="no">❓7</span><b>衛教紀錄的護理人員審視</b>：交給 HIS 後是否在 HIS 內完成審視；若否，平台需另做送審、退回等狀態。</li>
-        <li><span class="no">❓8</span><b>癌症營養門診 PG-SGA</b>：是否須先從 HIS 讀回既有分數再編輯；若是，需另開一支院方 API。</li>
+        <li><span class="no">❓4</span><b>糖尿病門診營養醫令 LDM1～LDM5</b>：各代碼的名稱與意義（是否為收案階段），目前沒有任何來源。</li>
+        <li><span class="no">❓5</span><b>上線前的既有紀錄</b>（HIS-14、15）：既有衛教與營養紀錄能否以 API 提供、能提供哪些欄位。</li>
+        <li><span class="no">❓6</span><b>衛教紀錄的護理人員審視</b>：交給 HIS 後是否在 HIS 內完成審視；若否，平台需另做送審、退回等狀態。</li>
+        <li><span class="no">❓7</span><b>癌症營養門診 PG-SGA</b>：是否須先從 HIS 讀回既有分數再編輯；若是，需另開一支院方 API。</li>
       </ol>
     </div>
     <div class="card">
@@ -923,7 +922,6 @@ table.map td.d{font-size:12px;color:#55606C}
         <li>藥理分類代碼，並標示哪些屬於需特別呈現的 7 類（HIS-08、HIS-12）</li>
         <li>代碼表完整清單（HIS-12）：飲食醫囑、飲食種類（含是否為管灌）、飲食限制、營養醫令、門診別、衛教項目、14 大癌別</li>
         <li>伙食作業的搭餐時段、主食、主菜、加點等實際欄位（HIS-10）</li>
-        <li>平台暫時無法服務時，HIS 按鍵的處理方式（PLT-01）</li>
         <li>病人下載入口的正式網域與轉接方式（PLT-04）</li>
         <li>營養部相關：門診備註欄範例、帕金森分期標準、靜脈營養個案的熱量處理方式（詳細規格 8.3）</li>
       </ul>

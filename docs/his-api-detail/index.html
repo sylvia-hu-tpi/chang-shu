@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="doc-version" content="v2 草案">
-<meta name="doc-date" content="2026-12-03">
+<meta name="doc-date" content="2026-12-07">
 <title>HIS 介接 API 規格（詳細版）</title>
 <!-- 本檔由 build.js 自動產生，請勿手改；改樣式請改 template/style.css，改內容請改 HIS介接API規格_v2.md 後重跑 build。 -->
 <style>
@@ -145,6 +145,10 @@ blockquote.note.ask strong{color:#8A4A0E}
 /* 文末 */
 .doc-end{text-align:center;color:var(--muted)}
 
+/* 嵌入圖（PLT-01 流程圖等） */
+.fig{display:block;margin:3mm 0 4mm;break-inside:avoid;border:1px solid var(--line);border-radius:8px;padding:3mm}
+.fig-cap{display:block;text-align:center;color:var(--muted);font-size:9pt;margin-top:2mm}
+
 </style>
 </head>
 <body>
@@ -205,7 +209,7 @@ blockquote.note.ask strong{color:#8A4A0E}
     <li class="l2"><a href="#sec-4"><span class="t">4. 平台提供的 API（HIS → 平台）</span><span class="dots"></span><span class="pg" data-for="sec-4"></span></a></li>
     <li class="l3"><a href="#sec-4-1"><span class="t">4.1 總覽</span><span class="dots"></span><span class="pg" data-for="sec-4-1"></span></a></li>
     <li class="l3"><a href="#sec-4-2"><span class="t">4.2 紀錄狀態</span><span class="dots"></span><span class="pg" data-for="sec-4-2"></span></a></li>
-    <li class="l3 api plt"><a href="#plt-01"><span class="t"><span class="id">PLT-01</span>開啟平台（建立啟動並取得啟動網址）</span><span class="dots"></span><span class="pg" data-for="plt-01"></span></a></li>
+    <li class="l3 api plt"><a href="#plt-01"><span class="t"><span class="id">PLT-01</span>開啟平台（建立啟動並取得 ticket）</span><span class="dots"></span><span class="pg" data-for="plt-01"></span></a></li>
     <li class="l3 api plt"><a href="#plt-02"><span class="t"><span class="id">PLT-02</span>取回紀錄</span><span class="dots"></span><span class="pg" data-for="plt-02"></span></a></li>
     <li class="l3 api plt"><a href="#plt-03"><span class="t"><span class="id">PLT-03</span>紀錄文件（PDF）檢視網址</span><span class="dots"></span><span class="pg" data-for="plt-03"></span></a></li>
     <li class="l3 api plt"><a href="#plt-04"><span class="t"><span class="id">PLT-04</span>病人下載文件</span><span class="dots"></span><span class="pg" data-for="plt-04"></span></a></li>
@@ -477,7 +481,7 @@ blockquote.note.ask strong{color:#8A4A0E}
 <tr>
 <td class="c-http">404</td>
 <td class="c-key"><code>PATIENT_NOT_FOUND</code>／<code>ENCOUNTER_NOT_FOUND</code></td>
-<td><strong>病歷號或就診序號不存在</strong>（有此病人但沒資料是 200 加空陣列，不是 404）。平台 PLT-02 另有 <code>LAUNCH_NOT_FOUND</code>（<code>launchId</code> 不存在）。PLT-01 的 <code>launchUrl</code> 逾時或已使用為 410 <code>LAUNCH_URL_EXPIRED</code></td>
+<td><strong>病歷號或就診序號不存在</strong>（有此病人但沒資料是 200 加空陣列，不是 404）。平台 PLT-02 另有 <code>LAUNCH_NOT_FOUND</code>（<code>launchId</code> 不存在）。PLT-01 的 <code>ticket</code> 逾時或已使用為 410 <code>TICKET_EXPIRED</code></td>
 </tr>
 <tr>
 <td class="c-http">422</td>
@@ -724,11 +728,6 @@ blockquote.note.ask strong{color:#8A4A0E}
 <td class="c-key"><code>age</code></td>
 <td class="c-type">integer</td>
 <td>實足年齡（由 HIS 計算）</td>
-</tr>
-<tr>
-<td class="c-key"><code>nationalId</code></td>
-<td class="c-type">string|null</td>
-<td>身分證字號（無身分證者請提供居留證號等可識別證號，見 8.4 #14）。<strong>僅供 PLT-04 病人下載 PDF 前的身分核對使用</strong>：平台於核對時取用，不保存、不顯示於畫面</td>
 </tr>
 </tbody>
 </table>
@@ -2509,8 +2508,8 @@ blockquote.note.ask strong{color:#8A4A0E}
 <tbody>
 <tr>
 <td class="c-id">PLT-01</td>
-<td>開啟平台（建立啟動、取得啟動網址）</td>
-<td><code class="mp mp-post"><span class="m">POST</span> <span class="p">/launches</span></code>，再以瀏覽器開啟回傳的 <code>launchUrl</code></td>
+<td>開啟平台（建立啟動、取得 ticket）</td>
+<td><code class="mp mp-post"><span class="m">POST</span> <span class="p">/launches</span></code>，HIS 以回傳的 <code>ticket</code> 組成啟動網址，再以瀏覽器開啟</td>
 <td>HIS 畫面按鍵：HIS 後端先呼叫，再開瀏覽器</td>
 </tr>
 <tr>
@@ -2527,14 +2526,14 @@ blockquote.note.ask strong{color:#8A4A0E}
 </tr>
 <tr>
 <td class="c-id">PLT-04</td>
-<td>病人下載文件</td>
-<td><code class="mp mp-get"><span class="m">GET</span> <span class="p">/shared-documents/{shareToken}</span></code>（驗證頁）、<code class="mp mp-post"><span class="m">POST</span> <span class="p">/shared-documents/{shareToken}/pdf</span></code>（驗證後取得 PDF）</td>
+<td>病人下載文件（去識別化 PDF）</td>
+<td><code class="mp mp-get"><span class="m">GET</span> <span class="p">/shared-documents/{shareToken}/pdf</span></code></td>
 <td>病人掃描 QR Code，經院方對外入口轉接</td>
 </tr>
 </tbody>
 </table>
 <p>PLT-02 的路徑只有一支，以請求欄位 <code>recordTypes</code> 區分紀錄種類；HIS 不需要針對不同作業呼叫不同介面。HIS 可在使用者完成後立即呼叫，也可定時輪詢，兩種方式平台都支援。</p>
-<p><strong>認證</strong>：HIS 後端呼叫 PLT-01、PLT-02 時，使用 <code>Authorization: Bearer &lt;token&gt;</code>，token 由平台簽發給 HIS 的服務帳號，簽發方式待確認（見 8.1 #1）。PLT-03 由使用者瀏覽器開啟，走院內網路與 SSO；PLT-04 以 <code>shareToken</code> 加病人的身分證字號驗證。</p>
+<p><strong>認證</strong>：HIS 後端呼叫 PLT-01、PLT-02 時，使用 <code>Authorization: Bearer &lt;token&gt;</code>，token 由平台簽發給 HIS 的服務帳號，簽發方式待確認（見 8.1 #1）。PLT-03 由使用者瀏覽器開啟，走院內網路與 SSO；PLT-04 不需登入或身分核對，憑 <code>shareToken</code> 下載去識別化 PDF。</p>
 <h3 id="sec-4-2">4.2 紀錄狀態</h3>
 <table>
 <thead>
@@ -2629,8 +2628,89 @@ blockquote.note.ask strong{color:#8A4A0E}
 </ul>
 <hr>
 <section class="api plt">
-<h3 id="plt-01" class="api-h"><span class="id">PLT-01</span><span class="nm"> 開啟平台（建立啟動並取得啟動網址）</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">呼叫者：HIS 後端</span></span><!--/x--></h3>
-<p>使用者在 HIS 按鍵開啟平台時，分兩步：<strong>HIS 後端先 POST 到平台建立這次啟動，平台回傳 <code>launchId</code> 與 <code>launchUrl</code>；HIS 再用瀏覽器開啟 <code>launchUrl</code>。</strong> 病歷號只出現在 HIS 後端對平台的 POST 本文，<strong>網址不含病歷號與任何識別資訊</strong>（院方要求：網址參數須依規範編碼或加密；院方規定病歷號不得出現在 URL）。規格待院方確認（1124 會議紀錄：12/10）。</p>
+<h3 id="plt-01" class="api-h"><span class="id">PLT-01</span><span class="nm"> 開啟平台（建立啟動並取得 ticket）</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">呼叫者：HIS 後端</span></span><!--/x--></h3>
+<p>使用者在 HIS 按鍵開啟平台時，分兩步：<strong>HIS 後端先 POST 到平台建立這次啟動，平台回傳 <code>launchId</code> 與 <code>ticket</code>；HIS 以 <code>ticket</code> 組成啟動網址，再用瀏覽器開啟。</strong> 病歷號只出現在 HIS 後端對平台的 POST 本文，<strong>網址只含一次性的 <code>ticket</code>，不含病歷號與任何識別資訊</strong>（院方要求：網址參數須依規範編碼或加密；院方規定病歷號不得出現在 URL）。</p>
+<p><span class="fig"><!--x--><svg role="img" aria-label="PLT-01 啟動流程" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" font-family="'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif" font-size="14" fill="#26323F">
+  <defs>
+    <marker id="plt01-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F3D62"/>
+    </marker>
+    <marker id="plt01-arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1B6F6F"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="720" fill="#FFFFFF"/>
+
+  <!-- 參與者 -->
+  <g font-weight="700" text-anchor="middle">
+    <rect x="60" y="20" width="160" height="44" rx="8" fill="#EFF5FC" stroke="#2C5D9B" stroke-width="1.5"/>
+    <text x="140" y="47">HIS（畫面＋後端）</text>
+    <rect x="310" y="20" width="160" height="44" rx="8" fill="#EFF5FC" stroke="#2C5D9B" stroke-width="1.5"/>
+    <text x="390" y="47">使用者的瀏覽器</text>
+    <rect x="560" y="20" width="160" height="44" rx="8" fill="#E9F6F6" stroke="#1B6F6F" stroke-width="1.5"/>
+    <text x="640" y="47">AI 平台</text>
+    <rect x="780" y="20" width="160" height="44" rx="8" fill="#F5F8FC" stroke="#5A6572" stroke-width="1.5"/>
+    <text x="860" y="47">院方 SSO</text>
+  </g>
+
+  <!-- 生命線 -->
+  <g stroke="#D5E2F1" stroke-width="2" stroke-dasharray="4 4">
+    <line x1="140" y1="64" x2="140" y2="560"/>
+    <line x1="390" y1="64" x2="390" y2="560"/>
+    <line x1="640" y1="64" x2="640" y2="560"/>
+    <line x1="860" y1="64" x2="860" y2="560"/>
+  </g>
+
+  <!-- ① 建立啟動 -->
+  <text x="150" y="98" font-weight="700" fill="#1F3D62">① 使用者按鍵，HIS 後端呼叫 POST /launches</text>
+  <line x1="140" y1="110" x2="636" y2="110" stroke="#1F3D62" stroke-width="2" marker-end="url(#plt01-arr)"/>
+  <text x="150" y="130" font-size="12.5" fill="#5A6572">classId、patientId、encounterId、operatorId（帶服務 token；病歷號只在後端之間傳遞）</text>
+
+  <!-- ② 回傳 -->
+  <text x="630" y="166" font-weight="700" fill="#1B6F6F" text-anchor="end">② 平台回傳 launchId ＋ ticket ＋ ticketExpiresAt</text>
+  <line x1="640" y1="178" x2="144" y2="178" stroke="#1B6F6F" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#plt01-arr-t)"/>
+
+  <!-- ③ 組網址 -->
+  <rect x="40" y="200" width="420" height="50" rx="6" fill="#FDF6ED" stroke="#D9822B" stroke-width="1.2"/>
+  <text x="52" y="220" font-weight="700" fill="#1F3D62">③ HIS 依所在環境（SIT／UAT／正式）組網址</text>
+  <text x="52" y="240" font-size="12.5" font-family="Consolas,'Microsoft JhengHei',monospace">https://&lt;平台主機&gt;/launch?ticket=&lt;ticket&gt;</text>
+  <line x1="140" y1="272" x2="386" y2="272" stroke="#1F3D62" stroke-width="2" marker-end="url(#plt01-arr)"/>
+  <text x="150" y="266" font-size="12.5" fill="#5A6572">以瀏覽器開啟</text>
+
+  <!-- ④ 開啟 -->
+  <text x="400" y="314" font-weight="700" fill="#1F3D62">④ GET /launch?ticket=…</text>
+  <line x1="390" y1="326" x2="636" y2="326" stroke="#1F3D62" stroke-width="2" marker-end="url(#plt01-arr)"/>
+  <text x="400" y="346" font-size="12.5" fill="#5A6572">網址只有一次性 ticket，沒有病歷號</text>
+
+  <!-- ⑤ SSO -->
+  <text x="650" y="382" font-weight="700" fill="#1F3D62">⑤ 要求 SSO 登入</text>
+  <line x1="640" y1="394" x2="856" y2="394" stroke="#1F3D62" stroke-width="2" marker-end="url(#plt01-arr)"/>
+  <line x1="860" y1="432" x2="644" y2="432" stroke="#1B6F6F" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#plt01-arr-t)"/>
+  <text x="650" y="452" font-size="12.5" fill="#5A6572">登入者必須等於 operatorId 才放行</text>
+
+  <!-- ⑥ 開啟畫面 -->
+  <text x="630" y="482" font-weight="700" fill="#1B6F6F" text-anchor="end">⑥ 開啟該病人的作業畫面，ticket 立即作廢</text>
+  <line x1="640" y1="494" x2="394" y2="494" stroke="#1B6F6F" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#plt01-arr-t)"/>
+
+  <!-- ⑦ 取回紀錄 -->
+  <text x="150" y="530" font-weight="700" fill="#1F3D62">⑦ 之後：HIS 後端以 launchId 呼叫 PLT-02 取回這次作業的紀錄</text>
+  <line x1="140" y1="542" x2="636" y2="542" stroke="#1F3D62" stroke-width="2" marker-end="url(#plt01-arr)"/>
+
+  <!-- 兩個值的差別 -->
+  <rect x="40" y="580" width="430" height="120" rx="10" fill="#FDF6ED" stroke="#D9822B" stroke-width="1.5"/>
+  <text x="58" y="606" font-weight="700" font-size="15" fill="#D9822B">ticket（開門用的一次性票）</text>
+  <text x="58" y="632" font-size="13">・會出現在瀏覽器網址列</text>
+  <text x="58" y="656" font-size="13">・5 分鐘內、只能用一次；用過或逾時即失效</text>
+  <text x="58" y="680" font-size="13">・失效後回 HIS 再按一次按鍵，取得新的 ticket</text>
+
+  <rect x="490" y="580" width="430" height="120" rx="10" fill="#E9F6F6" stroke="#1B6F6F" stroke-width="1.5"/>
+  <text x="508" y="606" font-weight="700" font-size="15" fill="#1B6F6F">launchId（這次作業的紀錄編號）</text>
+  <text x="508" y="632" font-size="13">・只在 HIS 後端與平台之間傳遞，不進網址</text>
+  <text x="508" y="656" font-size="13">・本身打不開任何畫面，須帶服務 token 呼叫 PLT-02</text>
+  <text x="508" y="680" font-size="13">・與紀錄同保存 5 年，超過後查詢回 404</text>
+</svg>
+<!--/x--><span class="fig-cap">PLT-01 啟動流程</span></span></p>
 <p class="lbl"><strong>步驟 1：建立啟動（HIS 後端 → 平台）</strong></p>
 <p><code class="mp mp-post"><span class="m">POST</span> <span class="p">/launches</span></code>　認證同 PLT-02（服務 token，見 4.1）。</p>
 <table>
@@ -2683,35 +2763,97 @@ blockquote.note.ask strong{color:#8A4A0E}
 <tr>
 <td class="c-key"><code>launchId</code></td>
 <td class="c-type">string</td>
-<td>本次作業識別，由平台產生的隨機值（不含病人資訊、猜不到）。用來串聯本次作業與其產生的紀錄，<strong>長期有效</strong>，HIS 之後以此值呼叫 PLT-02。產生、沿用與更新規則見下方 <span class="q">❓</span></td>
+<td>本次作業識別，由平台產生的隨機值（不含病人資訊、猜不到）。用來串聯本次作業與其產生的紀錄，HIS 之後以此值呼叫 PLT-02。<strong>與該次作業產生的紀錄同保存期限（5 年）</strong>；超過後紀錄刪除，以此值呼叫 PLT-02 回 404 <code>LAUNCH_NOT_FOUND</code>。<code>launchId</code> 本身打不開任何畫面，只有帶服務 token 呼叫 PLT-02 才查得到紀錄。產生與沿用規則見下方「launchId 的產生與沿用」</td>
 </tr>
 <tr>
-<td class="c-key"><code>launchUrl</code></td>
+<td class="c-key"><code>ticket</code></td>
 <td class="c-type">string</td>
-<td>啟動網址，<strong>短效</strong>（建議 5 分鐘、單次使用），平台直接組好，HIS 不需自行拼接。形式例：<code>https://&lt;平台&gt;/launch?ticket=&lt;隨機值&gt;</code>，<code>ticket</code> 與 <code>launchId</code> 是不同的值</td>
+<td>一次性啟動票，由平台產生的隨機值（URL-safe 字元：英數、<code>-</code>、<code>_</code>），<strong>5 分鐘內有效、只能使用一次</strong>。與 <code>launchId</code> 是不同的值。HIS 以它組成啟動網址，用法見步驟 2</td>
 </tr>
 <tr>
-<td class="c-key"><code>launchUrlExpiresAt</code></td>
+<td class="c-key"><code>ticketExpiresAt</code></td>
 <td class="c-type">string</td>
-<td><code>launchUrl</code> 失效時間</td>
+<td><code>ticket</code> 失效時間</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p class="lbl"><strong>步驟 2：開啟平台（瀏覽器）</strong></p>
-<p>HIS 以瀏覽器開啟 <code>launchUrl</code>。平台要求 SSO 登入，且登入者必須等於步驟 1 的 <code>operatorId</code>，驗證通過後才開啟該病人的作業畫面。<code>launchUrl</code> 逾時或已使用 → 410 <code>LAUNCH_URL_EXPIRED</code>，HIS 重新呼叫步驟 1 即可取得新的 <code>launchUrl</code>。</p>
+<p class="lbl"><strong>步驟 2：組成啟動網址並開啟（瀏覽器）</strong></p>
+<div class="keep">
+<p>HIS 依所在環境，把 <code>ticket</code> 接在平台主機的啟動路徑後面，組成啟動網址，再以瀏覽器開啟：</p>
+<pre><code>https://&lt;平台主機&gt;/launch?ticket=&lt;ticket&gt;
+</code></pre>
+</div>
+<table>
+<thead>
+<tr>
+<th>環境</th>
+<th>啟動網址範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SIT</td>
+<td><code>https://&lt;平台 SIT 主機&gt;/launch?ticket=q7Z2mK9xR4vT0bN8LwYc3sHd</code></td>
+</tr>
+<tr>
+<td>UAT</td>
+<td><code>https://&lt;平台 UAT 主機&gt;/launch?ticket=q7Z2mK9xR4vT0bN8LwYc3sHd</code></td>
+</tr>
+<tr>
+<td>正式</td>
+<td><code>https://&lt;平台正式主機&gt;/launch?ticket=q7Z2mK9xR4vT0bN8LwYc3sHd</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>平台主機依環境不同，於部署時由雙方約定；路徑 <code>/launch</code> 與參數名稱 <code>ticket</code> 各環境相同。</li>
+<li><code>ticket</code> 只含 URL-safe 字元，直接接在網址後即可，不需再編碼。</li>
+<li>每個環境的平台只認得自己簽發的 <code>ticket</code>：在 SIT 呼叫步驟 1 取得的 <code>ticket</code>，只能接在 SIT 的平台主機上使用。</li>
+</ul>
+<p>平台要求 SSO 登入，且登入者必須等於步驟 1 的 <code>operatorId</code>，驗證通過後才開啟該病人的作業畫面，<code>ticket</code> 隨即作廢。<code>ticket</code> 逾時或已使用時，平台顯示「連結已失效，請從 HIS 重新開啟」（HTTP 410 <code>TICKET_EXPIRED</code>）；使用者回 HIS 再按一次按鍵，HIS 重新呼叫步驟 1 即可取得新的 <code>ticket</code>（<code>launchId</code> 依下方規則沿用）。</p>
+<p><strong>平台暫時無法服務時</strong>：步驟 1 失敗（逾時或 5xx）時，HIS 顯示「AI 平台暫時無法使用，請稍後再試」，不開啟瀏覽器；使用者可再按一次按鍵重試，HIS 不需自動重試。</p>
+<p class="lbl"><strong>launchId 的產生與沿用</strong></p>
+<div class="keep">
+<p>平台每次收到步驟 1，依下列規則決定回傳原來的 <code>launchId</code> 還是產生新的：</p>
+<table>
+<thead>
+<tr>
+<th>情境</th>
+<th><code>launchId</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同一病人、同一次就診、同一個 <code>classId</code>，且該次作業尚未完成（紀錄還不是 <code>COMPLETED</code>，含住院停在 <code>NOTE_COMPLETED</code>）</td>
+<td>沿用原來的</td>
+</tr>
+<tr>
+<td>該次作業已完成（紀錄為 <code>COMPLETED</code>）</td>
+<td>產生新的</td>
+</tr>
+<tr>
+<td>換了一次就診（<code>encounterId</code> 不同，例如門診換了新的看診）或換了 <code>classId</code></td>
+<td>產生新的</td>
+</tr>
+<tr>
+<td>作業中重新產生衛教內容</td>
+<td>沿用（仍是同一次作業）</td>
+</tr>
+<tr>
+<td>已完成的紀錄撤回更正</td>
+<td>更正後的紀錄仍歸在原來的 <code>launchId</code>；即使更正是在之後另一次啟動中操作，也不會改掛到新的 <code>launchId</code>。HIS 以原來的 <code>launchId</code> 呼叫 PLT-02，就會取得最新修訂版（與 PLT-03 同一網址顯示最新修訂版一致）</td>
+</tr>
+<tr>
+<td>只按鍵進入平台檢視歷史紀錄，沒有產生任何紀錄</td>
+<td>平台在按鍵當下無法得知使用者只是檢視，仍依上列規則回傳 <code>launchId</code>。這次沒有產生紀錄時，以該 <code>launchId</code> 呼叫 PLT-02 回空陣列；下次按鍵時作業仍未完成，沿用同一個</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>「同一次就診」以 <code>encounterId</code> 判斷；步驟 1 未帶 <code>encounterId</code> 時，以病歷號＋按鍵當日視為同一次就診。</p>
 <p>使用者也可以不經 HIS，直接在平台輸入病歷號查詢（1124 會議紀錄：衛教中心的第二個入口）；此時平台以 HIS-01、HIS-02 查詢病人與就診，不需要啟動連結。</p>
-<p>平台會保存每次啟動紀錄。</p>
-<blockquote class="note ask long">
-<p><span class="q">❓</span> <strong>待與院方確認（12/10）</strong></p>
-<ol>
-<li><strong><code>launchId</code> 沿用規則</strong>：同一病人、同一次就診、同一個 <code>classId</code> 再按一次按鍵，回傳原來的 <code>launchId</code> 還是新產一個？我方提案：該次作業未完成就沿用，已完成（或門診換新的看診）才新產。重新產生衛教內容、僅檢視歷史紀錄時是否沿用，也請一併確認。</li>
-<li><strong>HIS 能否在按鍵時由後端呼叫平台</strong>：這是此做法的前提。請院方確認該畫面可以發出後端呼叫，並取得 <code>launchUrl</code> 後開啟瀏覽器。</li>
-<li><strong>平台暫時無法服務時</strong>：步驟 1 會失敗，HIS 按鍵應如何處理（顯示錯誤、稍後重試）。</li>
-<li><strong>網址只含一次性隨機編號，不含任何識別資訊</strong>，這樣是否符合院方「參數須依規範編碼或加密」的要求。</li>
-<li><strong>SSO</strong>：平台要求登入者等於 <code>operatorId</code>，需院方提供 SSO 串接規格（見 8.1 #1）。</li>
-</ol>
-</blockquote>
+<p>平台會保存每次啟動紀錄，保存期限與紀錄相同（5 年）。</p>
 <hr>
 </section>
 <section class="api plt">
@@ -2932,7 +3074,7 @@ blockquote.note.ask strong{color:#8A4A0E}
 }
 </code></pre>
 </div>
-<p><strong>錯誤</strong>：<code>launchId</code> 不存在 → 404 <code>LAUNCH_NOT_FOUND</code>；同時缺少 <code>launchId</code> 與 <code>patientId</code> → 400 <code>INVALID_PARAMETER</code>。</p>
+<p><strong>錯誤</strong>：<code>launchId</code> 不存在或已超過保存期限（5 年）→ 404 <code>LAUNCH_NOT_FOUND</code>；同時缺少 <code>launchId</code> 與 <code>patientId</code> → 400 <code>INVALID_PARAMETER</code>。</p>
 <hr>
 </section>
 <section class="api plt">
@@ -2984,9 +3126,8 @@ blockquote.note.ask strong{color:#8A4A0E}
 </section>
 <section class="api plt">
 <h3 id="plt-04" class="api-h"><span class="id">PLT-04</span><span class="nm"> 病人下載文件</span><span class="sp"></span><!--x--><span class="chips x-added"><span class="scope">呼叫者：病人手機（經院方對外入口）</span></span><!--/x--></h3>
-<p><code class="mp mp-get"><span class="m">GET</span> <span class="p">/shared-documents/{shareToken}</span></code>（驗證頁）<br>
-<code class="mp mp-post"><span class="m">POST</span> <span class="p">/shared-documents/{shareToken}/pdf</span></code>（驗證後取得 PDF）</p>
-<p>病人掃描衛教單張上的 QR Code，先在驗證頁輸入自己的身分證字號，平台核對通過才提供 PDF。流程依 1124 會議紀錄：</p>
+<p><code class="mp mp-get"><span class="m">GET</span> <span class="p">/shared-documents/{shareToken}/pdf</span></code></p>
+<p>病人掃描文件上的 QR Code，直接下載<strong>去識別化版本</strong>的 PDF，不需登入、也不需輸入身分證字號（院方考量住院長者操作不便，不設身分核對）。個人化營養衛教單與衛教紀錄單上都印有 QR Code。流程依 1124 會議紀錄：</p>
 <blockquote class="note">
 <p>病人手機 → 院方對外入口 → 反向代理／WAF → APIM（或院方網頁程式轉呼叫）→ 平台</p>
 </blockquote>
@@ -3000,19 +3141,11 @@ blockquote.note.ask strong{color:#8A4A0E}
 <tbody>
 <tr>
 <td class="c-key"><code>shareToken</code></td>
-<td>與 <code>recordId</code> 不同的隨機值，專供病人下載，可個別撤銷。<strong>每份紀錄一個固定的 <code>shareToken</code></strong>，PDF 上的 QR Code 每次組成都是同一個</td>
-</tr>
-<tr>
-<td class="c-key">驗證</td>
-<td><code>POST</code> 本文為 <code>{ &quot;nationalId&quot;: &quot;...&quot; }</code>（身分證字號不放在網址）。平台向 HIS-01 取得該病人的 <code>nationalId</code> 核對，不保存</td>
+<td>與 <code>recordId</code> 不同的隨機值，專供病人下載，可個別撤銷。<strong>每份紀錄一個固定的 <code>shareToken</code></strong>，PDF 上的 QR Code 每次組成都是同一個。下載不經身分核對，<code>shareToken</code> 是唯一的保護：平台以密碼學安全亂數產生，長度至少 128 位元，無法由 <code>recordId</code>、病歷號或時間推得</td>
 </tr>
 <tr>
 <td class="c-key">回應</td>
-<td>200 <code>application/pdf</code>；未就緒 202 <code>{ &quot;status&quot;: &quot;PROCESSING&quot; }</code>；過期 410；身分證字號不符 403 <code>VERIFICATION_FAILED</code>；連續錯誤達上限 429 <code>TOO_MANY_ATTEMPTS</code></td>
-</tr>
-<tr>
-<td class="c-key">次數限制</td>
-<td>同一 <code>shareToken</code> 連續核對失敗 5 次，鎖定 30 分鐘（我方提案，院方有資安要求可調整）。PDF 本身不加密</td>
+<td>200 <code>Content-Type: application/pdf</code>，<code>Cache-Control: no-store</code>；未就緒 202 <code>{ &quot;status&quot;: &quot;PROCESSING&quot; }</code>；<code>shareToken</code> 不存在 404；已撤銷或超過保存期限 410</td>
 </tr>
 <tr>
 <td class="c-key">有效期</td>
@@ -3024,7 +3157,58 @@ blockquote.note.ask strong{color:#8A4A0E}
 </tr>
 </tbody>
 </table>
-<p><strong>與 PLT-03 的差別</strong>：HIS 使用者經 PLT-03 取得 PDF，由院方 SSO 驗證，只有通過 SSO 的帳號才能開啟；病人經 PLT-04 取得 PDF 不經 SSO，改以身分證字號核對並限制嘗試次數。兩者是同一份紀錄、同一個範本。</p>
+<div class="keep">
+<p><strong>去識別化</strong>：平台從紀錄即時組成 PDF 時，先移除可直接識別病人的資料，再產出。病人拿到的 PDF 只提供衛教資訊，沒有可對應到特定病人的個資。</p>
+<table>
+<thead>
+<tr>
+<th>處理</th>
+<th class="c-key">項目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>移除</td>
+<td class="c-key">姓名、病歷號、出生日期、就診序號（住院序號、門診序號）、床號、簽名</td>
+</tr>
+<tr>
+<td>保留</td>
+<td class="c-key">性別、年齡、身高、體重、BMI、診斷、檢驗值、衛教日期，以及建議與衛教內容</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>保留的項目是個人化建議（例如每日建議熱量）的計算依據，病人回家才看得懂建議從何而來；沒有姓名與病歷號，他人拿到也無法對應到是哪位病人。</p>
+<div class="keep">
+<p class="lbl"><strong>與 PLT-03 的差別</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>PLT-03</th>
+<th>PLT-04</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>使用者</td>
+<td>HIS 使用者</td>
+<td>病人</td>
+</tr>
+<tr>
+<td>驗證</td>
+<td>院內網路＋院方 SSO</td>
+<td>不需登入，憑 QR Code 中的 <code>shareToken</code></td>
+</tr>
+<tr>
+<td>PDF 內容</td>
+<td>完整版（含病人識別資料）</td>
+<td>去識別化版</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>兩者來自同一份紀錄，平台每次即時組成，不保存 PDF 檔；紀錄撤回更正後，兩者都顯示最新修訂版。</p>
 <p>正式網域、路徑與轉接方式，待部署與整合測試時確認。</p>
 <hr>
 </section>
@@ -3860,7 +4044,7 @@ blockquote.note.ask strong{color:#8A4A0E}
 <td class="c-id">OPD-01</td>
 <td>門診病人基本資料</td>
 <td>HIS-01</td>
-<td>與住院、衛教共用；v4 p.35 不回傳身分證，本版例外回傳 <code>nationalId</code>，僅供 PLT-04 下載前核對身分，不保存、不顯示</td>
+<td>與住院、衛教共用</td>
 </tr>
 <tr>
 <td class="c-id">OPD-02</td>
@@ -3915,7 +4099,7 @@ blockquote.note.ask strong{color:#8A4A0E}
 <li>HIS-14 既有衛教紀錄、HIS-15 既有營養紀錄：v4 沒有列。平台上線前已存在的紀錄只在 HIS 或個管系統內，需要讀取才能顯示前次紀錄。</li>
 </ul>
 <h3 id="sec-7-4">7.4 平台提供的 API</h3>
-<p>v4 的啟動連結只列出參數構想（含 <code>admissionDate</code>、<code>visitDate</code>、<code>encounterId2</code>），QR 下載 PDF 無規格；本版啟動改為 HIS 後端先 POST 到平台，平台回傳 <code>launchId</code> 與短效的 <code>launchUrl</code>，網址不含病歷號與任何識別資訊（見 PLT-01）。本版新增 PLT-02、PLT-03、PLT-04（原 PLT-04 簽名圖檔已取消，原 PLT-05 遞補為 PLT-04），並將 PDF 改為動態產生的檢視網址。</p>
+<p>v4 的啟動連結只列出參數構想（含 <code>admissionDate</code>、<code>visitDate</code>、<code>encounterId2</code>），QR 下載 PDF 無規格；本版啟動改為 HIS 後端先 POST 到平台，平台回傳 <code>launchId</code> 與短效的 <code>ticket</code>，由 HIS 依環境組成啟動網址，網址不含病歷號與任何識別資訊（見 PLT-01）。本版新增 PLT-02、PLT-03、PLT-04（原 PLT-04 簽名圖檔已取消，原 PLT-05 遞補為 PLT-04），並將 PDF 改為動態產生的檢視網址。</p>
 <hr>
 <h2 id="sec-8">8. 待院方確認事項</h2>
 <h3 id="sec-8-1">8.1 認證與連線</h3>
@@ -3927,7 +4111,12 @@ blockquote.note.ask strong{color:#8A4A0E}
 <li>SSO 串接規格與測試資訊；HIS 使用者點擊 <code>documentUrl</code> 時，院內網路與 SSO 驗證流程能否達成。</li>
 </ul>
 </li>
-<li><strong>啟動連結</strong>（PLT-01，1124 會議紀錄預定 12/10）：<code>launchId</code> 的沿用、更新規則；HIS 按鍵時能否由後端呼叫平台；平台無法服務時的處理；網址只含一次性隨機編號是否符合院方規範。細節見 PLT-01 的 <span class="q">❓</span> 清單。</li>
+<li><strong>啟動連結</strong>（PLT-01）：
+<ul>
+<li>HIS 按鍵時能否由 HIS 後端先呼叫平台 <code class="mp mp-post"><span class="m">POST</span> <span class="p">/launches</span></code>，取得 <code>ticket</code> 後組成啟動網址再開啟瀏覽器。這是 PLT-01 做法的前提。</li>
+<li>網址只含一次性隨機的 <code>ticket</code>、不含任何識別資訊，是否符合院方「網址參數須依規範編碼或加密」的要求。</li>
+</ul>
+</li>
 <li><strong>院方 API 主機、VPN 與測試環境</strong>：實際主機位置、VPN 申請、測試環境。</li>
 </ol>
 <h3 id="sec-8-2">8.2 資料來源</h3>
@@ -3973,7 +4162,7 @@ blockquote.note.ask strong{color:#8A4A0E}
 </ol>
 <h3 id="sec-8-4">8.4 病人下載</h3>
 <ol start="14">
-<li><strong>QR 下載入口</strong>（PLT-04）：正式網域與路徑，採院方網頁程式轉呼叫或 APIM 轉接。有效期與紀錄保存期限同為 5 年，院方有不同要求再調整。病人下載前須輸入身分證字號核對（連續錯 5 次鎖定 30 分鐘，我方提案），請院方確認 HIS-01 能提供 <code>nationalId</code>；外籍人士、無身分證字號者（例如新生兒）的核對規則（居留證號、出生日期或其他）也請院方確認。</li>
+<li><strong>QR 下載入口</strong>（PLT-04）：正式網域與路徑，採院方網頁程式轉呼叫或 APIM 轉接。有效期與紀錄保存期限同為 5 年，院方有不同要求再調整。</li>
 </ol>
 <hr>
 <p class="doc-end"><em>文件結束</em></p>
