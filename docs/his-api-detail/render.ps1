@@ -15,6 +15,11 @@ $outName = "HIS$($zh1)API$($zh2)_$($zh3).pdf"
 $out     = [System.IO.Path]::Combine($docs, $outName)
 
 $nodeDir = 'C:\Program Files\nodejs'
+if (-not (Test-Path (Join-Path $nodeDir 'node.exe'))) {
+  # Fallback: node on PATH (e.g. nvm4w installs it elsewhere)
+  $found = Get-Command node -ErrorAction SilentlyContinue
+  if ($found) { $nodeDir = Split-Path -Parent $found.Source }
+}
 $node    = Join-Path $nodeDir 'node.exe'
 $npm     = Join-Path $nodeDir 'npm.cmd'
 $edge    = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'

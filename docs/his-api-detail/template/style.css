@@ -135,3 +135,7 @@ blockquote.note.ask strong{color:#8A4A0E}
 
 /* 文末 */
 .doc-end{text-align:center;color:var(--muted)}
+
+/* 嵌入圖（PLT-01 流程圖等） */
+.fig{display:block;margin:3mm 0 4mm;break-inside:avoid;border:1px solid var(--line);border-radius:8px;padding:3mm}
+.fig-cap{display:block;text-align:center;color:var(--muted);font-size:9pt;margin-top:2mm}

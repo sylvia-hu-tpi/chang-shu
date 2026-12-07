@@ -321,6 +321,25 @@ md.renderer.rules.code_inline = (tk, idx) => {
   return `<code>${markQ(esc(c))}</code>`;
 };
 
+// 圖片：以 V2 所在目錄解析相對路徑。SVG 直接嵌入（HTML 與 PDF 不依賴外部檔案），
+// 嵌入內容以 <!--x--> 標記，忠實度自檢時扣除；替代文字作為圖說輸出，與原文字數一致。
+md.renderer.rules.image = (tk, idx) => {
+  const t = tk[idx];
+  const src = t.attrGet('src') || '';
+  const alt = t.children ? md.renderer.renderInlineAsText(t.children, md.options, env) : t.content;
+  const file = path.resolve(path.dirname(SRC), decodeURIComponent(src));
+  if (!/\.svg$/i.test(file) || !fs.existsSync(file)) {
+    warnings.push(`圖片無法嵌入（只支援存在的 SVG）：${src}`);
+    return `<img src="${esc(src)}" alt="${esc(alt)}">`;
+  }
+  const svg = fs.readFileSync(file, 'utf8')
+    .replace(/<\?xml[^>]*>\s*/, '')
+    .replace(/<svg\b([^>]*?)\s(?:width|height)="[^"]*"/g, '<svg$1')
+    .replace(/<svg\b([^>]*?)\s(?:width|height)="[^"]*"/g, '<svg$1')
+    .replace(/<svg\b/, '<svg role="img" aria-label="' + esc(alt) + '" style="width:100%;height:auto;display:block"');
+  return `<span class="fig"><!--x-->${svg}<!--/x--><span class="fig-cap">${markQ(esc(alt))}</span></span>`;
+};
+
 const BODY = md.renderer.render(tokens, md.options, env);
 
 const TOC = toc.map((e) => {
