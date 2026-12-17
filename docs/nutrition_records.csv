@@ -1,0 +1,807 @@
+﻿id,檔案,頁數,性別,床位,身分,住院日期,病人來源,案別,14癌別,入院診斷,IMP主要問題,身高cm,體重kg,BMI,IBW,UBW,ABW,體重變化,熱量算法,熱量kcal,蛋白質算法,蛋白質g,進食路徑,實際_全脂奶,實際_主食,實際_中脂肉,實際_豆製品,實際_魚蛋,實際_蔬菜,實際_水果,實際_油脂,建議_全脂奶,建議_主食,建議_中脂肉,建議_豆製品,建議_魚蛋,建議_蔬菜,建議_水果,建議_油脂,營養品,靜脈營養,實際熱量,實際蛋白質,實際醣類,實際脂肪,攝食量,蛋白質攝食量,低飲食攝食量原因,檢驗項數,檢驗原文,檢驗標色,營養知識,態度,遵從度,診斷組數,診斷1_分類,診斷1_P,診斷1_E,診斷1_S,診斷2_分類,診斷2_P,診斷2_E,診斷2_S,營養處方建議,教育條數,教育內容,目標,醫護團隊溝通,監測項目,上次目標達成情形,備註全文,備註段數,訪視日期,列印日期,個人史,食物過敏,飲食醫囑,藥物摘要,咀嚼,吞嚥,胃排空消化,排便狀況,活動與表徵,管灌_類別,管灌_品項,管灌_克數/份數,管灌_餐次,管灌_熱量,管灌_蛋白質,管灌_脂肪,管灌_醣類,管灌_纖維,營養品表_品項,營養品表_份數,營養品表_熱量(大卡),營養品表_蛋白質(克),營養品表_脂肪(克),營養品表_醣類(克),營養品表_纖維(克),靜脈營養表_類別,靜脈營養表_品項,靜脈營養表_數量,靜脈營養表_熱量大卡,靜脈營養表_蛋白質,靜脈營養表_脂肪,靜脈營養表_醣類,檢驗日期
+R01,營養紀錄1.pdf,2,男,AN02,健保,20261110,NICU,新收案,,急性阻塞性喉炎[嘶哮],Acute Laryngotracheobronchitis,85,11.7,16.2,15.9,11.7,14.9,,BW : 11.7 x 100 = 1170.0,1170.0,BW : 11.7 x 1.2 = 14.04,14.04,Oral,2,2,,0,2,1,0,6,2,6,,1,1,2,2,4,,Taita-No.2 500ml/bot,974.4,35,91.34,52,<50-75%,≧75%,,4,"WBC(White blood cell) 28930(/uL)
+Lymphocyte 77(%)
+Hgb(Hemoglobin) 12.7(g/dL)
+HcT(Hematocrite) 39.6(%)","WBC(White blood cell) H
+Lymphocyte H
+Hgb(Hemoglobin) L
+HcT(Hematocrite) L",,,,1,攝取量(熱量平衡),熱量攝取不足,導致熱量需求增加的病理或生理因素，如：因代謝異化性疾病，致使營養素的需求增加,從飲食估算的熱量攝取低於估計的或測量的RMR需求量,,,,,"維持飲食醫囑:20261110,diet as tolerate,PN:20261110 Taita-No.2 500ml/bot 960 ml QD",5,"1.食慾差時採少量多次，依耐受度調整奶量與次數。
+2.配方奶依標準比例沖泡，避免過稀影響熱量攝取。
+3.可提供軟質食物，如麵包、稀飯，少量嘗試即可。
+4.呼吸喘或發燒時，注意水分補充，避免脫水情形。
+5.症狀改善後逐步增加進食量，持續追蹤體重變化。",增加營養認知,維持飲食醫囑,攝灌食量體重 ,,"2026/11/10 因SOB，由25F轉入AN。
+2026/11/10 AN訪視，醫囑On diet as tolerance，目前飲食自備，食慾尚可，給予增加攝取優質蛋白質飲食衛教，續觀之。",2,20261110,2026/11/25 PM 02:44:03,"11.7Kg
+1. Birth Hx: G1P1, GA: 35+2 wks, BBW: 2450gm，C/S
+2. Hospitaliation Hx: Nil.
+3. Growth and development: normal milestone.",無,"20261110,diet as tolerate
+20261110 Taita-No.2 500ml/bot 960 ml QD","20261110 Secorine Syrup(複方) 120ml/bot 3 ml QID
+20261110 Taita-No.2 500ml/bot 960 ml QD
+20261110 依普芬Ibuprofen 1.2gm/60mlIf BT> 38.5˚C, Ibuprofen po q6h prn 3 ml PRN
+20261110 ★Epinephrine 1ml/amp 1 mg Q2H
+20261110 力佳爽Dexamethasone 5mg/1ml/amp 2 mg Q6H
+20261110 (粉)Acetylcysteine 100mg/2.5gm/包 0.33 包 QID
+20261110 Cyproheptadine 4mg/tab 0.33 tab QID",Good,Good,Good,,"臥床,可活動",,,,,,,,,,,,,,,,,台大2號,Taita-No.2 500ml/bot,1.96,129.4,0,0,32.34,"WBC(White blood cell) 20261110
+Lymphocyte 20261110
+Hgb(Hemoglobin) 20261110
+HcT(Hematocrite) 20261110"
+R02,營養紀錄2.pdf,3,男,8602-2,健保,20261123,"治療餐,Tube Feeding",新收案,,菌血症,"active:
+. anemia, suspect UGI bleeding
+. right lower pneumonia
+. right foot cellulitis
+
+underline:
+.Acute multiple embolic infarcts over left centrum semiolae, right temporal lobe, pons and cerebellum.
+.Hypertention
+.Type 2 diabetes mellitus with neuropathy
+.ESRD with hemodialysis qw 2,4,6
+.Obstructive sleep apnea syndrome(AHI:57.9/hr)
+.BPH
+.PAOD with poor healing wound, Right foot s/p PTA for right PTA-PERONEAL-SFA
+.Right foot toe s/p amputation and debridement",160,75.4,29.5,56.3,75.4,61.1,無法評估,ABW : 61.1 x 30 = 1833.0,1833.0,ABW : 61.1 x 1.2 = 73.32,73.32,NG,,,,,,,,,,,,,,,,,益力康高纖72g,,1501,62.3,217.8,49,≧75%,≧75%,,13,"血糖檢查 200(mg/dl)
+WBC 1-5(/HPF.)
+Lymphocyte 14(%)
+Hgb(Hemoglobin) 7.3(g/dL)
+HcT(Hematocrite) 21.8(%)
+BUN 58(mg/dL)
+Creatinine 4.43(mg/dL)
+eGFR估算 13(mL/min/{1.73_m2})
+Albumin 2.5(g/dL)
+ALT/GPT 92(U/L)
+Glucose(Random) 181(mg/dL)
+Na(Sodium) 128(mmol/L)
+K(Potassium) 3.8(mmol/L)","Lymphocyte L
+Hgb(Hemoglobin) L
+HcT(Hematocrite) L
+BUN H
+Creatinine H
+eGFR估算 L
+Albumin L
+ALT/GPT H
+Na(Sodium) L",不適用,不適用,不適用,1,臨床面(生化的),營養相關檢驗值改變(需指明),腎臟、肝臟、心臟、內分泌、神經的及/或肺臟的功能異常,"↑ BUN, ↑ Cr, ↑ K, ↑ P, ↓ GFR (腎臟疾病",,,,,"建議飲食醫囑:NG feeding DM and Post-uremic diet 1800  kcal
+管灌營養介入：腸道營養組成,灌食時間表
+Tube feeding diet：Bolus 4 meals/day,配方名稱: 普寧勝*3罐+(普寧勝*1罐+康高纖24克)*1餐/天",2,"NG feeding DM and Post-uremic diet 1800  kcal
+普寧勝*3罐+(普寧勝*1罐+康高纖24克)*1餐/天","飲食攝取量達75%建議量,增加營養認知","維持飲食醫囑
+護理師協助處理/觀察營養介入後病患之,飲食攝入量,IO記錄","攝灌食量,生化檢驗報告,排便狀況 ",,*2026/11/25訪視，此因右腳傷口要回黃敦郁醫師門診發現意識變差、低燒改至急診收入院，目前鼻胃管灌食糖尿病配方1800卡，看護代訴消化佳，與醫師討論，調整配方為糖尿病+洗腎配方1800卡，續觀消化及排便。,1,20261125,2026/11/25 PM 02:45:39,"1.Type 2 Diabetes mellitus with medication control
+2.Hypertension with medication control
+3.Heart disease: denied
+4.Lung disease: denied
+5.Renal disease: ESRD with hemodialysis qw 2,4,6
+6.Liver disease: denied
+7.Gastrointestinal: denied
+8.Neuro disease: Acute multiple embolic infarcts over left centrum semiolae, right temporal lobe, pons and cerebellum (20261106-1117 hospitalization)
+9.Other:
+ - BPH
+ - PAOD with poor healing wound, Right foot s/p PTA for right PTA-PERONEAL-SFA
+10.Operation :
+-202603,06 right foot toe s/p amputation and debridement",無,20261123 △特殊飲食NG feeding DM diet 1800  kcal 1  QD,"20261123 Sodium Chloride 0.9% 500ml/bag(濟生)(塑膠軟袋) 1 bag PRN
+20261123 瘍康Pantoprazole 40mg/vialself paid ppi 1vial bid for three days 1 vial Q12H
+20261123 $ 身體約束之護理監測照護費(天)Physical Restraint≧8hr 1  QD
+20261123 △check body weightQW246 1  PRN
+20261123 Hemodialysis QW246 1 次 PRN
+20261123 Exforge(Amlodipine5mg+Valsartan80mg ) 1 tab QD
+20261123 △Change dressing care小換藥(<10公分)RIGHT FOOT 1  QD
+20261123 (力清之)Pitavastatin2mg/tab 1 tab QN
+20261123 Repaglinide 1mg/tab 1 tab TIDAC
+20261123 △Glucose (ONE TOUCH) 1  QID
+20261123 △check pupil size 1  Q8H
+20261123 Magnesium Oxide 250mg/tab 1 tab BID
+20261123 △check GCS 1  Q8H
+20261123 △check vital sign 1  QID
+20261123 Acetaminophen 500mg/tabIF FEVER>38 DEGREE,MAY BE GIVEN UP TO Q6H 1 tab PRN
+20261123 Dextromethorphan Hbr 30mg/tab 1 tab TID
+20261123 (粉)Acetylcysteine 100mg/2.5gm/包 1 包 TID
+20261124 Silymarin 150mg/cap 1 cap TID
+20261124 Ticlopidine 250mg/tab 1 tab QD
+20261124 (Pletaal )Cilostazol 50mg/tab 1 tab BID
+20261124 【4.5g】Piperacillin/Tazobactam 4.5g/vial感控簽核同意使用：請於三日後重新評估，依培養報告調整 0.5 vial Q8H
+20261125 △特殊飲食NG feeding DM Post-uremic diet 1800  kcal 1  QD",不適用,不適用,Good,糊便,臥床,管灌營養品,益力康高纖72g,72,5,1501,62.3,49,217.8,29.9,,,,,,,,,,,,,,,"血糖檢查 20261125
+WBC 20261124
+Lymphocyte 20261123
+Hgb(Hemoglobin) 20261123
+HcT(Hematocrite) 20261123
+BUN 20261123
+Creatinine 20261123
+eGFR估算 20261123
+Albumin 20261123
+ALT/GPT 20261123
+Glucose(Random) 20261123
+Na(Sodium) 20261123
+K(Potassium) 20261123"
+R03,營養紀錄3.pdf,3,男,MI27,健保,20261106,MICU,追蹤,,急性呼吸衰竭，未明示是否伴有缺氧或高碳酸血症,"<Active problems>
+. Septic shock
+. Acute respiratory failure s/p endotracheal tube intubation on 11/6
+. Bilateral pneumonia
+. Liver dysfunction
+
+<Underly disease>
+. Vascular parkisionism
+. Old CVA",170,66,22.8,63.6,66,,體重增加,IBW : 63.6 x 25 = 1590.0,1590.0,IBW : 63.6 x 1.2 = 76.32,76.32,NPO,,,,,,,,,,,,,,,,,,Taita NO.5 400ml/bot,320,0,80,0,0-25%,0-25%,NPO,11,"血糖檢查 154(mg/dl)
+K(Potassium) 2.9(mmol/L)
+WBC(White blood cell) 24820(/uL)
+Lymphocyte 0(%)
+Hgb(Hemoglobin) 11.2(g/dL)
+HcT(Hematocrite) 33.3(%)
+BUN 41(mg/dL)
+Creatinine 1.17(mg/dL)
+eGFR估算 62(mL/min/{1.73_m2})
+Na(Sodium) 135(mmol/L)
+Ca(Calcium) 7.4(mg/dL)","K(Potassium) L
+WBC(White blood cell) H
+Lymphocyte L
+Hgb(Hemoglobin) L
+HcT(Hematocrite) L
+BUN H
+eGFR估算 L
+Na(Sodium) L
+Ca(Calcium) L",不適用,不適用,不適用,2,臨床面(生化的),營養相關檢驗值改變(需指明),腎臟、肝臟、心臟、內分泌、神經的及/或肺臟的功能異常,pO2及pCO2 異常 (肺部疾病),臨床面(功能面),腸胃功能異常,腸胃道結構及/或功能的改變,厭食、噁心、嘔吐、腹瀉、脂肪瀉、便秘、腹痛、逆流、脹氣、打嗝、腹脹、大便失禁,"建議飲食醫囑:suggest keep NPO
+管灌營養介入：無",1,suggest keep NPO,,建議醫師更改飲食醫囑:.目前禁食中，預計今天中午撤管,,未達成,"*因咳嗽、發燒及呼吸喘至彰濱，11/6轉本院MICU。
+*11/6 MICU訪視，預計今天中午開始灌食元素配方1000卡，續追整天灌食耐受狀況。
+*11/11 MICU追蹤，11/9開始灌食元素配方1200卡run 40ml/hr，主護表示灌食消化佳，今天上調熱量至1500卡run 60ml/hr，有便秘狀況，目前sennoside 1#Q12H給予，續觀灌食耐受狀況，待消化狀況穩定，可循序撤除pump並調整為一般配方灌食。
+*11/18 MICU追蹤，目前灌食元素配方1500卡，配方：創快復*5/天，11/16起撤除pump，改為奶袋灌食，主護表示11/17整天僅灌食3餐，反抽消化差，解糊便；今天下調熱量至1000卡，並調整為新普派*4餐/天灌食，續追灌食耐受狀況。
+*11/25 MICU追蹤，目前禁食中，預計今天中午撤管。",5,20261125,2026/11/25 PM 02:46:50,"AMIXIL OR CLAYTHROMYCIN  WITH SKIN ICTCHING
+1.Diabetes mellitus: denied
+2.Hypertension: denied
+3.Heart disease: denied
+4.Lung disease: coronavirus infection:yes
+5.Renal disease: denied
+6.Liver disease: denied
+7.Gastrointestinal:
+-113/12/07 PES:Reflux esophagitis, LA grade D
+        Confluent esophageal ulcers, lower third
+        Hiatal hernia, Hill grade IV
+        Duodenal ulcers, Forrest class IIa, s/p hemostasis; Partial duodenal      stricture over SDA
+-115/04/03-04/14 CB-SCMH GI admitted
+(1).Reflux esophagitis, LA grade C
+(2).Esophageal ulcer with SRH
+(3).Duodenal ulcer (S1)
+(4).Post gastrostomy (Change on 115/11/02)
+8.Neuro disease:
+-Vascular parkisionism for several years and regular medication treatment at CB-SCMH OPD
+-CVA at 112/5 and regular medication treatment at CB-SCMH OPD
+9.Other: Glaucoma and regular medication treatment at 鹿港基督教醫院
+10.Operation :
+-Fall down induce ICH s/p at CCH for 5 years ago
+-Esophageal ulcer s/p gastrostomy on 115/04/08 at CB-S",無,"20261106 △特殊飲食NG feeding Elemental diet 1000  kcal 1  QD
+20261111 △特殊飲食NG feeding Elemental diet 1500  kcal 1  QD
+20261111 Feeding pump(day)N-G feeding element diet 1500kcal  with feding pump use run 60ml/hr 1 次 QD
+20261123 △特殊飲食NG feeding Elemental diet 600  kcal 1  QD
+20261125 Taita NO.5 400ml/bot 1 bot Q12H","20261106 △check pupil size 1  Q2H
+20261106 △Endo care 1  QD
+20261106 $ Ventilator support 1  QD
+20261106 △check body weight 1  QW
+20261106 △check I/O 1  Q2H
+20261106 △on IV cath 1  PRN
+20261106 $ E.K.G. monitor 一天 1  QD
+20261106 $ Suction成人(天)Q2H+PRN 1  QD
+20261106 △check muscle power 1  Q2H
+20261106 △Bed Bath (洗澡) 1  QD
+20261106 $ (Spo2)Pulse oximeter脈動式或耳垂式血氧飽和監視器/天 1  QD
+20261106 $ B.P. monitor(day) 1  QD
+20261106 (痰剋)Acetylcysteine 600mg/3g/包 1 PAC QD
+20261106 癲安液Valproate Sodium 200mg/ml,40ml/bot 1 ml BID
+20261106 Sennoside A+B 12.5mg/tab 2 tab HS
+20261106 (口服水劑)Piracetam oral solution 200ml/bot 3 ml QD
+20261106 Sodium Chloride 0.9% 500ml/bag(濟生)(塑膠軟袋)FOR DRUG 1 bag PRN
+20261106 △Change dressing care小換藥(<10公分)Sacrum area wound CD with 75 % alcohole 1  QD
+20261106 △foley care(男) 1  QD
+20261106 耐適恩錠Esomeprazole 40mg/tab 1 tab QDAC
+20261106 (加利康錠)Dialicon tab 1 tab TID
+20261106 Methylprednisolone 40mg/vial 1 vial Q8H
+20261107 △check vital sign 1  Q2H
+20261107 △check GCS 1  Q2H
+20261109 Acetaminophen 500mg/tabAcetaminophen (500mg/tab) 1tab po st for fever with BT>38 degree, Q4H 1 tab PRN
+20261111 $ 點滴幫浦（天） IV pumpPOLYMYXIN B SULFATE 500000 IU/vial 1.5 vial in 5% Dextrose 200ml run 2hrs 1  QD
+20261111 Dextrose Monohydrate 250ml/bag (塑膠軟袋)POLYMYXIN B SULFATE 500000 IU/vial 1.5 vial in 5% Dextrose 200ml run 2hrs 1 bag PRN
+20261112 患者自備外用藥品Patear eye lotions 10ml/bot 1drop QID OU 1 drop QID
+20261112 患者自備外用藥品(SiMbrinz)Brinzolamide 10mg＋Brimonidine2mg 1drop BID OU 1 drop BID
+20261112 患者自備外用藥品Tafluprost 0.0375mg/2.5ml/bot 1drop HS OU 1 drop HS
+20261113 Dimethicone 40mg/tabDue to abdomen tympanic with hiccup 1 tab TID
+20261119 Acetaminophen 500mg/tab 1 tab Q6H
+20261119 △A-line care 1  QD
+20261122 Spironolactone 25mg 1 tab BID
+20261122 △Glucose (ONE TOUCH) 1  Q6H
+20261122 【針劑】MeToClopramide 10mg/2ml/amp 1 amp Q12H
+20261122 POLYMYXIN B SULFATE 500000 IU/vialPOLYMYXIN B SULFATE 500000 IU/vial 1.5 vial in 5% Dextrose 200ml run 2hrs 1.5 vial Q12H",不適用,不適用,Poor,糊便,"臥床,其他(GCS: E1M1VE，P-ACV mode FiO2 25% use)",,,,,,,,,,,,,,,,,台大5號,Taita NO.5 400ml/bot,2,320,0,0,80,"血糖檢查 20261125
+K(Potassium) 20261121
+WBC(White blood cell) 20261119
+Lymphocyte 20261119
+Hgb(Hemoglobin) 20261119
+HcT(Hematocrite) 20261119
+BUN 20261119
+Creatinine 20261119
+eGFR估算 20261119
+Na(Sodium) 20261119
+Ca(Calcium) 20261119"
+R04,營養紀錄4.pdf,2,男,A650-2,健保,20261119,護理轉介,新收案,,胃食道逆性疾病未伴有食道炎,"< Active problem >
+- Severe GERD due to hiatal hernia
+
+< Inactive problem >
+- Hypertension
+- Carotid artery thrombosis",165,61.6,22.6,59.9,61.6,,沒有變化,"BEE： 男： 66 + ( 13.7 x 61.6kg ) + ( 5 x 165cm ) - ( 6.8 x 72歲 ) = 1245.3
+1245.3 x 活動參數(1.2) x 壓力參數(1) = 504.36
+TEE： BW : 61.6 x 30 = 1848.0","504.36
+1848.0",BW : 61.6 x 1 = 61.6,61.6,Oral,,,,,,,,,,,,,,,,,,,,,,,≧75%,≧75%,,13,"血糖檢查 96(mg/dl)
+WBC(White blood cell) 6220(/uL)
+Lymphocyte 14(%)
+Hgb(Hemoglobin) 12.4(g/dL)
+HcT(Hematocrite) 36.5(%)
+BUN 13(mg/dL)
+Creatinine 1.34(mg/dL)
+eGFR估算 56(mL/min/{1.73_m2})
+AST/GOT 18(U/L)
+ALT/GPT 9(U/L)
+Glucose(AC) 117(mg/dL)
+Na(Sodium) 139(mmol/L)
+K(Potassium) 3.4(mmol/L)","Lymphocyte L
+Hgb(Hemoglobin) L
+HcT(Hematocrite) L
+Creatinine H
+eGFR估算 L
+Glucose(AC) H",,,,1,臨床面(生化的),營養相關檢驗值改變(需指明),腎臟、肝臟、心臟、內分泌、神經的及/或肺臟的功能異常,"↑ BUN, ↑ Cr, ↑ K, ↑ P, ↓ GFR (腎臟疾病",,,,,,0,,,維持飲食醫囑,,,"*11/19 此次因胃酸逆流、腹痛一年多陸續腸胃內科門診求診，因症狀無改善，自行至胸腔外科門診求診，經醫師評估後診斷橫膈食道疝氣，建議住院手術治療，11/20行腹腔鏡輔助橫膈食道疝氣修補及Nissen氏手術。
+*11/24 A6F訪視，",2,20261124,2026/11/25 PM 02:47:16,"1.Type2 Diabetes :denied
+2.hypertension:for 40 years, Norvasc 5mg 1# qd
+3.Pulmonary TB:denied
+4.Operation:GB stone s/p cholecystectomy
+5.Other:travel history:
+
+Lendormin 0.25 mg 1# hs
+Anxomine Tablet 2mg 1# bid
+Zolon Film Coated Tablets 7.5 mg  0.5# hs
+Concor 5 0.5# qd
+Jardiance 10mg Film-Coated Tablets 1# QM
+Spiron Tablets 1# qd",無,"20261120 Bfluid Injection 500ml/袋 1 bag Q12H
+20261123,Try liquid diet","20261119 △check vital sign 1  QID
+20261120 Bfluid Injection 500ml/袋 1 bag Q12H
+20261120 Ketorolac Tromethamine 30mg/1ml/ampIF PAIN, Q6H, PRN 1 amp PRN
+20261120 瘍康Pantoprazole 40mg/vial 1 vial QD
+20261120 Parecoxib  Injection 40mg/vialIF PAIN, >Q12H, PRN 1 vial PRN
+20261120 Sodium Chloride 0.9% 500ml/bag(濟生)(塑膠軟袋)for anti 1 bag PRN
+20261120 ★(針劑)Labetalol 25mg/5ml/ampIf SBP > 180 mmHg 0.5 amp PRN
+20261120 △Record Drain output 1  Q8H
+20261120 【針劑】MeToClopramide 10mg/2ml/amp 1 amp Q8H
+20261120 △Change dressing care中換藥(10-20公分) 1  QD
+20261120 ★Lorazepam 2mg/amp 1 amp HS
+20261121 Ulstal Suspension 200ml/bot 10 ml TID
+20261121 Celecoxib 200mg/cap 1 cap QD
+20261121 Acetaminophen 500mg/tab 1 tab QID
+20261121 Cefazolin 1gm/vial 1 vial Q8H
+20261122 Magnesium Oxide 250mg/tab 1 tab TID
+20261122 Sennoside A+B 12.5mg/tab 2 tab HS
+20261123 Glucose (ONE TOUCH) 1 次 BIDAC",,,,,,,,,,,,,,,,,,,,,,,,,,,,,"血糖檢查 20261124
+WBC(White blood cell) 20261119
+Lymphocyte 20261119
+Hgb(Hemoglobin) 20261119
+HcT(Hematocrite) 20261119
+BUN 20261119
+Creatinine 20261119
+eGFR估算 20261119
+AST/GOT 20261119
+ALT/GPT 20261119
+Glucose(AC) 20261119
+Na(Sodium) 20261119
+K(Potassium) 20261119"
+R05,營養紀錄5.pdf,3,女,8729-2,健保,20260915,護理轉介,追蹤,,幽門竇惡性腫瘤,"1. Anemia
+2. Suspected gastric cancer with liver metastasis
+3. Perforated over gastric s/p Repair of gastric on 2026/08/07
+4. Hypertenison
+5. Type 2 DM
+6. CKD",155,69.1,28.8,52.9,69.1,57,體重減輕,ABW : 57 x 25 = 1425,1425,ABW : 57 x 1.2 = 68.4,68.4,NG,0,0,0,0,0,0,0,0,1,10,2,1,1,3,2,6,,,,,,,0-25%,0-25%,預計放置鼻胃管,13,"血糖檢查 118(mg/dl)
+WBC(White blood cell) 8130(/uL)
+Lymphocyte 3(%)
+Hgb(Hemoglobin) 8.6(g/dL)
+HcT(Hematocrite) 26.1(%)
+BUN 128(mg/dL)
+Creatinine 3.25(mg/dL)
+eGFR估算 14(mL/min/{1.73_m2})
+AST/GOT 119(U/L)
+ALT/GPT 21(U/L)
+Na(Sodium) 161(mmol/L)
+K(Potassium) 2.2(mmol/L)
+Ammonia 131(ug/dL)","Lymphocyte L
+Hgb(Hemoglobin) L
+HcT(Hematocrite) L
+BUN H
+Creatinine H
+eGFR估算 L
+AST/GOT H
+Na(Sodium) H
+K(Potassium) L
+Ammonia H",可,可,可,1,攝取量(熱量平衡),熱量攝取不足,因化療副作用，噁心、嘔吐，影響食慾,從飲食估算的熱量攝取低於估計的或測量的RMR需求量,,,,,維持飲食醫囑:20261124 △特殊飲食NG feeding High Protein diet 1500  kcal 1  QD,0,,"飲食攝取量達75%建議量,增加營養認知","維持飲食醫囑
+護理師協助處理/觀察營養介入後病患之,飲食攝入量,IO記錄","攝灌食量體重,水分攝取量,生化檢驗報告,排便狀況,血糖 ",,"2026/10/08  26訪視：因9/15腹痛、嘔吐入急診，CT:胃Ca，肝臟轉移，內視鏡:急性胃潰瘍伴隨輕微滲血，部分胃腸道出口阻塞，胃食道逆流症（GERD），LA分級D級，9/23機器人輔助胃次全切除、機器人輔助肝部分切除、Port-A植入、左側、切開，10/5追蹤CT:疑似肝臟腫瘤破裂出血，行TAE:沒看到明顯出血，因10/6體溫:38.2℃、血氧:78%，10/8轉AI，目前NPO，IV使用，續觀。
+*11/10訪視，11/2因後續化學治療轉87樓，目前由口進食三餐自備，看護代訴近日進食量不佳，僅吃鹹粥或糖尿病補體素鉻1-2瓶，鼓勵進食，以正常餐食為主，配方奶為輔。
+*11/16續訪，目前進食量少，預計放置鼻胃管。
+*11/24續訪，因進食量少，今日放置鼻胃管，預計灌食高蛋白1500卡，續觀消化及排便。",4,20261124,2026/11/25 PM 02:47:32,"1. Diabetes mellitus with medicine control for years
+2. Hypertension with medicine control for years
+3. Heart disease: denied
+4. Lung disease: denied
+5. Renal disease: denied
+6. Liver disease: denied
+7. Gastrointestinal: denied
+8. Neuro disease: denied
+9. Surgical history:
+ - Perforated over gastric s/p Repair of gastric on 2026/08/07",無,"20261008 △禁食(NPO) 1  QD
+20261008 $ 胃減壓N-G decompression(天) 1  QD
+20261102 △一般飲食Soft diet  1500  kcal 1  QD
+20261124 △特殊飲食NG feeding High Protein diet 1500  kcal 1  QD","20261102 △check body weight 1  Q3D
+20261102 △check I/O 1  Q8H
+20261102 △check vital sign 1  QID
+20261102 △隔離措施尿液培養1151005:1.Klebsiella pneumoniae (CRKP) 1  QD
+20261102 △Change dressing care小換藥(<10公分) 1  QD
+20261102 △Glucose (ONE TOUCH) 1  BIDAC
+20261102 △on IV cath 1  PRN
+20261102 $ O2 support (cannula)(天) 1  QD
+20261102 △一般飲食Soft diet  1500  kcal 1  QD
+20261102 Sodium Chloride 0.9% 500ml/bag(濟生)(塑膠軟袋) 1 bag PRN
+20261103 $ port-A  care(day) 1  QD
+20261103 Acetaminophen 500mg/tabAcetaminophen 500mg/tab 1# PO Q6H PRN IF BT > 38.3 1 tab PRN
+20261107 瘍康Pantoprazole 40mg/vial 1 vial QD
+20261112 $ 會陰沖洗perineal irrigation care(天) 1  QD
+20261114 Suction (day) 1 次 QD
+20261116 ★Moriamin-SN Injection 200ml/bot 1 bot QD
+20261117 [10mg]Propranolol 10mg/tab 1 tab PRN
+20261119 ★(針劑)Morphine 10mg/1ml/ampMorphine 3mg + N/S 50cc IVD 15 min if C/O SOB or pain q4h prn 0.3 amp PRN
+20261121 Vancomycin 1g/vial感控簽核同意使用： 1 vial Q3D
+20261123 ★(針)Tranexamic Acid 250mg/5ml/amp 1 amp Q8H
+20261124 (塑) 5% Glucose 500ml/botKeep 40cc/hr 1 bot BID
+20261124 (鉀補液)Potassium gluconate 20mEq/15ml 1 瓶 TID
+20261124 △特殊飲食NG feeding High Protein diet 1500  kcal 1  QD
+20261124 △NG care 1  QD",不適用,不適用,,稀便,臥床,,,,,,,,,,,,,,,,,,,,,,,,"血糖檢查 20261124
+WBC(White blood cell) 20261124
+Lymphocyte 20261124
+Hgb(Hemoglobin) 20261124
+HcT(Hematocrite) 20261124
+BUN 20261124
+Creatinine 20261124
+eGFR估算 20261124
+AST/GOT 20261124
+ALT/GPT 20261124
+Na(Sodium) 20261124
+K(Potassium) 20261124
+Ammonia 20261124"
+R06,營養紀錄6.pdf,3,男,8605-5,健保,20261120,治療餐,新收案,,腦梗塞,"Active problems:
+.suspect recurrent ischemic stroke with left hemiparesis
+
+inactive problems:
+.old R't cerebellum embolic type infarction
+.bilateral carotid bifurcations and bilateral ICAs:50%-70% stenosis
+.obstructive sleep apnea syndrome(AHI:49.2/hr)
+.hypertension
+.type 2 diabetes
+.chronic kidney disease, stage 3",161,67.8,26.2,57,67.8,,無法評估,IBW : 57 x 30 = 1710,1710,IBW : 57 x 1.2 = 68.4,68.4,Oral,0,13,2,2,2,3,1,7,1,11,2,2,2,3,2,8,益力壯100kcal/包,,1830,74.8,238.2,60.5,≧75%,≧75%,,17,"血糖檢查 123(mg/dl)
+Uric acid 5.7(mg/dL)
+Cholesterol(total) 139(mg/dL)
+Triglyceride 158(mg/dL)
+LDL-C 74(mg/dL)
+WBC(White blood cell) 8020(/uL)
+Lymphocyte 32(%)
+Hgb(Hemoglobin) 15.0(g/dL)
+HcT(Hematocrite) 44.7(%)
+BUN 24(mg/dL)
+Creatinine 1.10(mg/dL)
+eGFR估算 74(mL/min/{1.73_m2})
+AST/GOT 20(U/L)
+ALT/GPT 18(U/L)
+Glucose(AC) 91(mg/dL)
+Na(Sodium) 139(mmol/L)
+K(Potassium) 4.4(mmol/L)","Triglyceride H
+BUN H
+eGFR估算 L",可,可,可,1,臨床面(生化的),營養相關檢驗值改變(需指明),腎臟、肝臟、心臟、內分泌、神經的及/或肺臟的功能異常,↑ 血脂肪,,,,,維持飲食醫囑:20261120 △一般飲食DM diet 1800  kcal 1  QD,5,"1. 定時定量： 維持規律三餐，避免暴飲暴食及任意增減餐量。
+2. 均衡飲食： 每餐適量攝取全穀雜糧、豆魚蛋肉類及蔬菜，確保營養均衡。
+3. 控制醣類： 避免含糖飲料、甜食、糕點及精緻糖類，水果適量攝取，避免一次大量食用。
+4. 低油低鹽： 選擇蒸、煮、滷等烹調方式，減少油炸、肥肉及高鹽加工食品，以維護心血管健康。
+5. 注意吞嚥及血糖： 因疑似腦中風，若有吞嚥困難、嗆咳情形，應告知醫療人員並調整飲食質地；規律監測血糖，配合藥物及飲食治療。","飲食攝取量達100%建議量,增加營養認知","維持飲食醫囑
+護理師協助處理/觀察營養介入後病患之,飲食攝入量,IO記錄","攝灌食量,生化檢驗報告,排便狀況 ",,*2026/11/24訪視，2-3周前左側手腳乏力，今日回診做腦部 CT，疑似腦中風醫師建議住院治療，目前由口進食訂院內糖尿病治療餐1800卡，患者自述食慾胃口佳，給予糖尿病飲食衛教。,1,20261124,2026/11/25 PM 02:47:46,"smoking(+) 1ppd--> 0.5ppd
+alcohol(+) 1qd 58%m 100cc
+Surgical history: bladder stone s/p ESWL
+Occupation:motorcycle store mechanic
+1. D.M: with drugs control for years at clinic.
+2. H.T.N: with drugs control for years at clinic.
+3. Hepatitis: denied.
+4. Other: old R't cerebellum infarction
+5. Surgical history: bladder stone s/p ESWL
+
+current medicine:
+Famotidine 20mg/tab            1 tab  BID
+(膠囊) ASPIRIN 100mg/cap       1 cap  QD
+Pentoxifylline 400mg/tab       1 tab  QD
+Repaglinide 1mg/tab            1 tab  BID
+Amlodipine 5mg/tab             1 tab  QD
+(力清之)Pitavastatin2mg/       1 tab  QN
+Sennoside A+B 12.5mg/tab       2 tab  HS",無,20261120 △一般飲食DM diet 1800  kcal 1  QD,"20261120 △check vital sign 1  QID
+20261120 △一般飲食DM diet 1800  kcal 1  QD
+20261120 △Glucose (ONE TOUCH) 1  BID
+20261120 Sennoside A+B 12.5mg/tab 1 tab HS
+20261120 (力清之)Pitavastatin2mg/tab 1 tab QN
+20261120 Amlodipine 5mg/tab 1 tab QD
+20261120 Sodium Chloride 0.9% 500ml/bag(濟生)(塑膠軟袋) 1 bag QD
+20261120 (膠囊) ASPIRIN 100mg/cap 1 cap QD
+20261120 Clopidogrel 75mg/tab 1 tab QD
+20261120 Famotidine 20mg/tab 1 tab BID
+20261120 Repaglinide 1mg/tab 1 tab BID
+20261120 △check muscle power 1  Q8H
+20261120 △check pupil size 1  Q8H
+20261120 △check GCS 1  Q8H
+20261123 Piracetam 1200mg/tab 1 tab QD
+20261123 ★Brotizolam 0.25mg/tabPSG檢查當晚吃 1 tab PRN",Good,Good,Good,軟便,可活動,,,,,,,,,,益力壯 100kcal/包,1,100,3.8,3.5,13.2,0,,,,,,,,"血糖檢查 20261124
+Uric acid 20261121
+Cholesterol(total) 20261121
+Triglyceride 20261121
+LDL-C 20261121
+WBC(White blood cell) 20261120
+Lymphocyte 20261120
+Hgb(Hemoglobin) 20261120
+HcT(Hematocrite) 20261120
+BUN 20261120
+Creatinine 20261120
+eGFR估算 20261120
+AST/GOT 20261120
+ALT/GPT 20261120
+Glucose(AC) 20261120
+Na(Sodium) 20261120
+K(Potassium) 20261120"
+R07,營養紀錄7.pdf,4,女,AJ16,健保,20261115,NCU,追蹤,,急性肺水腫,"CHF,Fc.III,stage C
+Septic shock,urosepsis,bacteremia
+Atrial fibrillation with RVR
+Right pleural effusion
+Type II DM",141,54.9,27.6,43.7,54.9,46.5,沒有變化,BW : 54.9 x 25 = 1372.5,1372.5,BW : 54.9 x 1.2 = 65.88,65.88,NG,,,,,,,,,,,,,,,,,壯經典 55克/250ml*6餐/天,,1500,53,195,57,≧75%,≧75%,,20,"血糖檢查 88(mg/dl)
+WBC(White blood cell) 8560(/uL)
+Lymphocyte 14(%)
+Hgb(Hemoglobin) 9.8(g/dL)
+HcT(Hematocrite) 34.0(%)
+BUN 39(mg/dL)
+Creatinine 1.05(mg/dL)
+eGFR估算 50(mL/min/{1.73_m2})
+Albumin 2.7(g/dL)
+AST/GOT 30(U/L)
+ALT/GPT 28(U/L)
+Na(Sodium) 140(mmol/L)
+K(Potassium) 3.7(mmol/L)
+Ca(Calcium) 9.3(mg/dL)
+P(Phosphorus) 3.4(mg/dL)
+HbA1C 7.2(%)
+Cholesterol(total) 55(mg/dL)
+Triglyceride 137(mg/dL)
+HDL-C 12(mg/dL)
+LDL-C 15(mg/dL)","Lymphocyte L
+Hgb(Hemoglobin) L
+HcT(Hematocrite) L
+BUN H
+Creatinine H
+eGFR估算 L
+Albumin L
+HbA1C H
+HDL-C L
+LDL-C L",不適用,不適用,不適用,1,臨床面(生化的),營養相關檢驗值改變(需指明),其他器官功能異常所導致的生化值改變,↑ 血糖及/或糖化血色素,,,,,"維持飲食醫囑:20261117 △一般灌食Diet≦2500卡(天)NG feeding Normal diet 1500  kcal 1  QD
+管灌營養介入：腸道營養組成,腸道營養灌食量
+Tube feeding diet：Bolus 6 meals/day,配方名稱: 壯經典 55克/250ml*6餐/天",3,".空針灌食，管灌一般配方1500大卡/天
+.建議灌食配方：益富益力壯經典，6餐/天，每次55克，加溫水至250CC
+.每4小時灌食一次",飲食攝取量達75%建議量,"維持飲食醫囑
+護理師協助處理/觀察營養介入後病患之,飲食攝入量,IO記錄","攝灌食量,生化檢驗報告,消化吸收狀況,排便狀況 ",,"11/16 ncu訪視，病人此呼吸喘、血氧低由機構人員送至急診，追蹤EKG:Af RVR、CXR:心肥大、右側肋膜積水、雙側肺水腫，經醫師評估後轉入。
+病人目前灌食糖尿病配方1500大卡，由記錄知昨日轉入後約已灌食4餐，續觀。
+11/23 ncu追蹤，病人目前灌食一般配方1500大卡，由記錄知昨日全天6餐均有灌食消化可，續觀。",3,20261123,2026/11/25 PM 02:48:31,"HTN
+P3, C/S TWICE, MENOPAUSE.**PES ON 105-4-14:GU(H1), *COLONOSCOPY:TUBULOVILLOUS ADENOMA POLYP.
+1. Diabetes mellitus under diet control
+2. Hypertension for years with medication control
+3. Heart disease: CHF and Paroxysmal Af, VHD with moderate TR for years
+4. Lung disease: Pneumonia with bacteremia (Klebsiella pneumoniae)
+5. Renal disease:
+-Chronic kidney disease for years
+-Frequency urinary tract infection with urosepsis (Urine culture: Escherichia coli)
+6. Liver disease: denied
+7. Gastrointestinal:Gastric ulcer
+8. Neuro disease:Dementia for years
+9. Other:
+-Gouty arthritis
+-Osteoporosis; L spine degenerative change with spurs, Narrowing of disc spaces of L3-4,L4-5; L4 compression fracture; Both knees osteoarthritis
+10.Surgical history: Cesarean Section twice
+11.Present medications:
+CM OPD
+醫令日期 藥品代號 藥品名稱                次用 單位 頻率 途徑 天 總量
+1151016 OCLOP  Clopidogrel 75mg/tab         1 tab  QD    PO   28  28 TAB
+1151016 OCONC1 Concor (Bisoprolol 1.2       1 tab  BID   PO   28  56 TAB
+1151016 OCORD  [Cordarone]Amiodarone        0.5 tab QD",無,"20261115 △特殊飲食NG feeding DM diet 1500  kcal 1  QD
+20261117 △一般灌食Diet≦2500卡(天)NG feeding Normal diet 1500  kcal 1  QD","20261115 Sodium Chloride 250ml/bag(南光) 1 bag PRN
+20261115 Sodium Chloride 0.9% 500ml/bag(濟生)(塑膠軟袋) 1 bag PRN
+20261115 Dextrose Monohydrate 250ml/bag (塑膠軟袋) 1 bag PRN
+20261115 Sennoside A+B 12.5mg/tab 2 tab HS
+20261115 (痰剋)Acetylcysteine 600mg/3g/包 1 PAC BID
+20261115 Famotidine 20mg/tab 1 tab BID
+20261115 Silymarin 150mg/cap 1 cap TID
+20261115 (律博克)Flecainide Acetate 100mg/tab 1 tab BID
+20261115 Clopidogrel 75mg/tab 1 tab QD
+20261115 Sodium Chloride 0.45% 500ml/bot(濟生)(塑膠瓶) 1 bot PRN
+20261116 杏貝他健Sinbeta (Gentamicin 1mg+Betamethasone 1mg) (Betader 1 tube PRN
+20261117 【針劑】MeToClopramide 10mg/2ml/amp 1 amp Q8H
+20261118 Linagliptin 5mg/tab 1 tab QD
+20261118 Repaglinide 1mg/tab 0.5 tab TIDAC
+20261120 Acetaminophen 500mg/tab 1 tab PRN
+20261121 (舒安比)Sulampi 1500mg/vial(Sulbactam 0.5gm＋Ampicillin 1gm) 1 vial Q12H
+20261121 Herbesser30mg/tab(Diltiazem)HR< 60 hold 1 TAB TID
+20261123 Furosemide 20mg/2ml/amp 1 amp Q8H",不適用,不適用,Good,糊便,"臥床,其他(GCS:E1M2V2,BiPAP 3L/min；NUTRIC SCORE:8)",一般,壯經典 55克/250ml*6餐/天,0,1,1500,53,57,195,7,,,,,,,,,,,,,,,"血糖檢查 20261123
+WBC(White blood cell) 20261123
+Lymphocyte 20261123
+Hgb(Hemoglobin) 20261123
+HcT(Hematocrite) 20261123
+BUN 20261123
+Creatinine 20261123
+eGFR估算 20261123
+Albumin 20261123
+AST/GOT 20261123
+ALT/GPT 20261123
+Na(Sodium) 20261123
+K(Potassium) 20261123
+Ca(Calcium) 20261123
+P(Phosphorus) 20261123
+HbA1C 20261117
+Cholesterol(total) 20261116
+Triglyceride 20261116
+HDL-C 20261116
+LDL-C 20261116"
+R08,營養紀錄8.pdf,3,女,AJ08,健保,20261113,NCU,追蹤,,其他肺栓塞未伴有急性肺性心臟病,"1.Urinary tract infection with septic shock
+2.Hypernatremia,suspected dehydration related
+3.Pulmonary embolism
+4.Hypothyroidism
+5.T12 and L3 vertebral compression fractures",150,43.7,19.4,49.5,43.7,,沒有變化,BW : 43.7 x 25 = 1092.5,1092.5,BW : 43.7 x 1.2 = 52.44,52.44,NG,,,,,,,,,,,,,,,,,新普派63克/250ml*3餐+新普派25克/100ml*3餐/天,,1000,50,163,17,≧75%,≧75%,,14,"血糖檢查 171(mg/dl)
+WBC(White blood cell) 4700(/uL)
+Lymphocyte 19(%)
+Hgb(Hemoglobin) 7.1(g/dL)
+HcT(Hematocrite) 20.5(%)
+BUN 8(mg/dL)
+Creatinine 0.39(mg/dL)
+eGFR估算 97(mL/min/{1.73_m2})
+Albumin 2.1(g/dL)
+Na(Sodium) 135(mmol/L)
+K(Potassium) 3.6(mmol/L)
+Ca(Calcium) 7.2(mg/dL)
+P(Phosphorus) 0.3(mg/dL)
+ALT/GPT 33(U/L)","Hgb(Hemoglobin) L
+HcT(Hematocrite) L
+Creatinine L
+Albumin L
+Na(Sodium) L
+Ca(Calcium) L
+P(Phosphorus) L",不適用,不適用,不適用,1,臨床面(生化的),營養相關檢驗值改變(需指明),其他器官功能異常所導致的生化值改變,2026/11/23P(Phosphorus)0.3(mg/dL),,,,,"維持飲食醫囑:20261121 △特殊飲食NG feeding Elemental diet 1000  kcal 1  QD
+管灌營養介入：腸道營養組成,腸道營養灌食量
+Tube feeding diet：Bolus 6 meals/day,配方名稱: 新普派63克/250ml*3餐+新普派25克/100ml*3餐/天",3,".空針灌食，管灌元素配方1000大卡/天
+.建議灌食配方：益富新普派，6餐/天，每次43克，加溫水至170CC
+.每4小時灌食一次",飲食攝取量達75%建議量,"維持飲食醫囑
+護理師協助處理/觀察營養介入後病患之,飲食攝入量,IO記錄","攝灌食量,生化檢驗報告,消化吸收狀況,排便狀況 ",,"11/16 ncu訪視，病人因嗜睡約一週、食慾差及腹痛3天入本院急診，追蹤CT表示有肺動脈血栓、總膽管阻塞會診心臟科，經醫師評估後轉入，現有 Norepinephrine 8ml/hr使用中。
+病人目前灌食糖尿病配方1500大卡，訪視時主護表病人灌食消化差，昨日全天只灌食2次且皆為半量，昨日全天無解便，今早解一次血便，今與醫師討論後建議先將熱量下調至800大卡，續追灌食消化情況。
+11/23 ncu追蹤，醫囑於11/21調整灌食元配方1000大卡，由記錄知昨日全天6餐均有灌食消化可，因抽血生化P(Phosphorus):0.3(mg/dL)，現有磷酸鉀給予補充，續觀。",3,20261123,2026/11/25 PM 02:48:49,"Hx of T2DM, hypertension.
+1.Diabetes mellitus and diet control (due to poor intake so discontinue antidiabetes drugs)
+2.Hypertension with medication control
+3.Heart disease:CAD without follow up.
+4.Lung disease:denied
+5.Renal disease:denied
+6.Liver disease:denied
+7.Gastrointestinal:Reflux esophagitis，GU(by Upper GI panendoscopy 2024/07/29)
+8.Autoimmune disease:denied
+9.Neuro disease:denied
+10.Other:Thyroid nodules
+      T-12 & L-3 vertebral compression fractures
+      Hypothyroidism with medication control
+11.Operation :denied
+
+<新陳代謝科>
+醫令日期 藥品代號 藥品名稱                次用 單位 頻率 途徑 天 總量
+1150908 OATOR2  (立普妥-20mg)Atorvasta     1 tab QD    PO 28 28 TAB
+1150908 OCONS   Conslife(Docusate+Bisa     1 tab HS    PO 28 28 TAB
+1150908 OELTR05 Levothyroxine 0.05mg/      1 tab QDAC  PO 28 28 TAB
+1150908 OVALS   Valsartan 80mg/tab         1 tab QD    PO 28 28 TAB
+
+<骨科>
+醫令日期 藥品代號 藥品名稱                次用 單位 頻率 途徑 天 總量
+1150731 ORALO   (鈣穩)Raloxifene",無,"20261116 △特殊飲食NG feeding DM diet 800  kcal 1  QD
+20261121 △特殊飲食NG feeding Elemental diet 1000  kcal 1  QD","20261113 ★(2.5mg)APiXaBan 2.5mg/tab 1 tab BID
+20261113 (鈣穩)Raloxifene 60mg/tab 1 tab QD
+20261113 Levothyroxine 0.05mg/tab 1 tab QDAC
+20261113 (立普妥-20mg)Atorvastatin 20mg/tab 1 tab QDPM
+20261113 Dextrose Monohydrate 250ml/bag (塑膠軟袋)6 amp ★Norepinephrine Bitartrate 4mg/4ml/amp in 250ml D5W 1 bag PRN
+20261113 Sodium Chloride 0.45% 500ml/bot(濟生)(塑膠瓶)for drug 1 bot PRN
+20261113 ★Norepinephrine Bitartrate 4mg/4ml/amp6 amp ★Norepinephrine Bitartrate 4mg/4ml/amp in 250ml D5W 6 amp PRN
+20261114 Febuxostat 80mg/tab 0.5 tab QD
+20261114 Second time cardiac output 1 次 Q12H
+20261115 Dimethicone 40mg/tab 1 tab TID
+20261116 Sodium Chloride 250ml/bag(南光)for drug 1 bag PRN
+20261117 Concor (Bisoprolol 1.25mg) 1 tab QD
+20261118 Sodium Chloride 0.9% 500ml/bag(濟生)(塑膠軟袋) 1 bag PRN
+20261118 ★(橘筆)(NovoRapid)Insulin (Rapid) aspart 300u/3ml/vial 300 IU PRN
+20261118 ★Insulin Degludec 300IU/3ml 300 IU PRN
+20261118 患者自備針劑藥品★Insulin Degludec 300IU/3ml 8 IU HS
+20261119 (邁妥林) Midodrine Hcl 2.5mg/tab 2 tab Q8H
+20261119 B-Complex Injection 1ml/amp 1 amp QD
+20261119 耐適恩錠Esomeprazole 40mg/tab 1 tab QDAC
+20261120 【針劑】MeToClopramide 10mg/2ml/amp 1 amp Q12H
+20261120 Cefazolin 1gm/vial 1 vial Q12H
+20261123 $ 點滴幫浦（天） IV pumpPotassium Phosphate 20ml/amp IN N/S 500ml run 20 ml/hr 1  QD",不適用,不適用,Good,糊便,"可活動,其他(GCS:E3M5V2；NUTRIC SCORE:5)",元素(病房),新普派63克/250ml*3餐+新普派25克/100ml*3餐/天,0,1,1000,50,17,163,0,,,,,,,,,,,,,,,"血糖檢查 20261123
+WBC(White blood cell) 20261123
+Lymphocyte 20261123
+Hgb(Hemoglobin) 20261123
+HcT(Hematocrite) 20261123
+BUN 20261123
+Creatinine 20261123
+eGFR估算 20261123
+Albumin 20261123
+Na(Sodium) 20261123
+K(Potassium) 20261123
+Ca(Calcium) 20261123
+P(Phosphorus) 20261123
+ALT/GPT 20261119"
+R09,營養紀錄9.pdf,4,男,MI19,健保,20261119,MICU,新收案,,其他確認流感病毒所致流行性感冒併其他呼吸道表徵,"<Active problems>
+. Pneumonia
+. Influenza A infection
+. Af
+. Type 2 DM
+. CKD
+. Bilateral lower extremity wounds
+. Suspect Urinary Tract Infection
+
+<Underlying disease>
+. Hypertension
+. Parkinson's disease
+. Prostate ca s/p",162,56.3,21.5,57.7,56.3,,無法評估,BW : 56.3 x 30 = 1689.0,1689.0,BW : 56.3 x 0.8 = 45.04,45.04,NG,,,,,,,,,,,,,,,,,益力康高纖60g,,500.4,20.8,72.6,16.4,≧75%,≧75%,,16,"血糖檢查 223(mg/dl)
+WBC(White blood cell) 4570(/uL)
+Lymphocyte 9(%)
+Hgb(Hemoglobin) 11.6(g/dL)
+HcT(Hematocrite) 34.5(%)
+BUN 105(mg/dL)
+Creatinine 5.89(mg/dL)
+eGFR估算 9(mL/min/{1.73_m2})
+Albumin 3.8(g/dL)
+HbA1C 6.9(%)
+ALT/GPT 81(U/L)
+Glucose 3+
+Na(Sodium) 139(mmol/L)
+K(Potassium) 3.9(mmol/L)
+Ca(Calcium) 9.4(mg/dL)
+P(Phosphorus) 4.4(mg/dL)","Lymphocyte L
+Hgb(Hemoglobin) L
+HcT(Hematocrite) L
+BUN H
+Creatinine H
+eGFR估算 L
+HbA1C H
+ALT/GPT H
+Glucose H",不適用,不適用,不適用,1,臨床面(生化的),營養相關檢驗值改變(需指明),腎臟、肝臟、心臟、內分泌、神經的及/或肺臟的功能異常,"↑ BUN, ↑ Cr, ↑ K, ↑ P, ↓ GFR (腎臟疾病",,,,,"建議飲食醫囑:suggest on NG feeding DM and pre-uremic diet 1200 kcal/day, protein 40g/day.
+管灌營養介入：腸道營養組成,腸道營養灌食量
+Tube feeding diet：Bolus 4 meals/day,配方名稱: 壯經典55g/250ml*2餐+(勝補康55g+益補15g)/250ml*2餐/天+蛋白粉10克",5,"1. 建議灌食配方：壯經典55g/250ml*2餐+(勝補康55g+益補15g)/250ml*2餐/天+蛋白粉10克
+2. 每次灌時後以30-50c.c溫白開水沖洗灌食管路，使管路通暢
+3. 每次管食前後皆需清洗灌食器具如：空針筒、灌食袋
+4. 不要將配置好的灌食配方(如奶粉、天然絞打食物)置於室溫4小時以上
+5. 灌食時及灌食後1小時內，將病人頭頸部抬高30-45度，以防灌食的食物倒吸入呼吸道造成吸入性肺炎","飲食攝取量達75%建議量,改善營養相關生理問題","建議醫師更改飲食醫囑:.目前灌食糖尿病配方1500卡，灌食兩餐消化佳，入院尚未解便
+.考量腎功能欠佳且入院前有食慾不振狀況，建議調整為腎低蛋白配方1200卡 蛋白質40g，續觀灌食消化狀況
+護理師協助處理/觀察營養介入後病患之體重量秤,飲食攝入量,IO記錄","攝灌食量體重,水分攝取量,生化檢驗報告,消化吸收狀況,排便狀況 ",,"*因近3天食慾不振、虛弱至急診，當天入急診。HX：攝護腺癌。
+*11/20 MICU訪視，目前灌食糖尿病配方1500卡，主護表示目前灌食兩餐消化佳，入院尚未解便；考量腎功能欠佳且入院前有食慾不振狀況，建議調整為腎低蛋白配方1200卡 蛋白質40g，續觀灌食消化狀況。",2,20261120,2026/11/25 PM 02:49:18,"PROST. CA S/P OP, PULMONARY EMBOLISM WITH WARFARIN 1/2 QW1-5, TUNG'S H.
+1.Diabetes mellitus: for years with medical control at 自家的幸運草小兒科 LMD
+2.Hypertension : for years with medical control at 自家的幸運草小兒科 LMD
+3.Heart disease: Af without medical control
+4.Lung disease: denied
+5.Renal disease:
+  -Polycystic Kidney Disease, CKD with medical control at 自家的幸運草小兒科 LMD
+6.Liver disease: denied
+7.Gastrointestinal: denied
+8.Neuro disease:
+  -Parkinson's disease without medical control
+9.Other: Prostate ca s/p without medical control
+10.Operation : denied
+11.Current medication: 待讀雲端",無,20261120 △特殊飲食NG feeding DM diet 1200  kcal 1  QD,"20261119 △foley care(男) 1  QD
+20261119 △check I/O 1  Q2H
+20261119 $ E.K.G. monitor 一天 1  QD
+20261119 $ B.P. monitor(day) 1  QD
+20261119 △Glucose (ONE TOUCH) 1  QIDAC
+20261119 △on IV cath 1  PRN
+20261119 △Bed Bath (洗澡) 1  QD
+20261119 △check body weight 1  QW
+20261119 △NG care 1  QD
+20261119 $ Suction成人(天) 1  QD
+20261119 △(Spo2)Pulse oximeter脈動式或耳垂式血氧飽和監視器/次 1  QD
+20261119 (粉)Acetylcysteine 100mg/2.5gm/包 1 包 TID
+20261119 Acetaminophen 500mg/tab 1 tab Q6H
+20261119 Sodium Chloride 0.9% 500ml/bag(濟生)(塑膠軟袋) 1 bag QD
+20261119 △A-line care 1  QD
+20261119 △隔離措施A流重症 1  QD
+20261119 △Change dressing care小換藥(<10公分)股溝 CD QD 1  QD
+20261119 △Change dressing care中換藥(10-20公分)右腿 1  QD
+20261119 △Change dressing care中換藥(10-20公分)左腿 10*20 1  QD
+20261119 $ 點滴幫浦（天） IV pumpfor Tazocin pump 1  QD
+20261119 Mosapride 5mg/tab 1 tab TID
+20261119 Sennoside A+B 12.5mg/tab 2 tab HS
+20261119 Dimethicone 40mg/tab 1 tab TID
+20261119 Sodium Chloride 0.9% 500ml/bag(濟生)(塑膠軟袋)for Tazocin 1 bag PRN
+20261119 [針]Famotidine 20mg/2ml/amp 1 amp QD
+20261119 患者自備針劑藥品★(橘筆)(NovoRapid)Insulin (Rapid) aspart 300u/3ml/vial 6U SC, IF BS > 250 6 IU PRN
+20261119 Methylprednisolone 40mg/vial 1 vial Q8H
+20261120 $ O2 support (cannula)(天) 1  QD
+20261120 (黃)Sinemet(Levodopa＋Carbidopa) 1 tab TID
+20261120 Rasagiline mesylate 1mg/tab 1 tab QD
+20261120 △特殊飲食NG feeding Pre-uremic diet 1200  kcal,Protein 40  g 1  QD
+20261120 △check vital sign 1  Q2H
+20261120 △check GCS 1  Q2H
+20261120 △check pupil size 1  Q2H
+20261120 △check muscle power 1  Q2H
+20261120 【4.5g】Piperacillin/Tazobactam 4.5g/vial感控簽核同意使用： 0.5 vial Q8H",不適用,不適用,Good,無,"臥床,其他(GCS: E1M6V3，N/C FiO2 1L/min use)",管灌營養品,益力康高纖60g,60,2,500.4,20.8,16.4,72.6,10,,,,,,,,,,,,,,,"血糖檢查 20261120
+WBC(White blood cell) 20261119
+Lymphocyte 20261119
+Hgb(Hemoglobin) 20261119
+HcT(Hematocrite) 20261119
+BUN 20261119
+Creatinine 20261119
+eGFR估算 20261119
+Albumin 20261119
+HbA1C 20261119
+ALT/GPT 20261119
+Glucose 20261119
+Na(Sodium) 20261119
+K(Potassium) 20261119
+Ca(Calcium) 20261119
+P(Phosphorus) 20261119"
+R10,營養紀錄10.pdf,3,女,8702-5,健保,20261119,篩選,新收案,大腸直腸癌,結腸肝(彎)曲部惡性腫瘤,"<Acute problem>
+1. Colon,hepatic flexure adenocarcinoma, moderately differentiated with diffuse liver metastases, stage IV on 2026/09/11
+   S/P palliative FOLFIRI x C1W1 on 2026/09/12
+   NGS: BRAF gene mutation detected, Exon 15, V600E/E2/D
+   S/P Avastin x 3 (2026/10/2-10/29) + Oxaliplatin x 2 (2026/10/15-10/29) + Encorafenib 3# qd (self-pay) since 10/2, shift to 1# qd since 10/6 due to very fatigue; shift to Encorafenib 2# qd (self-pay) since 10/12
+2. Abnormal liver function and impending liver failure
+3. Cancer related cachexia",154.9,54.8,22.8,52.8,54.8,,無法評估,BW : 54.8 x 30 = 1644.0,1644.0,BW : 54.8 x 1.2 = 65.76,65.76,Oral,0,10,2,1,2,4,3,6,1,10,2,1,2,3,2,6,安素(香草),,1831,65.5,258,58.3,≧75%,≧75%,,10,"WBC(White blood cell) 8400(/uL)
+Lymphocyte 25(%)
+Hgb(Hemoglobin) 9.6(g/dL)
+HcT(Hematocrite) 30.5(%)
+BUN 6(mg/dL)
+Creatinine 0.38(mg/dL)
+eGFR估算 120(mL/min/{1.73_m2})
+AST/GOT 62(U/L)
+ALT/GPT 41(U/L)
+Ammonia 90(ug/dL)","Hgb(Hemoglobin) L
+HcT(Hematocrite) L
+Creatinine L
+AST/GOT H
+ALT/GPT H
+Ammonia H",可,可,可,1,行為-環境(知識與信念),食物與營養相關知識不足,曾接觸過錯誤或矛盾的資訊,食物和營養素建議量的相關知識缺乏,,,,,維持飲食醫囑:20261119 △一般飲食Full diet 1600  kcal 1  QD,5,"1. 均衡飲食：維持每日三餐定時定量，攝取六大類食物，確保營養均衡。
+2. 補充優質蛋白質：適量攝取魚、肉、蛋、豆製品及乳品，幫助維持體力及組織修復。
+3. 少量多餐：化療期間若出現食慾不振、噁心或腸胃不適，可採少量多餐，選擇清淡、易消化及營養豐富的食物。
+4. 注意飲食衛生：食材應新鮮並充分煮熟，避免生食及不潔食物，以降低感染風險。
+5. 維持水分攝取：每日適量補充水分，依排便情形調整蔬果及膳食纖維攝取，若有腹瀉應暫減高纖及刺激性食物。","飲食攝取量達100%建議量,增加營養認知","維持飲食醫囑
+護理師協助處理/觀察營養介入後病患之,飲食攝入量,IO記錄","攝灌食量,生化檢驗報告,排便狀況 ",,*2026/11/20訪視，因結腸癌伴肝轉移入院行第4次化學治療，上次化療返家後有雙腳底脫皮情形，目前由口進食三餐自備，患者自述食慾胃口佳，並給予癌症飲食衛教。,1,20261120,2026/11/25 PM 02:49:43,"1.Diabetes mellitus: denied
+2.Hypertension : denied
+3.Heart disease: denied
+4.Lung disease: denied
+5.Renal disease: denied
+6.Liver disease: denied
+7.Gastrointestinal: denied
+8.Neuro disease: denied
+9.Other: Colon,hepatic flexure adenocarcinoma, moderately differentiated with diffuse liver metastases
+10.Operation
+- Port-A insertion
+
+Current medication:
+醫令日期 藥品代號 藥品名稱                次用 單位 頻率 途徑 天 總量
+1151110 OENCO  ★Encorafenib 75mg/cap     2 cap  QD   PO   9  18 CAP
+1151110 OESOM  耐適恩錠Esomeprazole 4     1 tab  QDAC PO   9  9 TAB
+1151110 OLACT6 Lactulose 39.96gm/60ml     20 ml  QD   PO   9  3 bot
+1151110 OSILY  Silymarin 150mg/cap        1 cap  TID  PO   9  27 CAP
+1151110 OTENF2 (韋立得)TeNoFoVir Alaf     1 tab  QD   PO   9  9 TAB
+1151110 OTRANE Tranexamic Acid 250mg/     1 tab  TID  PO   9  27 TAB
+1151110 OURSO  Ursodeoxycholic Acid 1     1 tab  TID  PO   9  27 TAB
+1151110 OUTRA  ★Utraphen(",無,20261119 △一般飲食Full diet 1600  kcal 1  QD,"20261119 △一般飲食Full diet 1600  kcal 1  QD
+20261119 △check vital sign 1  QID
+20261119 $ port-A care(day) 1  QD
+20261119 【針劑】MeToClopramide 10mg/2ml/amp 1 amp BID
+20261119 Sodium Chloride 250ml/bag(南光)For drip use 1 bag PRN
+20261119 Sodium Chloride 0.9% 500ml/bag(濟生)(塑膠軟袋) 1 bag QD
+20261119 Silymarin 150mg/cap 1 cap TID
+20261119 ★Utraphen( Tramadol+ Acetaminophen) 1 tab QID
+20261119 (韋立得)TeNoFoVir Alafenamide 25mg/tab 1 tab QD
+20261119 Lactulose 39.96gm/60ml/bot 20 ml QD
+20261119 Tranexamic Acid 250mg/tab 1 tab TID
+20261119 耐適恩錠Esomeprazole 40mg/tab 1 tab QDAC
+20261119 Ursodeoxycholic Acid 100mg/tab 1 tab TID
+20261119 ★Encorafenib 75mg/cap 2 cap QD
+20261119 力佳爽Dexamethasone 5mg/1ml/amp 2 amp QD",Good,Good,Good,軟便,可活動,,,,,,,,,,安素(香草),1,266,6.5,9.3,43,0,,,,,,,,"WBC(White blood cell) 20261119
+Lymphocyte 20261119
+Hgb(Hemoglobin) 20261119
+HcT(Hematocrite) 20261119
+BUN 20261119
+Creatinine 20261119
+eGFR估算 20261119
+AST/GOT 20261119
+ALT/GPT 20261119
+Ammonia 20261119"
