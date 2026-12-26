@@ -26,6 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 26
+          check-latest: true
           cache: npm
           cache-dependency-path: code/package-lock.json
       - name: Build 衛教中心 (src/ React app) -> dist/
