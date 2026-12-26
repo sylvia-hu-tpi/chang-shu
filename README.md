@@ -24,7 +24,7 @@
    - 導覽列隱藏,只能用網址進入。`site/inject-nav.js` 負責讓它與新頁面的導覽列串起來。
 
 ### 環境
-Node 20、Python 3.12(僅建營養頁需要)、`pdftotext`(poppler;僅建營養頁需要)。
+Node 26、Python 3.12(僅建營養頁需要)、`pdftotext`(poppler;僅建營養頁需要)。
 
 ### 指令
 ```bash
